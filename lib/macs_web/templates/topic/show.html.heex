@@ -1,0 +1,48 @@
+<h1>Show Topic</h1>
+
+<ul>
+
+  <li>
+    <strong>Title:</strong>
+    <%= @topic.title %>
+  </li>
+
+  <li>
+    <strong>Slug:</strong>
+    <%= @topic.slug %>
+  </li>
+
+  <li>
+    <strong>Description:</strong>
+    <%= @topic.description %>
+  </li>
+
+  <li>
+    <strong>Locked:</strong>
+    <%= @topic.locked %>
+  </li>
+
+  <li>
+    <strong>Sticky:</strong>
+    <%= @topic.sticky %>
+  </li>
+
+  <li>
+    <strong>View count:</strong>
+    <%= @topic.view_count %>
+  </li>
+
+  <li>
+    <strong>Post count:</strong>
+    <%= @topic.post_count %>
+  </li>
+
+  <li>
+    <strong>Root post count:</strong>
+    <%= @topic.root_post_count %>
+  </li>
+
+</ul>
+
+<span><%= link "Edit", to: Routes.topic_path(@conn, :edit, @topic) %></span> |
+<span><%= link "Back", to: Routes.topic_path(@conn, :index) %></span>

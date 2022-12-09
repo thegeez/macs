@@ -4,8 +4,10 @@ defmodule MacsWeb.UserSessionController do
   alias Macs.Accounts
   alias MacsWeb.UserAuth
 
-  def new(conn, _params) do
-    render(conn, "new.html", error_message: nil)
+  def new(conn, %{"return_to" => return_to}) do
+    conn
+    |> UserAuth.store_return_to(return_to)
+    |> render("new.html", error_message: nil)
   end
 
   def create(conn, %{"user" => user_params}) do

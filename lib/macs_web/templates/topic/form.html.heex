@@ -1,0 +1,43 @@
+<.form let={f} for={@changeset} action={@action}>
+  <%= if @changeset.action do %>
+    <div class="alert alert-danger">
+      <p>Oops, something went wrong! Please check the errors below.</p>
+    </div>
+  <% end %>
+
+  <%= label f, :title %>
+  <%= text_input f, :title %>
+  <%= error_tag f, :title %>
+
+  <%= label f, :slug %>
+  <%= text_input f, :slug %>
+  <%= error_tag f, :slug %>
+
+  <%= label f, :description %>
+  <%= text_input f, :description %>
+  <%= error_tag f, :description %>
+
+  <%= label f, :locked %>
+  <%= checkbox f, :locked %>
+  <%= error_tag f, :locked %>
+
+  <%= label f, :sticky %>
+  <%= checkbox f, :sticky %>
+  <%= error_tag f, :sticky %>
+
+  <%= label f, :view_count %>
+  <%= number_input f, :view_count %>
+  <%= error_tag f, :view_count %>
+
+  <%= label f, :post_count %>
+  <%= number_input f, :post_count %>
+  <%= error_tag f, :post_count %>
+
+  <%= label f, :root_post_count %>
+  <%= number_input f, :root_post_count %>
+  <%= error_tag f, :root_post_count %>
+
+  <div>
+    <%= submit "Save" %>
+  </div>
+</.form>

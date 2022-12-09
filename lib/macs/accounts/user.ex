@@ -10,6 +10,7 @@ defmodule Macs.Accounts.User do
     field :confirmed_at, :naive_datetime
 
     field :is_blocked, :boolean, default: false
+    field :is_master, :boolean, default: false
 
     timestamps()
   end
@@ -148,7 +149,6 @@ defmodule Macs.Accounts.User do
     user.confirmed_at != nil
   end
 
-  
   @doc """
   Validates the current password otherwise adds an error to the changeset.
   """
@@ -164,8 +164,12 @@ defmodule Macs.Accounts.User do
     user.is_blocked
   end
 
+  def is_master?(user) do
+    user.is_master
+  end
+
   def block_user_changeset(user, should_block?) do
     cast(user, %{is_blocked: should_block?}, [:is_blocked])
   end
-  
+
 end

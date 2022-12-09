@@ -78,10 +78,12 @@ defmodule MacsWeb.UserAuth do
       MacsWeb.Endpoint.broadcast(live_socket_id, "disconnect", %{})
     end
 
+    user_return_to = conn.params["return_to"]
+
     conn
     |> renew_session()
     |> delete_resp_cookie(@remember_me_cookie)
-    |> redirect(to: "/")
+    |> redirect(to: user_return_to || "/")
   end
 
   @doc """
@@ -145,5 +147,14 @@ defmodule MacsWeb.UserAuth do
 
   defp maybe_store_return_to(conn), do: conn
 
+  def store_return_to(conn, nil) do
+    conn
+  end
+  def store_return_to(conn, return_to) do
+    put_session(conn, :user_return_to, return_to)
+  end
+
+  
   defp signed_in_path(_conn), do: "/"
+  
 end

@@ -11,6 +11,7 @@ defmodule Macs.Repo.Migrations.CreateUsersAuthTables do
       add :confirmed_at, :naive_datetime
 
       # add :is_blocked, :boolean, default: false # added with 20221202153604_add_is_blocked_to_users
+      # add :is_master, :boolean, default: false # added with 20221205150148_add_user_master
       
       timestamps()
     end

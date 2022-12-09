@@ -1,0 +1,21 @@
+<%= link "Forum home", to: Routes.forum_path(@conn, :index) %>
+
+
+<h1><%= @category.title %></h1>
+<p>Description: <%= @category.description %></p>
+<% "#{inspect(@category)}" %>
+<br/>
+
+<%= "#{inspect(@current_user)}" %><br/>
+
+<%= if @new_topic_action do %>
+<%= link "New Topic", to: Routes.forum_path(@conn, :new_topic, @category.id), class: "button" %>
+<% else %>
+Not allowed to create new topic
+<% end %>
+<h2>Topics</h2>
+
+<b>Topic count</b> <%= @category.topic_count %><br/>
+
+Ordered by Sticky + Date created + pagination
+Topic show has unread for reader

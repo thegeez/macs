@@ -1,0 +1,8 @@
+<h1>Forum</h1>
+
+<ul>
+  <%= for category <- @categories do %>
+      <li><%= link category.title, to: Routes.forum_path(@conn, :show, category.id, category.slug) %> | <%= category.topic_count %> topics<br/>
+      Lastest post in: TODO topic with last post</li>
+      <% end %>
+</ul>

@@ -92,4 +92,18 @@ defmodule MacsWeb.Router do
     post "/users/confirm/:token", UserConfirmationController, :update
   end
 
+
+  scope "/forum", MacsWeb do
+    pipe_through [:browser]
+
+    get "/", ForumController, :index
+    get "/category/:category_id", ForumController, :show_redirect_slug
+    get "/category/:category_id/new-topic", ForumController, :new_topic
+    post "/category/:category_id/new-topic", ForumController, :create_topic
+    get "/category/:category_id/:category_slug", ForumController, :show
+    
+    # TODO decompose this into smaller pieces
+    resources "/topics", TopicController
+  end
+  
 end
