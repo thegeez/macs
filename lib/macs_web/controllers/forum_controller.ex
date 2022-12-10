@@ -43,7 +43,7 @@ defmodule MacsWeb.ForumController do
     
     topic_params = topic_params
     |> Map.put("created_by_user", conn.assigns.current_user)
-    |> Map.put("category_id", category_id)
+    |> Map.put("topic_category_id", category_id)
 
     # require Logger
     # Logger.warn("HERE?E?E?E?E #{inspect(topic_params)}")

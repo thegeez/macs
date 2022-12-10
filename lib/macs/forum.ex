@@ -6,7 +6,7 @@ defmodule Macs.Forum do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Forum.Topic
+  alias Macs.Forum.{Topic, TopicCategory}
 
   @doc """
   Returns the list of topics.
@@ -52,12 +52,27 @@ defmodule Macs.Forum do
   def create_topic(attrs \\ %{}) do
     # require Logger
     # Logger.warn("Hello create_topic #{inspect(attrs)}")
-    
-    %Topic{}
+
+    topic_op_res = %Topic{}
     |> Topic.create_topic_changeset(attrs)
     |> Repo.insert()
-  end
 
+    case topic_op_res do
+      {:ok, topic} ->
+        category_inc_topic_count(topic)
+        category_set_last_topic(topic)
+        {:ok, topic}
+      {:error, changeset} ->
+        # move slug not unique error to title error "title too similar to an existing title"
+        changeset = if slug_error = changeset.errors[:slug] do
+          Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
+        else
+          changeset
+        end
+        {:error, changeset}
+    end
+  end
+ 
   @doc """
   Updates a topic.
 
@@ -298,4 +313,21 @@ defmodule Macs.Forum do
   def change_post(%Post{} = post, attrs \\ %{}) do
     Post.changeset(post, attrs)
   end
+
+
+  def category_inc_topic_count(topic) do
+    {1, [%TopicCategory{topic_count: _new_topic_count}]} =
+      from(c in TopicCategory, where: c.id == ^topic.topic_category_id, select: [:topic_count])
+      |> Repo.update_all(inc: [topic_count: 1])
+  end
+  # Macs.Repo.get!(Macs.Forum.TopicCategory,2)
+  # Macs.Repo.get!(Macs.Forum.Topic,1)
+  def category_set_last_topic(topic) do
+    changeset =
+      Ecto.Changeset.change(%TopicCategory{id: topic.topic_category_id})
+      |> Ecto.Changeset.put_change(:last_topic_id,  topic.id)
+
+    Repo.update(changeset)
+  end
+  
 end

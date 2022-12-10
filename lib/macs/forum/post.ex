@@ -22,6 +22,7 @@ defmodule Macs.Forum.Post do
     post
     |> cast(attrs, [:text])
     |> validate_required([:text])
+    |> validate_length(:text, min: 2)
     |> put_assoc(:user, attrs["user"] || raise "missing user for post")
    
   end
@@ -30,6 +31,7 @@ defmodule Macs.Forum.Post do
     post
     |> cast(attrs, [:text, :topic_id])
     |> validate_required([:text, :topic_id])
+    |> validate_length(:text, min: 2)
     |> put_assoc(:user, attrs["user"] || raise "missing user for post")
    
   end

@@ -38,16 +38,29 @@ defmodule Macs.Forum.Topic do
   end
 
   def create_topic_changeset(topic, attrs) do
+
+    # TODO can this be done with a nested 'form' so there's no need to rename the post fields? Nor manually move over the errors from the post changeset to the topic changeset?
+
     post = Post.topic_first_post_changeset(%Post{}, %{"text" => attrs["post"], "user" => attrs["created_by_user"]})
-    
-    topic
+
+    topic_cs = topic
     |> cast(attrs, [:title, :topic_category_id])
     |> validate_required([:title, :topic_category_id])
+    |> validate_length(:title, min: 10, max: 160)
     |> Macs.Util.put_slug(:slug, :title)
     |> validate_required([:slug])
     |> unique_constraint(:slug)
-    |> put_assoc(:posts, [post])
+    |> put_assoc(:posts, [post]) # Warning! only works when creating a new topic + first post, would replace all existing posts with only the new one!
     |> put_assoc(:created_by_user, attrs["created_by_user"] || raise "missing created_by_user for create_topic")
+
+    text_error_in_post = !post.valid? && post.errors[:text]
+    topic_cs = if text_error_in_post do
+      add_error(topic_cs, :post, elem(text_error_in_post,0), elem(text_error_in_post, 1))
+    else
+      topic_cs
+    end
+
+    topic_cs
   end
 
 
