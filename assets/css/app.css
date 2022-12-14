@@ -124,3 +124,24 @@
     display: block;
     margin: -1rem 0 2rem;       /* same as .invalid-feedback */
 }
+
+.pagination {
+    display: inline-block;
+    margin: 0px;
+    padding: 0px;
+}
+.pagination ul {
+    list-style-type: none;
+}
+.pagination li {
+    float: left;
+    display: block;
+    width: 20px;
+}
+.pagination li.first,
+.pagination li.last {
+    width: 40px;
+}
+.pagination a.is-current {
+    color: black;
+}

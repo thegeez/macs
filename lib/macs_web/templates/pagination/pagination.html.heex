@@ -1,9 +1,21 @@
-TODO when @pagination.total_pages == 0 show blank nav
-<%= pagination @conn, @pagination, [current_class: "is-current"], fn p -> %>
+<br/>
+<%= if @pagination.total_pages == 0 do %>
+  <nav class="pagination" role="navigation" aria-label="pagination">
+    <ul class="pagination-list">
+      <li class="first">
+        <%= gettext("First") %>
+      </li>
+      <li class="last">
+          <%= gettext("Last") %>
+      </li>
+    </ul>
+  </nav>
+  <% else %>
+  <%= pagination @conn, @pagination, [current_class: "is-current"], fn p -> %>
   <nav class="pagination" role="navigation" aria-label="pagination">
     <ul class="pagination-list">
       <%= if {first_pagenum, _, active} = List.first(p.page_items) do %>
-      <li><%= if active do %>
+      <li class="first"><%= if active do %>
         <%= gettext("First") %>
         <% else %>
         <%= link gettext("First"), to: "#{@conn.request_path}?page=#{first_pagenum}&per_page=#{@pagination.params["per_page"]}" %>
@@ -17,7 +29,7 @@ TODO when @pagination.total_pages == 0 show blank nav
         <%= if {last_pagenum, _, active} = List.last(p.page_items) do
             %>
 
-        <li><%= if active do %>
+        <li class="last"><%= if active do %>
           <%= gettext("Last") %>
           <% else %>
           <%= link gettext("Last"), to: "#{@conn.request_path}?page=#{last_pagenum}&per_page=#{@pagination.params["per_page"]}" %>
@@ -26,5 +38,6 @@ TODO when @pagination.total_pages == 0 show blank nav
         <% end %>
     </ul>
   </nav>
+  <% end %>
 <% end %>
-  
+<br/>  
