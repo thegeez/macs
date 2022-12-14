@@ -92,6 +92,13 @@ defmodule MacsWeb.Router do
     post "/users/confirm/:token", UserConfirmationController, :update
   end
 
+  scope "/profile", MacsWeb do
+    pipe_through [:browser]
+
+    get "/:username", ProfileController, :show
+  end
+
+  
 
   scope "/forum", MacsWeb do
     pipe_through [:browser]
@@ -103,6 +110,8 @@ defmodule MacsWeb.Router do
     get "/category/:category_id/:category_slug", ForumController, :show
     
     # TODO decompose this into smaller pieces
+    get "/topics/:topic_id", TopicController, :show_redirect_slug
+    get "/topics/:topic_id/:topic_slug", TopicController, :show
     resources "/topics", TopicController
   end
   

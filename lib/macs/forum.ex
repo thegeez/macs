@@ -7,7 +7,26 @@ defmodule Macs.Forum do
   alias Macs.Repo
 
   alias Macs.Forum.{Topic, TopicCategory}
+  alias Macs.Accounts.User
 
+  def list_topics_for_category_paginate(category_id, params) do
+    # Repo.all(from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])])
+    query = from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])]
+    opts = [total_count: Map.get(params, "total_count", nil)]
+    params = Map.take(params, ["per_page", "page"])
+    Repo.paginate(query, params, opts)
+  end
+  
+  def list_topics_for_category(category_id) do
+    # Repo.all(from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])])
+    query = from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])]
+    Repo.all(query)
+  end
+
+  # topic = Macs.Repo.get(Macs.Forum.Topic, 6)
+  # cs = Ecto.Changeset.change(topic, %{sticky: true})
+  # Macs.Repo.update()
+  
   @doc """
   Returns the list of topics.
 
@@ -64,7 +83,7 @@ defmodule Macs.Forum do
         {:ok, topic}
       {:error, changeset} ->
         # move slug not unique error to title error "title too similar to an existing title"
-        changeset = if slug_error = changeset.errors[:slug] do
+        changeset = if changeset.errors[:slug] do
           Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
         else
           changeset
@@ -132,7 +151,8 @@ defmodule Macs.Forum do
 
   """
   def list_topic_categories do
-    Repo.all(from t in TopicCategory, order_by: [asc: :position])
+    # todo join instead of preload?
+    Repo.all(from t in TopicCategory, order_by: [asc: :position], preload: [last_topic: ^(from t in Topic, select: [:id, :title, :slug])])
   end
 
   @doc """

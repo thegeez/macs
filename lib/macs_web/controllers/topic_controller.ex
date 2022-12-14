@@ -9,8 +9,15 @@ defmodule MacsWeb.TopicController do
     render(conn, "index.html", topics: topics)
   end
 
-  def show(conn, %{"id" => id}) do
-    topic = Forum.get_topic!(id)
+
+  def show_redirect_slug(conn, %{"topic_id" => topic_id}) do
+    topic = Forum.get_topic!(topic_id)
+    redirect(conn, to: Routes.topic_path(conn, :show, topic_id, topic.slug))
+  end
+
+  
+  def show(conn, %{"topic_id" => topic_id, "topic_slug" => topic_slug}) do
+    topic = Forum.get_topic!(topic_id)
     render(conn, "show.html", topic: topic)
   end
 

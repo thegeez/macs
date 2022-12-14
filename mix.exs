@@ -35,10 +35,13 @@ defmodule Macs.MixProject do
     [
       {:bcrypt_elixir, "~> 3.0"},
       {:phoenix, "~> 1.6.15"},
+      # use plug version from phoenix to override lagging plug dep that phoenix_pagination has
+      {:plug, "~> 1.14.0", override: true},
       {:phoenix_ecto, "~> 4.4"},
       {:ecto_sql, "~> 3.6"},
       {:postgrex, ">= 0.0.0"},
-      {:phoenix_html, "~> 3.0"},
+      # use phoenix_html version with override to override lagging phoenix_html dep that phoenix_pagination has
+      {:phoenix_html, "~> 3.0", override: true},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 0.17.5"},
       {:floki, ">= 0.30.0", only: :test},
@@ -49,7 +52,9 @@ defmodule Macs.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 0.18"},
       {:jason, "~> 1.2"},
-      {:plug_cowboy, "~> 2.5"}
+      {:plug_cowboy, "~> 2.5"},
+      {:timex, "~> 3.7.8"},
+      {:phoenix_pagination, "~> 0.7.0"}
     ]
   end
 

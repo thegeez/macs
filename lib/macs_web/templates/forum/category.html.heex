@@ -19,3 +19,16 @@ Not allowed to create new topic
 
 Ordered by Sticky + Date created + pagination
 Topic show has unread for reader
+
+<%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>
+<ul>
+<%= for topic <- @topics do %>
+    <li><% "#{inspect(topic)}" %><br/>
+      <%= if topic.sticky do %>
+      <b>Sticky</b>
+      <% end %>
+      <%= link topic.title, to: Routes.topic_path(@conn, :show, topic.id, topic.slug) %> by <%= link topic.created_by_user.username, to: Routes.profile_path(@conn, :show, topic.created_by_user.username) %> <%= time_ago_tag(topic.inserted_at) %> | NN comments, NN views<br/>
+    Last post by USERNAME NN time ago</li>
+<% end %>
+</ul>
+<%= "#{inspect(@pagination)}" %>

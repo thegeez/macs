@@ -3,6 +3,12 @@
 <ul>
   <%= for category <- @categories do %>
       <li><%= link category.title, to: Routes.forum_path(@conn, :show, category.id, category.slug) %> | <%= category.topic_count %> topics<br/>
-      Lastest post in: TODO topic with last post</li>
+        Lastest topic: <%= if last_topic = category.last_topic do %>
+        <%= link last_topic.title, to: Routes.topic_path(@conn, :show, last_topic.id, last_topic.slug) %>
+        <% else %>
+        
+      <% end  %></li>
+
+      <li><%= "#{inspect(category)}" %></li>
       <% end %>
 </ul>

@@ -15,18 +15,29 @@ defmodule MacsWeb.ForumController do
     redirect(conn, to: Routes.forum_path(conn, :show, category_id, category.slug))
   end
 
-  def show(conn, %{"category_id" => category_id, "category_slug" => category_slug}) do
+  def show(conn, %{"category_id" => category_id, "category_slug" => category_slug} = params) do
     category = Forum.get_topic_category!(category_id)
 
     new_topic_action = if Macs.Forum.TopicCategory.allowed_to_create_topic(category, conn.assigns.current_user) do
       Routes.topic_path(conn, :create)
     end
+
+    # TODO create index for topics: topic, category_id, sticky, created_at where not topic == hidden
+    
+    #topics = Forum.list_topics_for_category(category_id)
+
+    params = params
+    |> Map.put("per_page", 3)
+    |> Map.put("total_count", category.topic_count)
+    {topics, pagination} = Forum.list_topics_for_category_paginate(category_id, params)
     
     # TODO should the slug be checked to be correct?
     #text(conn, "Cat id is #{inspect(category_id)}, slug is #{inspect(category_slug)}")
     render(conn, "category.html",
       category: category,
-      new_topic_action: new_topic_action
+      new_topic_action: new_topic_action,
+      topics: topics,
+      pagination: pagination
     )
   end
 
@@ -40,14 +51,11 @@ defmodule MacsWeb.ForumController do
 
   def create_topic(conn, %{"category_id" => category_id, "topic" => topic_params}) do
     category = Forum.get_topic_category!(category_id)
-    
+
     topic_params = topic_params
     |> Map.put("created_by_user", conn.assigns.current_user)
     |> Map.put("topic_category_id", category_id)
 
-    # require Logger
-    # Logger.warn("HERE?E?E?E?E #{inspect(topic_params)}")
-    
     case Forum.create_topic(topic_params) do
       {:ok, topic} ->
         conn

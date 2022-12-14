@@ -98,6 +98,9 @@ defmodule MacsWeb do
       import MacsWeb.ErrorHelpers
       import MacsWeb.Gettext
       alias MacsWeb.Router.Helpers, as: Routes
+
+      import MacsWeb.TemplateUtils
+      import Phoenix.Pagination.HTML
     end
   end
 
