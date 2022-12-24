@@ -1,0 +1,31 @@
+<%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link @topic.topic_category.title, to: Routes.forum_path(@conn, :show, @topic.topic_category.id, @topic.topic_category.slug) %>
+
+<h1><%= @topic.title %></h1>
+
+Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span> - TODO IF NESTED SHOW LINK TO PARENT POST!
+
+<%= inspect(@post) %>
+
+<p><b>Text</b><br/>
+<%= @post.text %>
+</p>
+<p>
+<b>User</b><br/>
+<%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username) %>
+</p>
+
+<p>
+<b>Created at </b><br/>
+<%= time_ago_tag(@post.inserted_at) %>
+</p>
+
+
+<p>
+<b>Updated at </b><br/>
+<%= time_ago_tag(@post.updated_at) %>
+</p>
+
+<span><%= link "Reply to post", to: Routes.post_path(@conn, :new_reply, @post.topic_id, parent_id: @post.id) %></span>
+<br/>
+
+<span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>

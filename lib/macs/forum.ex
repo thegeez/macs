@@ -6,12 +6,12 @@ defmodule Macs.Forum do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Forum.{Topic, TopicCategory}
+  alias Macs.Forum.{Topic, TopicCategory, Post}
   alias Macs.Accounts.User
 
   def list_topics_for_category_paginate(category_id, params) do
     # Repo.all(from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])])
-    query = from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])]
+    query = from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username]), last_post: ^(from p in Post, select: [:inserted_at, :user_id], preload: [user: ^(from u in User, select: [:username])])]
     opts = [total_count: Map.get(params, "total_count", nil)]
     params = Map.take(params, ["per_page", "page"])
     Repo.paginate(query, params, opts)
@@ -54,8 +54,42 @@ defmodule Macs.Forum do
       ** (Ecto.NoResultsError)
 
   """
-  def get_topic!(id), do: Repo.get!(Topic, id)
+  def get_topic!(id) do
+    Repo.get!(Topic, id)
+  end
+  
+  def get_topic_for_show!(id) do
+    topic = Repo.get!((from t in Topic, preload: [topic_category: ^(from tc in TopicCategory, select: [:id, :title, :slug])]), id)
+    topic_inc_view_count(topic.id)
+    topic
+  end
 
+
+  # fragment complains when using string variables due to injection risk, module field works
+  @post_tree_raw_sql """
+                     select id,
+                       text,
+                       parent_post_id
+                     from posts as p
+                     union all
+                     select child.id,
+                       child.text,
+                       child.parent_post_id
+                     from posts as child
+                     join post_tree as parent on parent.id = child.parent_post_id
+                     """
+
+  def post_trees_for_topic(topic_id, _before_after_params) do
+    topic_id_int = String.to_integer(topic_id)
+
+    q = (from p in Post, where: p.topic_id == ^topic_id_int, preload: [:user])
+    |> recursive_ctes(true)
+    |> with_cte("post_tree", as: fragment(@post_tree_raw_sql))
+
+    Repo.all(q)
+  end
+
+  
   @doc """
   Creates a topic.
 
@@ -269,6 +303,15 @@ defmodule Macs.Forum do
   """
   def get_post!(id), do: Repo.get!(Post, id)
 
+  # returns nil if not found
+  def get_post(id) do
+    Repo.get(Post, id)
+  end
+  
+  def get_post_for_show!(id) do
+    Repo.get!((from p in Post, preload: [user: ^(from u in User, select: [:id, :username])]), id)
+  end
+
   @doc """
   Creates a post.
 
@@ -285,8 +328,36 @@ defmodule Macs.Forum do
     %Post{}
     |> Post.changeset(attrs)
     |> Repo.insert()
+    |> after_post_inserted_actions
   end
 
+  def create_root_post(attrs \\ %{}) do
+    %Post{}
+    |> Post.topic_root_post_changeset(attrs)
+    |> Repo.insert()
+    |> after_post_inserted_actions
+  end
+  
+  
+  def create_reply(attrs \\ %{}) do
+    %Post{}
+    |> Post.changeset(attrs)
+    |> Repo.insert()
+    |> after_post_inserted_actions
+  end
+
+  defp after_post_inserted_actions(create_post_res) do
+    case create_post_res do # TODO could handle case in function signature
+      {:ok, post} ->
+        topic_inc_post_count(post.topic_id)
+        topic_set_last_post(post)
+        {:ok, post}
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
+  
+  
   @doc """
   Updates a post.
 
@@ -348,6 +419,26 @@ defmodule Macs.Forum do
       |> Ecto.Changeset.put_change(:last_topic_id,  topic.id)
 
     Repo.update(changeset)
+  end
+
+  def topic_inc_post_count(topic_id) do
+    {1, [%Topic{post_count: _new_topic_count}]} =
+      from(t in Topic, where: t.id == ^topic_id, select: [:post_count])
+      |> Repo.update_all(inc: [post_count: 1])
+  end
+
+  def topic_set_last_post(post) do
+    changeset =
+      Ecto.Changeset.change(%Topic{id: post.topic_id})
+      |> Ecto.Changeset.put_change(:last_post_id,  post.id)
+
+    Repo.update(changeset)
+  end
+
+  def topic_inc_view_count(topic_id) do
+    {1, [%Topic{view_count: _new_topic_count}]} =
+      from(t in Topic, where: t.id == ^topic_id, select: [:view_count])
+      |> Repo.update_all(inc: [view_count: 1])
   end
   
 end

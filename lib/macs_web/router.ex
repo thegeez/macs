@@ -111,8 +111,16 @@ defmodule MacsWeb.Router do
     
     # TODO decompose this into smaller pieces
     get "/topics/:topic_id", TopicController, :show_redirect_slug
+
+    # NOTE these are on post_controller, but ordered before the /:topic_slug path catch all below
+    get "/topics/:topic_id/new-reply", PostController, :new_reply
+    post "/topics/:topic_id/new-reply", PostController, :create_reply
+
     get "/topics/:topic_id/:topic_slug", TopicController, :show
+    post "/topics/:topic_id/:topic_slug", TopicController, :create_root_post
     resources "/topics", TopicController
+
+    get "/posts/:post_id", PostController, :show
   end
   
 end

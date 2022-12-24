@@ -1,0 +1,94 @@
+defmodule MacsWeb.PostController do
+  use MacsWeb, :controller
+
+  alias Macs.Forum
+  alias Macs.Forum.Topic
+  alias Macs.Forum.Post
+
+
+  plug :allowed_to_post_reply when action in [:new_reply, :create_reply]
+  plug :assign_parent_post when action in [:new_reply, :create_reply]
+
+  def show(conn, %{"post_id" => post_id}) do
+    post = Forum.get_post_for_show!(post_id)
+    topic_id = post.topic_id
+    topic = Forum.get_topic_for_show!(topic_id)
+
+    render(conn, "show.html",
+      topic: topic,
+      post: post
+    )
+  end
+
+  # Macs.Repo.all(Macs.Forum.Post)
+
+  def new_reply(conn, params) do
+    topic = conn.assigns.topic
+    reply_changeset = Ecto.Changeset.change(%Post{}, %{})
+
+    parent_post = conn.assigns.parent_post
+    
+    render(conn, "reply.html",
+      topic: topic,
+      reply_changeset: reply_changeset,
+      parent_post: parent_post
+    )
+  end
+ 
+  def create_reply(conn, params) do
+    user = conn.assigns.current_user
+
+    topic = conn.assigns.topic
+
+    parent_post = conn.assigns.parent_post
+    
+    post_params = %{"text" => params["post"]["text"],
+                    "topic_id" => topic.id,
+                    "parent_post_id" => parent_post && parent_post.id,
+                    "user" => user}
+    
+    case Forum.create_reply(post_params) do
+      {:ok, post} ->
+        conn
+        |> put_flash(:info, "Post created successfully.")
+        |> redirect(to: Routes.topic_path(conn, :show, post.topic_id))
+
+      {:error, %Ecto.Changeset{} = reply_changeset} ->
+        render(conn, "reply.html",
+          topic: topic,
+          reply_changeset: reply_changeset,
+          parent_post: parent_post
+        )
+    end
+  end
+  
+  defp allowed_to_post_reply(conn, _) do
+    %{"topic_id" => topic_id} = conn.params
+    user = conn.assigns.current_user
+    topic = Forum.get_topic_for_show!(topic_id)
+
+    if !Topic.allowed_to_post_reply(topic, user) do
+      conn
+      |> text("Not allowed")
+      |> halt()
+    else
+      assign(conn, :topic, topic)
+
+    end
+
+  end
+
+  defp assign_parent_post(conn, _) do
+    topic = conn.assigns.topic # must be after allowed_to_view/edit
+    if parent_id = conn.params["parent_id"] do
+      case Forum.get_post_for_show!(parent_id) do
+        parent_post when parent_post.topic_id == topic.id ->
+          assign(conn, :parent_post, parent_post)
+        _ -> conn |> text("invalid parent post id") |> halt()
+      end
+    else
+      conn |> text("invalid parent post id") |> halt()
+    end
+  end
+  
+end

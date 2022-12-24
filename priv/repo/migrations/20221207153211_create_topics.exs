@@ -8,8 +8,8 @@ defmodule Macs.Repo.Migrations.CreateTopics do
       add :description, :string
       add :locked, :boolean, default: false, null: false
       add :sticky, :boolean, default: false, null: false
-      add :view_count, :integer
-      add :post_count, :integer
+      add :view_count, :integer, default: 0, null: false
+      add :post_count, :integer, default: 0, null: false
       add :root_post_count, :integer
       # is now :topic_category_id after 20221207160529_fix_topics_last_post_column_name
       add :topic_category, :integer #references(:topic_category, on_delete: :nothing)

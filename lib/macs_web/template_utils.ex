@@ -6,6 +6,6 @@ defmodule MacsWeb.TemplateUtils do
   
   def time_ago_tag(ecto_time) do
     ago_str = Timex.from_now(ecto_time)
-    raw("<span title=#{ecto_time}>#{ago_str}</span>")
+    raw("<span title=\"#{ecto_time}\">#{ago_str}</span>")
   end
 end

@@ -12,6 +12,7 @@ defmodule Macs.Forum.Post do
 
     belongs_to :user, User
     belongs_to :topic, Topic
+    belongs_to :parent_post, Macs.Forum.Post
     
     timestamps()
   end
@@ -22,17 +23,32 @@ defmodule Macs.Forum.Post do
     post
     |> cast(attrs, [:text])
     |> validate_required([:text])
-    |> validate_length(:text, min: 2)
+    |> validate_text()
     |> put_assoc(:user, attrs["user"] || raise "missing user for post")
    
   end
 
-    def changeset(post, attrs) do
+  def topic_root_post_changeset(post,attrs) do
+    # any root post without an parent_post_id, but will have topic_id set because it is not the first post
     post
     |> cast(attrs, [:text, :topic_id])
-    |> validate_required([:text, :topic_id])
-    |> validate_length(:text, min: 2)
+    |> validate_required([:text])
+    |> validate_text()
     |> put_assoc(:user, attrs["user"] || raise "missing user for post")
    
+  end
+
+  
+  def changeset(post, attrs) do
+    post
+    |> cast(attrs, [:text, :topic_id, :parent_post_id])
+    |> validate_required([:text, :topic_id])
+    |> validate_text()
+    |> put_assoc(:user, attrs["user"] || raise "missing user for post")
+  end
+
+  defp validate_text(changeset) do
+    changeset
+    |> validate_length(:text, min: 2, max: 10000)
   end
 end

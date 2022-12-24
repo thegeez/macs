@@ -64,4 +64,19 @@ defmodule Macs.Forum.Topic do
   end
 
 
+  def allowed_to_post_reply(topic, user) do
+    cond do
+      user == nil -> false
+      topic == nil -> false
+      #topic.hidden -> false
+      topic.locked -> false
+      #topic.deleted -> false
+      allowed_to_view(topic, user) -> true
+    end
+  end
+
+  def allowed_to_view(topic, user) do
+    true
+  end
+  
 end

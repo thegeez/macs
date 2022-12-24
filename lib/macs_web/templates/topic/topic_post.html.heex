@@ -1,0 +1,9 @@
+<div style="display: inline-block;">by <%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username)  %> <%= link time_ago_tag(@post.inserted_at), to: Routes.post_path(@conn, :show, @post.id) %><br/>
+  <%= @post.text%>
+</div>
+
+<ul>
+<%= for post <- Map.get(@post,:children, []) do %>
+    <li><%= render("topic_post.html", conn: @conn, post: post)  %></li>
+<% end %>
+</ul>
