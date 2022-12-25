@@ -96,7 +96,7 @@ defmodule FS do
       
       if post_depth < 10 do
         k = :rand.uniform()
-        if k > ( 0.1 * Math.abs(post_depth - 9)) do
+        if k > ( 0.1 * abs(post_depth - 9)) do
           add_posts(words, users, topic, post, post_depth)
         end
       end
@@ -106,6 +106,7 @@ defmodule FS do
 end
 
 # http://localhost:4000/forum/topics/10/the_sixth_topic
-topic = Macs.Forum.get_topic!(10)
+topic_id = 6 # 10
+topic = Macs.Forum.get_topic!(topic_id)
 
 FS.add_posts(words, users, topic)

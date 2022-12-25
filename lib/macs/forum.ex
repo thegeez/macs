@@ -67,28 +67,156 @@ defmodule Macs.Forum do
 
   # fragment complains when using string variables due to injection risk, module field works
   @post_tree_raw_sql """
+                     ((
                      select id,
                        text,
                        parent_post_id
-                     from posts as p
+                       from posts as p
+                       where p.parent_post_id IS NULL
+                       )
                      union all
+                     (
                      select child.id,
                        child.text,
                        child.parent_post_id
-                     from posts as child
-                     join post_tree as parent on parent.id = child.parent_post_id
+                       from posts as child
+                       join post_tree as parent on parent.id = child.parent_post_id
+                     ))
                      """
 
-  def post_trees_for_topic(topic_id, _before_after_params) do
+
+  @rec_cte_post_children  """
+            (
+              WITH RECURSIVE tree AS (
+              (SELECT
+              id,
+              text,
+              parent_post_id
+              FROM posts
+              WHERE parent_post_id IS NULL
+              LIMIT 10
+              )
+              UNION ALL
+
+              SELECT
+                  child.id,
+                  child.text,
+                  child.parent_post_id
+                FROM
+                posts AS child
+                JOIN tree AS parent ON child.parent_post_id = parent.id
+              )
+              SELECT id, text, parent_post_id FROM tree
+            )
+            """
+
+
+  @posts_tree_q """
+  (
+              WITH RECURSIVE posts_tree AS (
+              (SELECT
+              p.id,
+              p.text,
+              p.topic_id,
+              p.parent_post_id,
+              p.user_id,
+              p.inserted_at
+              FROM posts p
+              where p.topic_id = 6 AND p.parent_post_id IS NULL AND p.id >= 886 ORDER BY p.id ASC LIMIT 3
+              )
+              UNION ALL
+
+              SELECT
+                  child.id,
+                  child.text,
+                  child.topic_id,
+                  child.parent_post_id,
+                  child.user_id,
+                  child.inserted_at
+                FROM
+                posts AS child
+                JOIN posts_tree AS parent ON child.parent_post_id = parent.id
+              )
+  
+  SELECT * FROM posts_tree
+  )
+  """
+
+  @topic_posts_per_page 17
+
+  def post_trees_for_topic(topic_id, before_after_params) do
     topic_id_int = String.to_integer(topic_id)
 
-    q = (from p in Post, where: p.topic_id == ^topic_id_int, preload: [:user])
-    |> recursive_ctes(true)
-    |> with_cte("post_tree", as: fragment(@post_tree_raw_sql))
+    # q = (from p in Post, where: p.topic_id == ^topic_id_int,  preload: [:user])
+    # |> apply_before_after(before_after_params)
+    # #|> limit(@topic_posts_per_page)
+    # |> recursive_ctes(true)
+    # |> with_cte("post_tree", as: fragment(@post_tree_raw_sql))
 
-    Repo.all(q)
+    # q = (from p in Post, where: p.topic_id == ^topic_id_int, where: is_nil(p.parent_post_id), limit: 10,  preload: [:user])
+    # |> recursive_ctes(true)
+    # |> with_cte("post_tree", as: fragment(@post_tree_raw_sql))
+    # |> preload([:user])
+
+    # Repo.all(q)
+
+
+    # q = (from p in Post,
+    #   where: p.topic_id == ^topic_id_int,
+    #   where: is_nil(p.parent_post_id),
+    #   limit: 10,
+    #   left_join: cte in fragment(@rec_cte_post_children),
+    #   where: p.id == cte.parent_post_id,
+      
+    #   preload: [:user])
+    # Repo.all(q)
+
+    # q = (from p in Post,
+    #   where: p.topic_id == ^topic_id_int,
+    #   where: is_nil(p.parent_post_id),
+    #   limit: 15
+    #   )
+    #   |> recursive_ctes(true)
+    # |> with_cte("post_tree", as: fragment(@post_tree_raw_sql))
+    # |> join(:left, [p], c in "post_tree", on: c.id == p.id)
+    # |> preload([:user])
+
+    # res = Repo.all(q)
+
+
+    # q = (from p in Post,
+    #   where: p.topic_id == ^topic_id_int)
+    # |> join(:inner, [p], cp in fragment(@rec_cte_post_children))
+    # |> preload([:user])
+
+
+    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, @posts_tree_q)
+
+    rows = raw_q_res.rows
+    columns = raw_q_res.columns
+    
+    models = Enum.map(rows, fn row ->
+      Repo.load(Post, {columns, row})
+    end)
+
+    models = Repo.preload(models, [:user])
+
+    
+    require Logger
+    Logger.warn("Hmm #{inspect(raw_q_res)}")
+    
+    models
   end
 
+  defp apply_before_after(query, before_after_params) do
+    # case before_after_params do
+    #   %{"before" => before} -> where(query, [p], p.id > ^before)
+    #   _ -> query
+    # end
+    query
+    # |> where([p], is_nil(p.parent_post_id))
+    #|> where([p], is_nil(p.parent_post_id) and p.id > 19)
+  end
   
   @doc """
   Creates a topic.

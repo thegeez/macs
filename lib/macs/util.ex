@@ -36,10 +36,9 @@ defmodule Macs.Util do
     end
   end
 
+
   def list_to_tree(list) do
     by_parent_id = Enum.group_by(list, fn elem -> Map.get(elem,:parent_post_id, nil) end)
-    require Logger
-    Logger.warn(inspect(by_parent_id))
 
     Enum.map(by_parent_id[nil], fn node -> insert_children(node, by_parent_id) end)
   end

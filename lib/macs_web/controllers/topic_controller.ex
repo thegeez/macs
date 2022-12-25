@@ -24,7 +24,7 @@ defmodule MacsWeb.TopicController do
     # before/after is count of root posts shown
     # posts in tree shape with children
 
-    post_trees = Forum.post_trees_for_topic(topic_id, %{})
+    post_trees = Forum.post_trees_for_topic(topic_id, %{"before" => 22})
     |> Macs.Util.list_to_tree
     
     render(conn, "show.html",
