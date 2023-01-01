@@ -4,15 +4,20 @@ defmodule Macs.Forum.Post do
 
   alias Macs.Accounts.User
   alias Macs.Forum.Topic
+  alias Macs.Forum.PostEdit
   
   schema "posts" do
     field :text, :string
     #field :user_id, :id
     #field :topic_id, :id
 
+    field :edits_count, :integer
+    
     belongs_to :user, User
     belongs_to :topic, Topic
     belongs_to :parent_post, Macs.Forum.Post
+
+    has_many :post_edit, PostEdit
     
     timestamps()
   end
@@ -51,4 +56,23 @@ defmodule Macs.Forum.Post do
     changeset
     |> validate_length(:text, min: 2, max: 10000)
   end
+
+  def allowed_to_edit_post(post, user, user_is_moderator) do
+    cond do
+      user == nil -> false
+      post == nil -> false
+      user.is_master -> true
+      post.user_id == user.id -> true
+      user_is_moderator -> true
+      true -> false
+    end
+  end
+
+  def edit_changeset(post, attrs) do
+    post
+    |> cast(attrs, [:text, :topic_id])
+    |> validate_required([:text, :topic_id])
+    |> validate_text()
+  end
+
 end

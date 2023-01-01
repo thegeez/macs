@@ -121,6 +121,8 @@ defmodule MacsWeb.Router do
     resources "/topics", TopicController
 
     get "/posts/:post_id", PostController, :show
+    get "/posts/:post_id/edit", PostController, :edit
+    put "/posts/:post_id/edit", PostController, :update
   end
   
 end

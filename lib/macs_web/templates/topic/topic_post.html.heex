@@ -6,7 +6,9 @@
   (<%= @post.topic_id  %>)
   <% end %>
   <div class="header">
-    <a name={ "P#{@post.id}"} >by</a> <%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username) %> <%= link time_ago_tag(@post.inserted_at), to: Routes.post_path(@conn, :show, @post.id) %></div>
+    <a name={ "P#{@post.id}"} >by</a> <%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username) %> <%= link time_ago_tag(@post.inserted_at), to: Routes.post_path(@conn, :show, @post.id) %><%= if @post.edits_count > 0 do %>, <%= @post.edits_count %> edits<% end %>
+
+  </div>
   <div class="body">
     <p>
       <%= @post.text %>
@@ -18,6 +20,10 @@
         if Map.get(assigns, :allowed_to_post, false) do %>
     <button onclick="inline_reply()" data-parent-post-id={@post.id}>Reply</button>
     <% end  %>
+    <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
+         if allowed_to_edit = Macs.Forum.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
+    <%= link "Edit", to: Routes.post_path(@conn, :edit, @post.id) %>
+    <% end %>
   </div>
 </div>
 

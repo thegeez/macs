@@ -7,6 +7,10 @@ defmodule Macs.Repo.Migrations.CreatePosts do
       add :user_id, references(:users, on_delete: :nothing)
       add :topic_id, references(:topics, on_delete: :nothing)
 
+      # add :edit_count, :integer, default: 0, null: false # 20221214165410_add_post_fields.exs
+
+      # see also 20221214165410_add_post_fields.exs
+
       timestamps()
     end
 

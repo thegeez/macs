@@ -19,32 +19,11 @@
   </div>
 </.form>
 
-<%= inspect(@reply_changeset) %>
----------------------
-<%= inspect(@conn.params) %>
-
 
 <%= if parent_post = @parent_post do %>
 <p>Replying to <%= link "parent post", to: Routes.post_path(@conn, :show, parent_post.id) %>:</p>
-<p><b>Text</b><br/>
-<%= @parent_post.text %>
-</p>
-<p>
-<b>User</b><br/>
-<%= link parent_post.user.username, to: Routes.profile_path(@conn, :show, parent_post.user.username) %>
-</p>
 
-<p>
-<b>Created at </b><br/>
-<%= time_ago_tag(parent_post.inserted_at) %>
-</p>
-
-
-<p>
-<b>Updated at </b><br/>
-<%= time_ago_tag(parent_post.updated_at) %>
-</p>
+<%= render(MacsWeb.TopicView, "topic_post.html", conn: @conn, post: parent_post)  %>
 
 <% end %>
-
 <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>

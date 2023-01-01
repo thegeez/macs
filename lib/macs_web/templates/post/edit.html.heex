@@ -1,0 +1,22 @@
+<%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link @topic.topic_category.title, to: Routes.forum_path(@conn, :show, @topic.topic_category.id, @topic.topic_category.slug) %>
+
+
+<h1><%= @topic.title %></h1>
+
+<.form let={f} for={@edit_changeset} action={Routes.post_path(@conn, :update, @post.id)}>
+  <%= if @edit_changeset.action do %>
+    <div class="alert alert-danger">
+      <p>Oops, something went wrong! Please check the errors below.</p>
+    </div>
+  <% end %>
+
+  <%= textarea f, :text %>
+  <%= error_tag f, :text %>
+
+  <div>
+    <%= submit "Edit" %>
+  </div>
+</.form>
+
+
+<span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>

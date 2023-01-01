@@ -7,7 +7,12 @@ defmodule MacsWeb.PostController do
 
 
   plug :allowed_to_post_reply when action in [:new_reply, :create_reply]
+
   plug :assign_parent_post when action in [:new_reply, :create_reply]
+ 
+  plug :allowed_to_edit_post when action in [:edit, :update]
+
+
 
   def show(conn, %{"post_id" => post_id}) do
     post = Forum.get_post_for_show!(post_id)
@@ -92,5 +97,61 @@ defmodule MacsWeb.PostController do
       conn |> text("invalid parent post id") |> halt()
     end
   end
-  
+
+
+
+  def edit(conn, params) do
+    topic = conn.assigns.topic
+    post = conn.assigns.post
+
+    edit_changeset = Post.edit_changeset(post, params)
+
+    render(conn, "edit.html",
+      topic: topic,
+      edit_changeset: edit_changeset,
+    )
+  end
+
+  def update(conn, params) do
+    topic = conn.assigns.topic
+    post = conn.assigns.post
+
+    post_params = params["post"]
+
+    case Forum.update_post(post, post_params) do
+      {:ok, post} ->
+        conn
+        |> text("HOOREAH")
+      {:error, %Ecto.Changeset{} = edit_changeset} ->
+        render(conn, "edit.html",
+          topic: topic,
+          edit_changeset: edit_changeset,
+        )
+    end
+  end
+
+
+  def allowed_to_edit_post(conn, _) do
+    %{"post_id" => post_id} = conn.params
+    post = Forum.get_post!(post_id)
+
+    topic = Forum.get_topic_for_show!(post.topic_id) # must be after allowed_to_view
+
+    user = conn.assigns.current_user
+
+    user_is_moderator = false # TODO add this logic here (also in Topic/show)
+    
+    if !Post.allowed_to_edit_post(post, user, user_is_moderator) do
+      conn
+      |> text("Not allowed")
+      |> halt()
+    else
+      conn
+      |> assign(:topic, topic)
+      |> assign(:post, post)
+
+    end
+
+  end
+
 end

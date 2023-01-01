@@ -6,7 +6,7 @@ defmodule Macs.Forum do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Forum.{Topic, TopicCategory, Post}
+  alias Macs.Forum.{Topic, TopicCategory, Post, PostEdit}
   alias Macs.Accounts.User
 
   def list_topics_for_category_paginate(category_id, params) do
@@ -78,6 +78,7 @@ defmodule Macs.Forum do
                     p.topic_id,
                     p.parent_post_id,
                     p.user_id,
+                    p.edits_count,
                     p.inserted_at
                    FROM posts p
                    where p.topic_id = _TOPIC_ID_ AND p.parent_post_id IS NULL ORDER BY p.id ASC _OFFSET_ LIMIT _LIMIT_
@@ -89,6 +90,7 @@ defmodule Macs.Forum do
                   child.topic_id,
                   child.parent_post_id,
                   child.user_id,
+                  child.edits_count,
                   child.inserted_at
                 FROM
                 posts AS child
@@ -405,6 +407,13 @@ defmodule Macs.Forum do
     |> after_post_inserted_actions
   end
 
+  def edit_post(attrs \\ %{}) do
+    %Post{}
+    |> Post.edit_changeset(attrs)
+    |> Repo.update()
+  end
+
+  
   defp after_post_inserted_actions(create_post_res) do
     case create_post_res do # TODO could handle case in function signature
       {:ok, post} ->
@@ -439,9 +448,26 @@ defmodule Macs.Forum do
 
   """
   def update_post(%Post{} = post, attrs) do
-    post
-    |> Post.changeset(attrs)
+    update_res = post
+    |> Post.edit_changeset(attrs)
     |> Repo.update()
+
+    case update_res do
+      {:ok, post_after} ->
+        edit_params = %{user_id: post_after.user_id,
+                        post_id: post_after.id,
+                        text_before: post.text}
+        Ecto.Changeset.change(%PostEdit{}, edit_params)
+        |> Repo.insert()
+        
+        {1, [%Post{edits_count: _new_edits_count}]} =
+          from(p in Post, where: p.id == ^post_after.id, select: [:edits_count])
+        |> Repo.update_all(inc: [edits_count: 1])
+        
+        {:ok, post}
+      {:error, changeset} ->
+        {:error, changeset}
+    end
   end
 
   @doc """
