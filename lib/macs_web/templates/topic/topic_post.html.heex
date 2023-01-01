@@ -1,13 +1,28 @@
-<div style="display: block;"><%= @post.id %>
+<div class="post" style="display: block;">
+  <%= if false do %>
+  <%= @post.id %>
   [<%= @post.parent_post_id %>]
 
   (<%= @post.topic_id  %>)
-  by <%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username)  %> <%= link time_ago_tag(@post.inserted_at), to: Routes.post_path(@conn, :show, @post.id) %><br/>
-  <%= @post.text%>
+  <% end %>
+  <div class="header">
+    <a name={ "P#{@post.id}"} >by</a> <%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username) %> <%= link time_ago_tag(@post.inserted_at), to: Routes.post_path(@conn, :show, @post.id) %></div>
+  <div class="body">
+    <p>
+      <%= @post.text %>
+    </p>
+  </div>
+  <div class="tools">
+    <%= # allowed_to_post used in topic/show for inline forms, not on single post page
+        # @allowed_to_post but no error if not set
+        if Map.get(assigns, :allowed_to_post, false) do %>
+    <button onclick="inline_reply()" data-parent-post-id={@post.id}>Reply</button>
+    <% end  %>
+  </div>
 </div>
 
-<ul style="margin-left: 10px;">
+<div class="post_nested">
 <%= for post <- Map.get(@post,:children, []) do %>
-    <li><%= render("topic_post.html", conn: @conn, post: post)  %></li>
+    <%= render("topic_post.html", conn: @conn, post: post, allowed_to_post: @allowed_to_post)  %>
 <% end %>
-</ul>
+</div>

@@ -2,30 +2,13 @@
 
 <h1><%= @topic.title %></h1>
 
-Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span> - TODO IF NESTED SHOW LINK TO PARENT POST!
+Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>
+<%= if parent_post_id = @post.parent_post_id do %>
+ - <%= link "Parent post", to: Routes.post_path(@conn, :show, parent_post_id) %>
+<% end %>
 
-<%= inspect(@post) %>
+<%= render(MacsWeb.TopicView, "topic_post.html", conn: @conn, post: @post) %>
 
-<p><b>Text</b><br/>
-<%= @post.text %>
-</p>
-<p>
-<b>User</b><br/>
-<%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username) %>
-</p>
-
-<p>
-<b>Created at </b><br/>
-<%= time_ago_tag(@post.inserted_at) %>
-</p>
-
-
-<p>
-<b>Updated at </b><br/>
-<%= time_ago_tag(@post.updated_at) %>
-</p>
 
 <span><%= link "Reply to post", to: Routes.post_path(@conn, :new_reply, @post.topic_id, parent_id: @post.id) %></span>
-<br/>
 
-<span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>

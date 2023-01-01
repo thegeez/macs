@@ -27,31 +27,32 @@ defmodule MacsWeb.PostController do
     reply_changeset = Ecto.Changeset.change(%Post{}, %{})
 
     parent_post = conn.assigns.parent_post
-    
+
     render(conn, "reply.html",
       topic: topic,
       reply_changeset: reply_changeset,
       parent_post: parent_post
     )
   end
- 
+
   def create_reply(conn, params) do
     user = conn.assigns.current_user
 
     topic = conn.assigns.topic
 
     parent_post = conn.assigns.parent_post
-    
+
     post_params = %{"text" => params["post"]["text"],
                     "topic_id" => topic.id,
                     "parent_post_id" => parent_post && parent_post.id,
                     "user" => user}
-    
+
     case Forum.create_reply(post_params) do
       {:ok, post} ->
+        to_url = Routes.topic_path(conn, :show, post.topic_id, topic.slug, %{page: params["page"]}) <> "#P" <> "#{post.id}"
         conn
-        |> put_flash(:info, "Post created successfully.")
-        |> redirect(to: Routes.topic_path(conn, :show, post.topic_id))
+        |> put_flash(:info, "Comment created successfully")
+        |> redirect(to: to_url)
 
       {:error, %Ecto.Changeset{} = reply_changeset} ->
         render(conn, "reply.html",
@@ -61,8 +62,9 @@ defmodule MacsWeb.PostController do
         )
     end
   end
-  
-  defp allowed_to_post_reply(conn, _) do
+
+  # Also used for TopicController.create_root_post
+  def allowed_to_post_reply(conn, _) do
     %{"topic_id" => topic_id} = conn.params
     user = conn.assigns.current_user
     topic = Forum.get_topic_for_show!(topic_id)

@@ -10,7 +10,7 @@ defmodule Macs.Repo.Migrations.CreateTopics do
       add :sticky, :boolean, default: false, null: false
       add :view_count, :integer, default: 0, null: false
       add :post_count, :integer, default: 0, null: false
-      add :root_post_count, :integer
+      add :root_post_count, :integer, default: 0, null: false
       # is now :topic_category_id after 20221207160529_fix_topics_last_post_column_name
       add :topic_category, :integer #references(:topic_category, on_delete: :nothing)
       add :created_by_user_id, references(:users, on_delete: :nothing)

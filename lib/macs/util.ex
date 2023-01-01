@@ -37,6 +37,10 @@ defmodule Macs.Util do
   end
 
 
+  def list_to_tree([]) do
+    []
+  end
+  
   def list_to_tree(list) do
     by_parent_id = Enum.group_by(list, fn elem -> Map.get(elem,:parent_post_id, nil) end)
 

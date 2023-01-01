@@ -145,3 +145,43 @@
 .pagination a.is-current {
     color: black;
 }
+
+.topic h1 {
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    color: black;
+}
+
+.post {
+    /* border: 1px solid black; */
+}
+
+.post .body p {
+    margin: 0;
+}
+
+.post_nested {
+    /* border: 1px solid black; */
+    padding-left: 20px;
+}
+
+.post .body {
+    border-left: 1px solid grey;
+    padding-left: 10px;
+    /* margin-left: 10px; */
+}
+
+.post .tools {
+    padding-top: 5px;
+    pading-left: 10px;
+    /* margin-left: 10px; */
+}
+
+.category .header, .topic .header, .post .header,
+.category .header a, .topic .header a, .post .header a {
+    color: #878787;
+}
+.category .header b a, .topic .header b a {
+    color: black;
+}

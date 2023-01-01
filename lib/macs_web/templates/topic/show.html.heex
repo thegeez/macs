@@ -1,9 +1,15 @@
 <%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link @topic.topic_category.title, to: Routes.forum_path(@conn, :show, @topic.topic_category.id, @topic.topic_category.slug) %>
 
-
+<div class="topic">
+  <div class="header">
 <h1><%= @topic.title %></h1>
+<span>by <%= link @topic.created_by_user.username, to: Routes.profile_path(@conn, :show, @topic.created_by_user.username) %> <%= time_ago_tag(@topic.inserted_at) %> | <%= @topic.post_count %> comments, <%= @topic.view_count %> views</span>
+</div>
 
-<.form let={f} for={@root_post_changeset} action={Routes.topic_path(@conn, :create_root_post, @topic.id, @topic.slug)}>
+  <br/><br/>
+  <% allowed_to_post = Macs.Forum.Topic.allowed_to_post_reply(@topic, @conn.assigns.current_user) %>
+<%= if allowed_to_post do %>
+<.form let={f} for={@root_post_changeset} action={Routes.topic_path(@conn, :create_root_post, @topic.id, @topic.slug, page: @conn.params["page"])} class="reply_form">
   <%= if @root_post_changeset.action do %>
     <div class="alert alert-danger">
       <p>Oops, something went wrong! Please check the errors below.</p>
@@ -17,59 +23,78 @@
     <%= submit "Reply" %>
   </div>
 </.form>
+<% else %>
+<textarea disabled="disabled">Login or register to post</textarea>
+<button disabled="disabled">Reply</button>
+<br/>
+<% end %>
+<%= render("topic_post_pagination.html", conn: @conn, topic: @topic)  %>
 
+<%= if length(@post_trees) == 0 do %>
+No posts
+<% else %>
 <%= for post <- @post_trees do %>
     
-    <%= render("topic_post.html", conn: @conn, post: post)  %>
+    <%= render("topic_post.html", conn: @conn, post: post, allowed_to_post: allowed_to_post)  %>
+<% end %>
 <% end %>
 
-<h1>Show Topic</h1>
+<%= render("topic_post_pagination.html", conn: @conn, topic: @topic)  %>
 
-In category: <%= @topic.topic_category_id %>
+</div>
+<script>
+  function inline_reply() {
+      var us_el = event.srcElement;
+      var parent_post_id = us_el.getAttribute("data-parent-post-id");
 
-<ul>
+      var uniq_inline_reply_id = "reply_inline_" + parent_post_id;
+      var orig = us_el.cloneNode(true);
 
-  <li>
-    <strong>Title:</strong>
-    <%= @topic.title %>
-  </li>
+      var form_el = document.getElementsByClassName("reply_form")[0];
 
-  <li>
-    <strong>Slug:</strong>
-    <%= @topic.slug %>
-  </li>
+      var form_action = form_el.getAttribute("action");
 
-  <li>
-    <strong>Description:</strong>
-    <%= @topic.description %>
-  </li>
+      // find ?page=2 query param
+      var page_href = window.location.href;
+      var page_regex = new RegExp('[?&]page(=([^&#]*)|&|#|$)');
+      var page_results = page_regex.exec(page_href);
+      var page_part_str = "";
+      if (page_results && page_results[2]) {
+          page_part_str = "&page=" + page_results[2];
+      }
 
-  <li>
-    <strong>Locked:</strong>
-    <%= @topic.locked %>
-  </li>
+      var form_action_parts = form_action.split("/");
 
-  <li>
-    <strong>Sticky:</strong>
-    <%= @topic.sticky %>
-  </li>
+      // 0 empty 1 forum 2 topics 3 topic_id
+      var form_action = form_action_parts[0] + "/" + form_action_parts[1] +"/"+ form_action_parts[2] +"/"+ form_action_parts[3] + "/new-reply?parent_id=" + parent_post_id + page_part_str;
 
-  <li>
-    <strong>View count:</strong>
-    <%= @topic.view_count %>
-  </li>
+      form_el.setAttribute("action", form_action);
 
-  <li>
-    <strong>Post count:</strong>
-    <%= @topic.post_count %>
-  </li>
+      var root_el = us_el.parentNode;
+      var form_clone_el = form_el.cloneNode(true);
+      var new_text_area = form_clone_el.getElementsByTagName("textarea")[0];
+      new_text_area.value = "";
+      new_text_area.setAttribute("placeholder","Type to reply ..");
 
-  <li>
-    <strong>Root post count:</strong>
-    <%= @topic.root_post_count %>
-  </li>
+      var cancel_fn = function(ev){
+          var inline_form_el = root_el.getElementsByClassName(uniq_inline_reply_id)[0];
+          root_el.replaceChild(us_el,inline_form_el);
+          ev.preventDefault();
+      }
 
-</ul>
+      var cn_el = document.createElement('a');
+      cn_el.setAttribute("href", "#");
+      cn_el.addEventListener("click", cancel_fn, {once: true});
+      var ab_el = document.createElement('b');
+      ab_el.appendChild(document.createTextNode("Cancel"));
+      cn_el.appendChild(ab_el);
 
-<span><%= link "Edit", to: Routes.topic_path(@conn, :edit, @topic) %></span> |
-<span><%= link "Back", to: Routes.topic_path(@conn, :index) %></span>
+      var inline_form_el = document.createElement("div");
+      inline_form_el.setAttribute("class",uniq_inline_reply_id);
+      inline_form_el.appendChild(form_clone_el);
+      var submit_el = inline_form_el.getElementsByTagName("button")[0];
+      submit_el.parentNode.appendChild(cn_el);
+
+      root_el.replaceChild(inline_form_el, us_el);
+  }
+</script>

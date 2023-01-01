@@ -5,28 +5,32 @@ defmodule MacsWeb.TopicController do
   alias Macs.Forum.Topic
   alias Macs.Forum.Post
 
+  import MacsWeb.PostController, only: [allowed_to_post_reply: 2]
+  plug :allowed_to_post_reply when action in [:create_root_post]
+  
   def index(conn, _params) do
     topics = Forum.list_topics()
     render(conn, "index.html", topics: topics)
   end
 
 
-  def show_redirect_slug(conn, %{"topic_id" => topic_id}) do
+  def show_redirect_slug(conn, %{"topic_id" => topic_id} = params) do
     topic = Forum.get_topic!(topic_id)
-    redirect(conn, to: Routes.topic_path(conn, :show, topic_id, topic.slug))
+    page_params = if page_param = params["page"] do [page: page_param] else [] end
+    redirect(conn, to: Routes.topic_path(conn, :show, topic_id, topic.slug, page_params))
   end
 
   
-  def show(conn, %{"topic_id" => topic_id, "topic_slug" => topic_slug}) do
+  def show(conn, %{"topic_id" => topic_id, "topic_slug" => topic_slug} = params) do
     topic = Forum.get_topic_for_show!(topic_id)
     root_post_changeset = Ecto.Changeset.change(%Post{}, %{})
 
-    # before/after is count of root posts shown
-    # posts in tree shape with children
+    page_n = parse_page_n_param(params)
 
-    post_trees = Forum.post_trees_for_topic(topic_id, %{"before" => 22})
+    post_trees = Forum.post_trees_for_topic(topic_id, page_n)
     |> Macs.Util.list_to_tree
-    
+
+
     render(conn, "show.html",
       topic: topic,
       root_post_changeset: root_post_changeset,
@@ -36,7 +40,8 @@ defmodule MacsWeb.TopicController do
 
 
   def create_root_post(conn, %{"topic_id" => topic_id, "topic_slug" => topic_slug} = params) do
-    topic = Forum.get_topic_for_show!(topic_id)
+    # topic = Forum.get_topic_for_show!(topic_id)
+    topic = conn.assigns.topic # must be after allowed_to_view/edit
 
     new_root_post_params = %{"text" => params["post"]["text"],
                              "topic_id" => topic.id,
@@ -44,12 +49,13 @@ defmodule MacsWeb.TopicController do
     
     case Forum.create_root_post(new_root_post_params) do
       {:ok, post} ->
+        page_n = Forum.last_page_for_topic_after_new_root_post(topic)
         conn
-        |> put_flash(:info, "Post added successfully.")
-        |> redirect(to: Routes.topic_path(conn, :show, topic.id, topic.slug, before: post.id))
+        |> put_flash(:info, "Comment added successfully.")
+        |> redirect(to: Routes.topic_path(conn, :show, topic.id, topic.slug, page: page_n))
 
       {:error, root_post_changeset} ->
-        post_trees = Forum.post_trees_for_topic(topic_id, %{})
+        post_trees = Forum.post_trees_for_topic(topic_id, parse_page_n_param(params))
         |> Macs.Util.list_to_tree
     
         render(conn, "show.html",
@@ -62,12 +68,9 @@ defmodule MacsWeb.TopicController do
 
     {:error, root_post_changeset} = Ecto.Changeset.change(%Post{}, %{})
 
-    # before/after is count of root posts shown
-    # posts in tree shape with children
-
-    post_trees = Forum.post_trees_for_topic(topic_id, %{})
+    post_trees = Forum.post_trees_for_topic(topic_id, parse_page_n_param(params))
     |> Macs.Util.list_to_tree
-    
+
     render(conn, "show.html",
       topic: topic,
       root_post_changeset: root_post_changeset,
@@ -75,6 +78,14 @@ defmodule MacsWeb.TopicController do
     )
   end
 
+
+  defp parse_page_n_param(params) do
+    try do
+      String.to_integer(params["page"])
+    rescue
+      _ -> 1
+    end
+  end
   
   # Macs.Repo.all(Macs.Forum.Post)
 
@@ -106,4 +117,6 @@ defmodule MacsWeb.TopicController do
     |> put_flash(:info, "Topic deleted successfully.")
     |> redirect(to: Routes.topic_path(conn, :index))
   end
+
+
 end

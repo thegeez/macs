@@ -59,74 +59,31 @@ defmodule Macs.Forum do
   end
   
   def get_topic_for_show!(id) do
-    topic = Repo.get!((from t in Topic, preload: [topic_category: ^(from tc in TopicCategory, select: [:id, :title, :slug])]), id)
+    topic = Repo.get!((from t in Topic,
+      preload: [topic_category: ^(from tc in TopicCategory, select: [:id, :title, :slug]),
+                created_by_user: ^(from u in User, select: [:username])]
+    ), id)
     topic_inc_view_count(topic.id)
     topic
   end
 
 
   # fragment complains when using string variables due to injection risk, module field works
-  @post_tree_raw_sql """
-                     ((
-                     select id,
-                       text,
-                       parent_post_id
-                       from posts as p
-                       where p.parent_post_id IS NULL
-                       )
-                     union all
-                     (
-                     select child.id,
-                       child.text,
-                       child.parent_post_id
-                       from posts as child
-                       join post_tree as parent on parent.id = child.parent_post_id
-                     ))
-                     """
-
-
-  @rec_cte_post_children  """
-            (
-              WITH RECURSIVE tree AS (
-              (SELECT
-              id,
-              text,
-              parent_post_id
-              FROM posts
-              WHERE parent_post_id IS NULL
-              LIMIT 10
-              )
-              UNION ALL
-
-              SELECT
-                  child.id,
-                  child.text,
-                  child.parent_post_id
-                FROM
-                posts AS child
-                JOIN tree AS parent ON child.parent_post_id = parent.id
-              )
-              SELECT id, text, parent_post_id FROM tree
-            )
-            """
-
-
   @posts_tree_q """
-  (
-              WITH RECURSIVE posts_tree AS (
-              (SELECT
-              p.id,
-              p.text,
-              p.topic_id,
-              p.parent_post_id,
-              p.user_id,
-              p.inserted_at
-              FROM posts p
-              where p.topic_id = 6 AND p.parent_post_id IS NULL AND p.id >= 886 ORDER BY p.id ASC LIMIT 3
-              )
-              UNION ALL
-
-              SELECT
+                (
+                  WITH RECURSIVE posts_tree AS (
+                  (SELECT
+                    p.id,
+                    p.text,
+                    p.topic_id,
+                    p.parent_post_id,
+                    p.user_id,
+                    p.inserted_at
+                   FROM posts p
+                   where p.topic_id = _TOPIC_ID_ AND p.parent_post_id IS NULL ORDER BY p.id ASC _OFFSET_ LIMIT _LIMIT_
+                  )
+                  UNION ALL
+                 SELECT
                   child.id,
                   child.text,
                   child.topic_id,
@@ -136,88 +93,62 @@ defmodule Macs.Forum do
                 FROM
                 posts AS child
                 JOIN posts_tree AS parent ON child.parent_post_id = parent.id
+               )
+               SELECT * FROM posts_tree AS pt ORDER BY pt.id
               )
-  
-  SELECT * FROM posts_tree
-  )
-  """
+              """
 
-  @topic_posts_per_page 17
+  @topic_posts_per_page 10
 
-  def post_trees_for_topic(topic_id, before_after_params) do
+  defp posts_tree_q(topic_id_int, page_n) do
+    topic_id_int = abs(topic_id_int) # TODO proper check that topic_id is an integer
+    topic_id_str = "#{topic_id_int}"
+
+
+    require Logger
+    Logger.warn("What is page_n #{inspect(page_n)}")
+    offset_n = if page_n do
+      ((page_n && abs(page_n)) - 1)* @topic_posts_per_page # TODO proper check that offset_n is an integer
+    else
+      0
+    end
+    
+    offset = case offset_n do
+      0 -> ""
+      n -> " OFFSET #{offset_n} "
+      true -> ""
+    end
+
+    @posts_tree_q
+    |> String.replace("_TOPIC_ID_", topic_id_str)
+    |> String.replace("_LIMIT_", "#{ @topic_posts_per_page }")
+    |> String.replace("_OFFSET_", offset)
+  end
+
+  def post_trees_for_topic(topic_id, page_n) do
     topic_id_int = String.to_integer(topic_id)
 
-    # q = (from p in Post, where: p.topic_id == ^topic_id_int,  preload: [:user])
-    # |> apply_before_after(before_after_params)
-    # #|> limit(@topic_posts_per_page)
-    # |> recursive_ctes(true)
-    # |> with_cte("post_tree", as: fragment(@post_tree_raw_sql))
-
-    # q = (from p in Post, where: p.topic_id == ^topic_id_int, where: is_nil(p.parent_post_id), limit: 10,  preload: [:user])
-    # |> recursive_ctes(true)
-    # |> with_cte("post_tree", as: fragment(@post_tree_raw_sql))
-    # |> preload([:user])
-
-    # Repo.all(q)
-
-
-    # q = (from p in Post,
-    #   where: p.topic_id == ^topic_id_int,
-    #   where: is_nil(p.parent_post_id),
-    #   limit: 10,
-    #   left_join: cte in fragment(@rec_cte_post_children),
-    #   where: p.id == cte.parent_post_id,
-      
-    #   preload: [:user])
-    # Repo.all(q)
-
-    # q = (from p in Post,
-    #   where: p.topic_id == ^topic_id_int,
-    #   where: is_nil(p.parent_post_id),
-    #   limit: 15
-    #   )
-    #   |> recursive_ctes(true)
-    # |> with_cte("post_tree", as: fragment(@post_tree_raw_sql))
-    # |> join(:left, [p], c in "post_tree", on: c.id == p.id)
-    # |> preload([:user])
-
-    # res = Repo.all(q)
-
-
-    # q = (from p in Post,
-    #   where: p.topic_id == ^topic_id_int)
-    # |> join(:inner, [p], cp in fragment(@rec_cte_post_children))
-    # |> preload([:user])
-
-
-    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, @posts_tree_q)
+    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, posts_tree_q(topic_id_int, page_n))
 
     rows = raw_q_res.rows
     columns = raw_q_res.columns
-    
+
     models = Enum.map(rows, fn row ->
       Repo.load(Post, {columns, row})
     end)
 
     models = Repo.preload(models, [:user])
 
-    
-    require Logger
-    Logger.warn("Hmm #{inspect(raw_q_res)}")
-    
     models
   end
 
-  defp apply_before_after(query, before_after_params) do
-    # case before_after_params do
-    #   %{"before" => before} -> where(query, [p], p.id > ^before)
-    #   _ -> query
-    # end
-    query
-    # |> where([p], is_nil(p.parent_post_id))
-    #|> where([p], is_nil(p.parent_post_id) and p.id > 19)
+
+  def last_page_for_topic_after_new_root_post(topic) do
+    root_post_count = topic.root_post_count + 1 # assume topic has not been updated
+    div(root_post_count, @topic_posts_per_page) + 1
   end
   
+ 
   @doc """
   Creates a topic.
 
@@ -463,10 +394,10 @@ defmodule Macs.Forum do
     %Post{}
     |> Post.topic_root_post_changeset(attrs)
     |> Repo.insert()
+    |> after_root_post_inserted_actions
     |> after_post_inserted_actions
   end
-  
-  
+
   def create_reply(attrs \\ %{}) do
     %Post{}
     |> Post.changeset(attrs)
@@ -484,7 +415,16 @@ defmodule Macs.Forum do
         {:error, changeset}
     end
   end
-  
+
+  defp after_root_post_inserted_actions(create_post_res) do
+    case create_post_res do # TODO could handle case in function signature
+      {:ok, post} ->
+        topic_inc_root_post_count(post.topic_id)
+        {:ok, post}
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
   
   @doc """
   Updates a post.
@@ -550,9 +490,15 @@ defmodule Macs.Forum do
   end
 
   def topic_inc_post_count(topic_id) do
-    {1, [%Topic{post_count: _new_topic_count}]} =
+    {1, [%Topic{post_count: _new_topic_post_count}]} =
       from(t in Topic, where: t.id == ^topic_id, select: [:post_count])
       |> Repo.update_all(inc: [post_count: 1])
+  end
+
+  def topic_inc_root_post_count(topic_id) do
+    {1, [%Topic{root_post_count: _new_topic_root_post_count}]} =
+      from(t in Topic, where: t.id == ^topic_id, select: [:root_post_count])
+      |> Repo.update_all(inc: [root_post_count: 1])
   end
 
   def topic_set_last_post(post) do

@@ -1,0 +1,31 @@
+<nav class="pagination" role="navigation" aria-label="pagination">
+  <ul class="pagination-list">  
+<% max_page_n = (div(@topic.root_post_count, 10)+1) %>
+<% at_page_n = try do String.to_integer(@conn.params["page"] || "1") rescue _ -> 1 end %>
+<li class="first">
+<%= if at_page_n == 1 do %>
+First
+<% else %>
+<%= link "First", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug), class: "pagination-link"  %>
+<% end %>
+</li>
+
+<%= for page_n <- 1..max_page_n do %>
+    <li>
+    <%= if page_n == at_page_n do %>
+    <%= page_n %>
+    <% else %>
+    <%= link page_n, to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, page: page_n), class: "pagination-link"  %>
+    <% end %>
+    </li>
+<% end %>
+
+<li class="last">
+<%= if at_page_n == max_page_n do %>
+Last
+<% else %>
+<%= link "Last", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, page: max_page_n), class: "pagination-link"  %>
+<% end %>
+</li>
+  </ul>
+</nav>
