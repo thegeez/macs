@@ -79,6 +79,7 @@ defmodule Macs.Forum do
                     p.parent_post_id,
                     p.user_id,
                     p.edits_count,
+                    p.deleted_at,
                     p.inserted_at
                    FROM posts p
                    where p.topic_id = _TOPIC_ID_ AND p.parent_post_id IS NULL ORDER BY p.id ASC _OFFSET_ LIMIT _LIMIT_
@@ -91,6 +92,7 @@ defmodule Macs.Forum do
                   child.parent_post_id,
                   child.user_id,
                   child.edits_count,
+                  child.deleted_at,
                   child.inserted_at
                 FROM
                 posts AS child
@@ -117,7 +119,7 @@ defmodule Macs.Forum do
     
     offset = case offset_n do
       0 -> ""
-      n -> " OFFSET #{offset_n} "
+      n when is_number(n) -> " OFFSET #{offset_n} "
       true -> ""
     end
 
@@ -173,8 +175,7 @@ defmodule Macs.Forum do
 
     case topic_op_res do
       {:ok, topic} ->
-        category_inc_topic_count(topic)
-        category_set_last_topic(topic)
+        category_refresh_stats(topic.topic_category_id)
         {:ok, topic}
       {:error, changeset} ->
         # move slug not unique error to title error "title too similar to an existing title"
@@ -240,15 +241,20 @@ defmodule Macs.Forum do
     Topic.edit_props_changeset(topic, attrs)
   end
 
-  
   def update_topic_props(%Topic{} = topic, attrs) do
     # TODO also track edit history
-    topic
+    update_res = topic
     |> Topic.edit_props_changeset(attrs)
     |> Repo.update()
+
+
+    if {:ok, topic} = update_res do
+        category_refresh_stats(topic.topic_category_id)
+    end
+
+    update_res
   end
 
-  
   alias Macs.Forum.TopicCategory
 
   @doc """
@@ -498,7 +504,8 @@ defmodule Macs.Forum do
 
   """
   def delete_post(%Post{} = post) do
-    Repo.delete(post)
+    changeset = Ecto.Changeset.change(post, %{deleted_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)})
+    Repo.update(changeset)
   end
 
   @doc """
@@ -514,19 +521,18 @@ defmodule Macs.Forum do
     Post.changeset(post, attrs)
   end
 
+  # after new topic or topic change
+  # topic count may go down if topic has been hidden
+  def category_refresh_stats(topic_category_id) do
 
-  def category_inc_topic_count(topic) do
-    {1, [%TopicCategory{topic_count: _new_topic_count}]} =
-      from(c in TopicCategory, where: c.id == ^topic.topic_category_id, select: [:topic_count])
-      |> Repo.update_all(inc: [topic_count: 1])
-  end
-  # Macs.Repo.get!(Macs.Forum.TopicCategory,2)
-  # Macs.Repo.get!(Macs.Forum.Topic,1)
-  def category_set_last_topic(topic) do
+    topic_count = Repo.one(from t in Topic, where: t.topic_category_id == ^topic_category_id, where: not t.hidden, select: count(t.id))
+
+    %{id: last_topic_id} = Repo.one(from t in Topic, where: t.topic_category_id == ^topic_category_id, where: not t.hidden, order_by: [desc: :inserted_at], limit: 1, select: [:id])
+
     changeset =
-      Ecto.Changeset.change(%TopicCategory{id: topic.topic_category_id})
-      |> Ecto.Changeset.put_change(:last_topic_id,  topic.id)
-
+      Ecto.Changeset.change(%TopicCategory{id: topic_category_id})
+      |> Ecto.Changeset.put_change(:last_topic_id, last_topic_id)
+      |> Ecto.Changeset.put_change(:topic_count, topic_count)
     Repo.update(changeset)
   end
 

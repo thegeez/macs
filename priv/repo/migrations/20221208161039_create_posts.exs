@@ -8,7 +8,8 @@ defmodule Macs.Repo.Migrations.CreatePosts do
       add :topic_id, references(:topics, on_delete: :nothing)
 
       # add :edit_count, :integer, default: 0, null: false # 20221214165410_add_post_fields.exs
-
+      # add :deleted_at, :naive_datetime
+      
       # see also 20221214165410_add_post_fields.exs
 
       timestamps()

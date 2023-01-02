@@ -8,7 +8,7 @@ defmodule Macs.Repo.Migrations.AddPostFields do
       add :post_number, :integer
       add :depth, :integer
 
-      add :deleted, :boolean, default: false
+      add :deleted, :boolean, default: false # deprecated for deleted_at in 20230102154145_posts_add_deleted_at.exs
 
       add :edits_count, :integer
       add :last_edited_at, :naive_datetime, null: true, default: nil

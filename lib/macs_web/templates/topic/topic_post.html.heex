@@ -10,9 +10,11 @@
 
   </div>
   <div class="body">
-    <p>
-      <%= @post.text %>
-    </p>
+      <%= if @post.deleted_at do %>
+      <p class="deleted">[deleted]</p>
+      <% else %>
+      <p><%= @post.text %></p>
+      <% end %>
   </div>
   <%= if !Map.get(@conn.assigns, :topic, %{locked: false}).locked do %>
   <div class="tools">
@@ -24,6 +26,8 @@
     <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
          if allowed_to_edit = Macs.Forum.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
     <%= link "Edit", to: Routes.post_path(@conn, :edit, @post.id) %>
+    - 
+    <%= link "Delete", to: Routes.post_path(@conn, :delete, @post.id), method: :delete, data: [confirm: "Are you sure?"] %>
     <% end %>
   </div>
   <% end %>

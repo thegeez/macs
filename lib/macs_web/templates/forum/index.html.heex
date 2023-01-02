@@ -3,7 +3,7 @@
 <ul>
   <%= for category <- @categories do %>
       <li><%= link category.title, to: Routes.forum_path(@conn, :show, category.id, category.slug) %> | <%= category.topic_count %> topics<br/>
-        Lastest topic: <%= if last_topic = category.last_topic do %>
+        Latest topic: <%= if last_topic = category.last_topic do %>
         <%= link last_topic.title, to: Routes.topic_path(@conn, :show, last_topic.id, last_topic.slug) %>
         <% else %>
         

@@ -9,8 +9,8 @@ defmodule MacsWeb.PostController do
   plug :allowed_to_post_reply when action in [:new_reply, :create_reply]
 
   plug :assign_parent_post when action in [:new_reply, :create_reply]
- 
-  plug :allowed_to_edit_post when action in [:edit, :update]
+
+  plug :allowed_to_edit_post when action in [:edit, :update, :delete]
 
 
 
@@ -125,14 +125,28 @@ defmodule MacsWeb.PostController do
 
     case Forum.update_post(post, post_params) do
       {:ok, post} ->
+        to_url = Routes.post_path(conn, :show, post.id)
         conn
-        |> text("HOOREAH")
+        |> put_flash(:info, "Comment updated successfully")
+        |> redirect(to: to_url)
       {:error, %Ecto.Changeset{} = edit_changeset} ->
         render(conn, "edit.html",
           topic: topic,
           edit_changeset: edit_changeset,
         )
     end
+  end
+
+  def delete(conn, params) do
+    topic = conn.assigns.topic
+    post = conn.assigns.post
+
+
+    {:ok, _post} = Forum.delete_post(post)
+
+    conn
+    |> put_flash(:info, "Comment deleted successfully")
+    |> redirect(to: Routes.post_path(conn, :show, post.id))
   end
 
 

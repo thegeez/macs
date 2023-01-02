@@ -172,6 +172,10 @@
     /* margin-left: 10px; */
 }
 
+.post .body p.deleted {
+    color: grey;
+}
+
 .post .tools {
     padding-top: 5px;
     pading-left: 10px;

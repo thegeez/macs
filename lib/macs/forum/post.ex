@@ -5,14 +5,15 @@ defmodule Macs.Forum.Post do
   alias Macs.Accounts.User
   alias Macs.Forum.Topic
   alias Macs.Forum.PostEdit
-  
+
   schema "posts" do
     field :text, :string
     #field :user_id, :id
     #field :topic_id, :id
 
     field :edits_count, :integer
-    
+    field :deleted_at, :naive_datetime
+
     belongs_to :user, User
     belongs_to :topic, Topic
     belongs_to :parent_post, Macs.Forum.Post
@@ -61,6 +62,7 @@ defmodule Macs.Forum.Post do
     cond do
       user == nil -> false
       post == nil -> false
+      post.deleted_at -> false
       user.is_master -> true
       post.user_id == user.id -> true
       user_is_moderator -> true
