@@ -20,3 +20,5 @@
 
 
 <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>
+<br/>
+<span><%= link "Show post", to: Routes.post_path(@conn, :show, @post.id) %></span>

@@ -8,6 +8,7 @@ defmodule Macs.Repo.Migrations.CreateTopics do
       add :description, :string
       add :locked, :boolean, default: false, null: false
       add :sticky, :boolean, default: false, null: false
+      # add :hidden, :boolean, default: false, null: false # since 20230102135646_topic_add_hidden.exs
       add :view_count, :integer, default: 0, null: false
       add :post_count, :integer, default: 0, null: false
       add :root_post_count, :integer, default: 0, null: false

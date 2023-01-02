@@ -12,6 +12,7 @@ defmodule Macs.Forum.Topic do
     field :root_post_count, :integer
     field :slug, :string
     field :sticky, :boolean, default: false
+    field :hidden, :boolean, default: false
     field :title, :string
     field :view_count, :integer
     #field :topic_category, :id
@@ -78,5 +79,25 @@ defmodule Macs.Forum.Topic do
   def allowed_to_view(topic, user) do
     true
   end
+
+  def allowed_to_edit_topic(topic, user, user_is_moderator) do
+    cond do
+      user == nil -> false
+      topic == nil -> false
+      user.is_master -> true
+      topic.locked -> false
+      topic.created_by_user_id == user.id -> true
+      user_is_moderator -> true
+      true -> false
+    end
+  end
+
+  def edit_props_changeset(topic, attrs) do
+    # only change title allowed, slug will remain static
+    topic
+    |> cast(attrs, [:title, :hidden, :locked])
+    |> validate_required([:title])
+  end
+
   
 end

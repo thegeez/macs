@@ -19,10 +19,15 @@ defmodule MacsWeb.PostController do
     topic_id = post.topic_id
     topic = Forum.get_topic_for_show!(topic_id)
 
-    render(conn, "show.html",
-      topic: topic,
-      post: post
-    )
+    if topic.hidden do
+      text(conn, "Not allowed")
+    else
+      render(conn, "show.html",
+        topic: topic,
+        post: post
+      )
+    end
+      
   end
 
   # Macs.Repo.all(Macs.Forum.Post)
@@ -141,7 +146,7 @@ defmodule MacsWeb.PostController do
 
     user_is_moderator = false # TODO add this logic here (also in Topic/show)
     
-    if !Post.allowed_to_edit_post(post, user, user_is_moderator) do
+    if !Post.allowed_to_edit_post(post, user, user_is_moderator) || topic.locked || topic.hidden do
       conn
       |> text("Not allowed")
       |> halt()

@@ -116,8 +116,12 @@ defmodule MacsWeb.Router do
     get "/topics/:topic_id/new-reply", PostController, :new_reply
     post "/topics/:topic_id/new-reply", PostController, :create_reply
 
+    get "/topics/:topic_id/edit", TopicController, :edit
+    put "/topics/:topic_id/edit", TopicController, :update
+
     get "/topics/:topic_id/:topic_slug", TopicController, :show
     post "/topics/:topic_id/:topic_slug", TopicController, :create_root_post
+
     resources "/topics", TopicController
 
     get "/posts/:post_id", PostController, :show

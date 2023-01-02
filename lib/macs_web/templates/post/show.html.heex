@@ -9,20 +9,27 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_p
 
 <%= render(MacsWeb.TopicView, "topic_post.html", conn: @conn, post: @post) %>
 
-
+<%= if Macs.Forum.Topic.allowed_to_post_reply(@topic, @conn.assigns.current_user) do %>
 <span><%= link "Reply to post", to: Routes.post_path(@conn, :new_reply, @post.topic_id, parent_id: @post.id) %></span>
-
+<% end %>
 <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
      if allowed_to_edit = Macs.Forum.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
 <div>
   Edits:
-  <ul>
-  <%= post = Macs.Repo.preload(@post, [post_edit: [:user]])
-         post_edits = post.post_edit
-         for post_edit <- Enum.reverse(post_edits) do %>
-      <li>by <%= post_edit.user.username %> <%= time_ago_tag(post_edit.inserted_at) %>
-        <br/><%= post_edit.text_before %></li>
-      <% end %>
-      </ul>
+    <%= post_edits = load_post_edits(@post)
+        for post_edit <- post_edits do
+                         %>
+        <%= post = %{
+           id: post_edit.id,
+           text: post_edit.text_before,
+            user: post_edit.user,
+            user_id: post_edit.user.id,
+            inserted_at: post_edit.inserted_at,
+            edits_count: 0 # no need to show in edit
+            }
+
+            render(MacsWeb.TopicView, "topic_post.html", conn: @conn, post: post)
+            %>        
+        <% end %>
   </div>
 <% end %>

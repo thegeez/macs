@@ -7,7 +7,7 @@ defmodule MacsWeb.TopicController do
 
   import MacsWeb.PostController, only: [allowed_to_post_reply: 2]
   plug :allowed_to_post_reply when action in [:create_root_post]
-  
+
   def index(conn, _params) do
     topics = Forum.list_topics()
     render(conn, "index.html", topics: topics)
@@ -30,12 +30,15 @@ defmodule MacsWeb.TopicController do
     post_trees = Forum.post_trees_for_topic(topic_id, page_n)
     |> Macs.Util.list_to_tree
 
-
-    render(conn, "show.html",
-      topic: topic,
-      root_post_changeset: root_post_changeset,
-      post_trees: post_trees
-    )
+    if topic.hidden do
+      text(conn, "Not allowed")
+    else
+        render(conn, "show.html",
+          topic: topic,
+          root_post_changeset: root_post_changeset,
+          post_trees: post_trees
+        )
+    end
   end
 
 
@@ -89,16 +92,36 @@ defmodule MacsWeb.TopicController do
   
   # Macs.Repo.all(Macs.Forum.Post)
 
-  def edit(conn, %{"id" => id}) do
-    topic = Forum.get_topic!(id)
-    changeset = Forum.change_topic(topic)
+  def plug_allowed_to_edit_topic(conn, _) do
+    user_is_moderator = false # TODO add logic here
+
+    %{"topic_id" => topic_id} = conn.params
+    topic = Forum.get_topic!(topic_id)
+
+    user = conn.assigns.current_user
+    
+    if !Topic.allowed_to_edit_topic(topic, user, user_is_moderator) do
+      conn
+      |> text("Not allowed")
+      |> halt()
+    else
+      conn
+      |> assign(:topic, topic)
+    end
+  end
+
+  plug :plug_allowed_to_edit_topic when action in [:edit, :update]
+  
+  def edit(conn, %{"topic_id" => id}) do
+    topic = conn.assigns.topic
+    changeset = Forum.change_topic_props(topic)
     render(conn, "edit.html", topic: topic, changeset: changeset)
   end
 
-  def update(conn, %{"id" => id, "topic" => topic_params}) do
-    topic = Forum.get_topic!(id)
+  def update(conn, %{"topic_id" => id, "topic" => topic_params}) do
+    topic = conn.assigns.topic
 
-    case Forum.update_topic(topic, topic_params) do
+    case Forum.update_topic_props(topic, topic_params) do
       {:ok, topic} ->
         conn
         |> put_flash(:info, "Topic updated successfully.")
@@ -110,12 +133,13 @@ defmodule MacsWeb.TopicController do
   end
 
   def delete(conn, %{"id" => id}) do
-    topic = Forum.get_topic!(id)
-    {:ok, _topic} = Forum.delete_topic(topic)
+    text(conn, "Not allowed")
+    # topic = Forum.get_topic!(id)
+    # {:ok, _topic} = Forum.delete_topic(topic)
 
-    conn
-    |> put_flash(:info, "Topic deleted successfully.")
-    |> redirect(to: Routes.topic_path(conn, :index))
+    # conn
+    # |> put_flash(:info, "Topic deleted successfully.")
+    # |> redirect(to: Routes.topic_path(conn, :index))
   end
 
 

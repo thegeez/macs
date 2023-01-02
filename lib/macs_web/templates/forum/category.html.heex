@@ -23,9 +23,12 @@ Topic show has unread for reader
 <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>
 <ul>
 <%= for topic <- @topics do %>
-    <li><% "#{inspect(topic)}" %><br/>
+    <li><% "#{inspect(Map.take(topic, [:id, :sticky, :hidden]))}" %><br/>
       <%= if topic.sticky do %>
       <b>Sticky</b>
+      <% end %>
+      <%= if topic.locked do %>
+      <b>Locked</b>
       <% end %>
       <%= link topic.title, to: Routes.topic_path(@conn, :show, topic.id, topic.slug) %> by <%= link topic.created_by_user.username, to: Routes.profile_path(@conn, :show, topic.created_by_user.username) %> <%= time_ago_tag(topic.inserted_at) %> | <%= topic.post_count %> comments, <%= topic.view_count %> views<br/>
       <%= if topic.last_post do %>

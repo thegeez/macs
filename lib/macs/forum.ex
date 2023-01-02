@@ -11,17 +11,17 @@ defmodule Macs.Forum do
 
   def list_topics_for_category_paginate(category_id, params) do
     # Repo.all(from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])])
-    query = from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username]), last_post: ^(from p in Post, select: [:inserted_at, :user_id], preload: [user: ^(from u in User, select: [:username])])]
+    query = from t in Topic, where: t.topic_category_id == ^category_id, where: not t.hidden,  order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username]), last_post: ^(from p in Post, select: [:inserted_at, :user_id], preload: [user: ^(from u in User, select: [:username])])]
     opts = [total_count: Map.get(params, "total_count", nil)]
     params = Map.take(params, ["per_page", "page"])
     Repo.paginate(query, params, opts)
   end
   
-  def list_topics_for_category(category_id) do
-    # Repo.all(from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])])
-    query = from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])]
-    Repo.all(query)
-  end
+  # def list_topics_for_category(category_id) do
+  #   # Repo.all(from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])])
+  #   query = from t in Topic, where: t.topic_category_id == ^category_id, where: t.hidden == false, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])]
+  #   Repo.all(query)
+  # end
 
   # topic = Macs.Repo.get(Macs.Forum.Topic, 6)
   # cs = Ecto.Changeset.change(topic, %{sticky: true})
@@ -61,7 +61,7 @@ defmodule Macs.Forum do
   def get_topic_for_show!(id) do
     topic = Repo.get!((from t in Topic,
       preload: [topic_category: ^(from tc in TopicCategory, select: [:id, :title, :slug]),
-                created_by_user: ^(from u in User, select: [:username])]
+                created_by_user: ^(from u in User, select: [:id, :username])]
     ), id)
     topic_inc_view_count(topic.id)
     topic
@@ -234,6 +234,21 @@ defmodule Macs.Forum do
     Topic.changeset(topic, attrs)
   end
 
+
+  # for now only update of title allowed, might include locked etc later
+  def change_topic_props(%Topic{} = topic, attrs \\ %{}) do
+    Topic.edit_props_changeset(topic, attrs)
+  end
+
+  
+  def update_topic_props(%Topic{} = topic, attrs) do
+    # TODO also track edit history
+    topic
+    |> Topic.edit_props_changeset(attrs)
+    |> Repo.update()
+  end
+
+  
   alias Macs.Forum.TopicCategory
 
   @doc """

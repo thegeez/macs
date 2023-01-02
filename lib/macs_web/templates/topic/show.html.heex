@@ -2,8 +2,12 @@
 
 <div class="topic">
   <div class="header">
-<h1><%= @topic.title %></h1>
-<span>by <%= link @topic.created_by_user.username, to: Routes.profile_path(@conn, :show, @topic.created_by_user.username) %> <%= time_ago_tag(@topic.inserted_at) %> | <%= @topic.post_count %> comments, <%= @topic.view_count %> views</span>
+    <h1><%= @topic.title %></h1>
+    <span>by <%= link @topic.created_by_user.username, to: Routes.profile_path(@conn, :show, @topic.created_by_user.username) %> <%= time_ago_tag(@topic.inserted_at) %> | <%= @topic.post_count %> comments, <%= @topic.view_count %> views</span>
+    <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
+         if allowed_to_edit = Macs.Forum.Topic.allowed_to_edit_topic(@topic, @conn.assigns.current_user, user_is_moderator) do %>
+    <br/><%= link "Edit topic", to: Routes.topic_path(@conn, :edit, @topic.id), style: "color: #0069d9" %>
+    <% end %>
 </div>
 
   <br/><br/>
