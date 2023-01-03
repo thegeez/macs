@@ -2,7 +2,7 @@
 
 <h1><%= @topic.title %></h1>
 
-Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>
+Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, locate: @post.id) %></span>
 <%= if parent_post_id = @post.parent_post_id do %>
  - <%= link "Parent post", to: Routes.post_path(@conn, :show, parent_post_id) %>
 <% end %>

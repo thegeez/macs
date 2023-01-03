@@ -28,7 +28,12 @@ defmodule Macs.Accounts do
 
 
   def get_user_by_username(username) do
-    Repo.get_by(User, username: username)
+    user = Repo.get_by(User, username: username)
+    cond do
+      user && user.deleted_at -> nil # do not get users with username [deleted]
+      user -> user
+      true -> nil
+    end
   end
 
   @doc """

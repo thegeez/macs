@@ -17,10 +17,23 @@ defmodule MacsWeb.TopicController do
   def show_redirect_slug(conn, %{"topic_id" => topic_id} = params) do
     topic = Forum.get_topic!(topic_id)
     page_params = if page_param = params["page"] do [page: page_param] else [] end
-    redirect(conn, to: Routes.topic_path(conn, :show, topic_id, topic.slug, page_params))
+    locate_params = if locate_param = params["locate"] do [locate: locate_param] else [] end
+    params = page_params ++ locate_params
+    redirect(conn, to: Routes.topic_path(conn, :show, topic_id, topic.slug, params))
   end
 
-  
+
+  def show(conn, %{"locate" => locate_post_id, "topic_id" => topic_id, "topic_slug" => topic_slug} = params) do
+    # redirect to the topic page with the post in it by setting correct ?page= and #P<post_id>
+
+    per_page = Forum.topic_posts_per_page() # todo from params
+    page_n = Forum.page_index_in_topic_for_post(topic_id, locate_post_id, per_page)
+
+    page_params = if page_n == nil || page_n == 1 do [] else [page: page_n] end
+    to_url = Routes.topic_path(conn, :show, topic_id, topic_slug, page_params) <> "#P#{locate_post_id}"
+    redirect(conn, to: to_url)
+  end
+
   def show(conn, %{"topic_id" => topic_id, "topic_slug" => topic_slug} = params) do
     topic = Forum.get_topic_for_show!(topic_id)
     root_post_changeset = Ecto.Changeset.change(%Post{}, %{})

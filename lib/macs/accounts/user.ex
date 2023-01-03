@@ -9,6 +9,8 @@ defmodule Macs.Accounts.User do
     field :hashed_password, :string, redact: true
     field :confirmed_at, :naive_datetime
 
+    field :deleted_at, :naive_datetime
+
     field :is_blocked, :boolean, default: false
     field :is_master, :boolean, default: false
 

@@ -1,6 +1,7 @@
 <nav class="pagination" role="navigation" aria-label="pagination">
   <ul class="pagination-list">  
-<% max_page_n = (div(@topic.root_post_count, 10)+1) %>
+    <% per_page = Macs.Forum.topic_posts_per_page()
+       max_page_n = (div(@topic.root_post_count, per_page)+1) %>
 <% at_page_n = try do String.to_integer(@conn.params["page"] || "1") rescue _ -> 1 end %>
 <li class="first">
 <%= if at_page_n == 1 do %>

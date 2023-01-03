@@ -96,6 +96,7 @@ defmodule MacsWeb.Router do
     pipe_through [:browser]
 
     get "/:username", ProfileController, :show
+    delete "/:username", ProfileController, :purge_user
   end
 
   

@@ -10,6 +10,7 @@ defmodule Macs.Repo.Migrations.CreateUsersAuthTables do
       add :hashed_password, :string, null: false
       add :confirmed_at, :naive_datetime
 
+      # add :deleted_at, :naive_datetime # added with 20230102180753_add_user_deleted_at.exs
       # add :is_blocked, :boolean, default: false # added with 20221202153604_add_is_blocked_to_users
       # add :is_master, :boolean, default: false # added with 20221205150148_add_user_master
       

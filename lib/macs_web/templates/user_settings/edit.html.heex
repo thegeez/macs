@@ -51,3 +51,7 @@
     <%= submit "Change password" %>
   </div>
 </.form>
+
+<div>
+  You can delete your account on your <%= link "profile page", to: Routes.profile_path(@conn, :show, @current_user.username) %>.
+</div>

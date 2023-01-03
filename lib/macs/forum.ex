@@ -103,6 +103,9 @@ defmodule Macs.Forum do
               """
 
   @topic_posts_per_page 10
+  def topic_posts_per_page do
+    @topic_posts_per_page
+  end
 
   defp posts_tree_q(topic_id_int, page_n) do
     topic_id_int = abs(topic_id_int) # TODO proper check that topic_id is an integer
@@ -152,7 +155,42 @@ defmodule Macs.Forum do
     div(root_post_count, @topic_posts_per_page) + 1
   end
   
- 
+
+  @post_row_number_q """
+  WITH numbered_table AS (
+  SELECT p.id,
+  ROW_NUMBER() over(ORDER BY id ASC) as row_n
+
+  FROM posts p WHERE p.topic_id = $2 AND p.parent_post_id IS NULL
+  )
+  SELECT id, row_n from numbered_table WHERE id =
+  (WITH RECURSIVE PostParent AS
+(
+    SELECT p.id, p.parent_post_id
+        FROM posts p WHERE p.id = $1
+    UNION ALL
+    SELECT p.id, p.parent_post_id
+        FROM posts p JOIN PostParent ON p.id = PostParent.parent_post_id
+)
+SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
+  """
+  def page_index_in_topic_for_post(topic_id, post_id, per_page) do
+    # find root_parent of post_id
+    # find rank in topic
+    # div by per page
+
+    topic_id_int = String.to_integer(topic_id)
+    post_id_int = String.to_integer(post_id)
+    
+    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, @post_row_number_q, [post_id_int, topic_id_int])
+
+    %Postgrex.Result{num_rows: 1, rows: [[post_id_int, post_row_number]]} = raw_q_res
+
+    # post row number starts at 1
+    # page_n starts at 1
+    page_n = floor((post_row_number - 1) / per_page) + 1
+  end
+  
   @doc """
   Creates a topic.
 
@@ -504,6 +542,7 @@ defmodule Macs.Forum do
 
   """
   def delete_post(%Post{} = post) do
+    # note ProfileController.purge_user may also delete posts so should be in sync with this
     changeset = Ecto.Changeset.change(post, %{deleted_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)})
     Repo.update(changeset)
   end
@@ -560,6 +599,10 @@ defmodule Macs.Forum do
     {1, [%Topic{view_count: _new_topic_count}]} =
       from(t in Topic, where: t.id == ^topic_id, select: [:view_count])
       |> Repo.update_all(inc: [view_count: 1])
+  end
+
+  def get_user_profile_by_username(username) do
+    user = Repo.get_by!(User, username: username)
   end
   
 end
