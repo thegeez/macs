@@ -141,6 +141,19 @@ defmodule MacsWeb.UserAuth do
     end
   end
 
+  def require_master_user(conn, _opts) do
+    current_user = conn.assigns[:current_user]
+    if current_user && current_user.is_master do
+      conn
+    else
+      conn
+      |> text("You must be an admin to access this page.")
+      |> halt()
+    end
+  end
+
+
+  
   defp maybe_store_return_to(%{method: "GET"} = conn) do
     put_session(conn, :user_return_to, current_path(conn))
   end

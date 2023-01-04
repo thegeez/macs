@@ -189,3 +189,50 @@
 .category .header b a, .topic .header b a {
     color: black;
 }
+
+div.report {
+    display: none;
+}
+.header:hover div.report {
+    float: right;
+    display: inline-block;
+    border: 0;
+}
+
+div.report a {
+    color: #dfdfdf !important;
+    text-decoration: none;
+    padding-right: 10px;
+}
+div.report a:hover {
+    color: red !important;
+}
+
+div.report .button_form {
+    display: none;
+    z-index: 999;
+}
+
+div.report:hover .button_form {
+    display: inline-block;
+    float: left;
+    position: relative;
+    width: 60px;
+    left: -55px;
+    top: -10px;
+    /* border: 1px solid #878787; */
+    border-radius: 0;
+    box-shadow: none;
+}
+div.report button {
+    border-color: red;
+    background-color: #f1000055;
+}
+
+
+ul.admin_reports li.handled {
+    background-color: grey;
+}
+ul.admin_reports li.unhandled {
+    background-color: orange;
+}

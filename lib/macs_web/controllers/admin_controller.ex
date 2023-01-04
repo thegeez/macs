@@ -1,0 +1,117 @@
+defmodule MacsWeb.AdminController do
+  use MacsWeb, :controller
+
+  alias Macs.Util.Report
+
+  alias Macs.Repo
+
+  import Ecto.Query
+
+  def show(conn, _params) do
+    conn
+    |> html("Reports: <a href=\"/admin/reports\">reports</a>")
+  end
+
+  def show_reports(conn, params) do
+    user_query = (from u in Macs.Accounts.User, select: [:username, :is_blocked, :deleted_at])
+
+    reports_query = (from r in Macs.Util.Report, order_by: [desc: :id], preload: [post: [user: ^user_query],
+                                                                                  topic: [created_by_user: ^user_query],
+                                                                                  user: ^user_query,
+                                                                                  reporting_user: ^user_query])
+
+    reports_query = case params do
+                      %{"unhandled" => unhandled} -> where(reports_query, [r], is_nil(r.handled_user_id))
+                      _ -> reports_query
+                    end
+
+    opts = []
+    params = params
+    |> Map.put_new("per_page", 10)
+    |> Map.take(["per_page", "page"])
+
+    {reports, pagination} = Repo.paginate(reports_query, params, opts)
+
+    render(conn, "reports.html", conn: conn, reports: reports, pagination: pagination)
+  end
+
+  plug :get_report when action in [:mark_handled, :mark_unhandled,
+                                   :delete_post_mark_handled, :undelete_post,
+                                   :block_user_mark_handled, :unblock_user]
+
+  defp get_report(conn, _opts) do
+    %{"report_id" => report_id} = conn.params
+    report = Repo.get!(Report, report_id)
+
+    assign(conn, :report, report)
+  end
+
+  def mark_handled(conn, %{"report_id" => report_id} = params) do
+    report = conn.assigns.report
+    
+    %{id: current_user_id} = conn.assigns.current_user
+
+    changeset = Ecto.Changeset.change(report, %{handled_user_id: current_user_id})
+    {:ok, report} = Repo.update(changeset)
+    
+    #text(conn, "Hello report #{inspect(report)} and params: #{inspect(params)}")
+    conn
+    |> put_flash(:info, "Report marked as handled")
+    |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
+  end
+
+  def mark_unhandled(conn, %{"report_id" => report_id} = params) do
+    report = conn.assigns.report
+
+    changeset = Ecto.Changeset.change(report, %{handled_user_id: nil})
+    {:ok, report} = Repo.update(changeset)
+
+    conn
+    |> put_flash(:info, "Report unmarked as handled")
+    |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
+  end
+
+
+  def delete_post_mark_handled(conn, %{"report_id" => report_id} = params) do
+    report = conn.assigns.report
+    post = Repo.get!(Macs.Forum.Post, report.post_id)
+
+    {:ok, _post} = Macs.Forum.delete_post(post)
+
+    conn = put_flash(conn, :info, "Deleted post #{post.id}")
+    mark_handled(conn, params)
+  end
+
+  def undelete_post(conn, %{"report_id" => report_id} = params) do
+    report = conn.assigns.report
+    post = Repo.get!(Macs.Forum.Post, report.post_id)
+
+    {:ok, _post} = Macs.Forum.undelete_post(post)
+
+    conn
+    |> put_flash(:info, "UnDeleted post #{post.id}")
+    |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
+  end
+
+  def block_user_mark_handled(conn, %{"report_id" => report_id} = params) do
+    report = conn.assigns.report
+    user = Repo.get!(Macs.Accounts.User, report.user_id)
+
+    {:ok, _user} = Macs.Accounts.block_user(user)
+
+    mark_handled(conn, params)
+  end
+
+  def unblock_user(conn, %{"report_id" => report_id} = params) do
+    report = conn.assigns.report
+    user = Repo.get!(Macs.Accounts.User, report.user_id)
+
+    {:ok, _user} = Macs.Accounts.unblock_user(user)
+
+    conn
+    |> put_flash(:info, "UnBlocked user #{user.username} #{user.id}")
+    |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
+  end
+
+  
+end

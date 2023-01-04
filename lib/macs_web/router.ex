@@ -132,4 +132,24 @@ defmodule MacsWeb.Router do
 
   end
 
+
+  scope "/report", MacsWeb do
+    pipe_through [:browser, :require_authenticated_user]
+
+    post "/create/:report_object_type/:report_object_id", ReportController, :create_report
+  end
+
+  scope "/admin", MacsWeb do
+    pipe_through [:browser, :require_master_user]
+
+    get "/", AdminController, :show
+    get "/reports", AdminController, :show_reports
+    post "/reports/:report_id/mark-handled", AdminController, :mark_handled
+    post "/reports/:report_id/mark-unhandled", AdminController, :mark_unhandled
+    post "/reports/:report_id/delete-post-mark-handled", AdminController, :delete_post_mark_handled
+    post "/reports/:report_id/undelete-post", AdminController, :undelete_post
+    post "/reports/:report_id/block-user-mark-handled", AdminController, :block_user_mark_handled
+    post "/reports/:report_id/unblock-user", AdminController, :unblock_user
+  end
+  
 end

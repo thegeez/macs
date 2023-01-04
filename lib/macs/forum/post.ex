@@ -50,7 +50,7 @@ defmodule Macs.Forum.Post do
     |> cast(attrs, [:text, :topic_id, :parent_post_id])
     |> validate_required([:text, :topic_id])
     |> validate_text()
-    |> put_assoc(:user, attrs["user"] || raise "missing user for post")
+    |> put_assoc(:user, attrs["user"] || attrs[:user] || raise "missing user for post")
   end
 
   defp validate_text(changeset) do

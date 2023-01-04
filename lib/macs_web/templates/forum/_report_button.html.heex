@@ -1,0 +1,8 @@
+<%= if @conn.assigns.current_user do %>
+<div class="report">
+  <a href="#">!</a>
+  <div class="button_form">
+    <%= button "Report", to: Routes.report_path(@conn, :create_report, @report_object_type, @report_object_id, return_to: Phoenix.Controller.current_path(@conn)), method: :post, data: [confirm: "Are you sure?"] %>
+  </div>
+</div>
+<% end %>

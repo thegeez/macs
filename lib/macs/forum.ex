@@ -547,6 +547,12 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     Repo.update(changeset)
   end
 
+  def undelete_post(%Post{} = post) do
+    changeset = Ecto.Changeset.change(post, %{deleted_at: nil})
+    Repo.update(changeset)
+  end
+
+  
   @doc """
   Returns an `%Ecto.Changeset{}` for tracking post changes.
 

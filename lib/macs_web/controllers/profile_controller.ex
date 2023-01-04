@@ -3,14 +3,27 @@ defmodule MacsWeb.ProfileController do
 
   import Ecto.Query, warn: false
   alias Macs.Repo
-  
+
   alias Macs.Forum
-  alias Macs.Forum.Post
+  alias Macs.Forum.{Topic, Post}
   alias Macs.Accounts
   alias Macs.Accounts.User
-  
+
   def show(conn, %{"username" => username}) do
     profile = Forum.get_user_profile_by_username(username)
+
+    topics = Repo.all(from t in Topic, where: t.created_by_user_id == ^profile.id)
+
+    posts = Repo.all(from p in Post, where: p.user_id == ^profile.id)
+    |> Enum.map(fn post -> Map.put(post, :user, profile) end)
+
+    # TODO add two paginations ?browsing=topics|posts&per_page etc..
+
+    
+    profile = profile
+    |> Map.put(:topics, topics)
+    |> Map.put(:posts, posts)
+
     render(conn, "index.html", profile: profile)
   end
 
@@ -19,7 +32,7 @@ defmodule MacsWeb.ProfileController do
     # set user deleted_at and username to [deleted]
 
     {:ok, %{id: user_id} = user} = Accounts.get_user_by_username(username: username)
-    
+
     now_dt = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
     all_posts_by_user_q = (from p in Post, where: p.user_id == ^user_id)
     {deleted_posts_count, _dt} = Repo.update_all(all_posts_by_user_q, set: [deleted_at: now_dt])
@@ -33,7 +46,7 @@ defmodule MacsWeb.ProfileController do
     # deleting usertokens logs out the user
     Macs.Accounts.UserToken.user_and_contexts_query(user, :all)
     |> Repo.delete_all()
-    
+
     text(conn, "The user with username: #{user.username} and all its #{deleted_posts_count} posts have been deleted.")
   end
 end

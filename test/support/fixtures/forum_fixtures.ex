@@ -11,13 +11,13 @@ defmodule Macs.ForumFixtures do
     {:ok, topic} =
       attrs
       |> Enum.into(%{
-        description: "some description",
-        locked: true,
-        post_count: 42,
-        root_post_count: 42,
-        sticky: true,
-        title: "some title",
-        view_count: 42
+        "description" => "some description",
+        "locked" => true,
+        "post_count" => 42,
+        "root_post_count" => 42,
+        "sticky" => true,
+        "title" => "some title",
+        "view_count" => 42
       })
       |> Macs.Forum.create_topic()
 
@@ -49,7 +49,7 @@ defmodule Macs.ForumFixtures do
     {:ok, post} =
       attrs
       |> Enum.into(%{
-        text: "some text"
+        "text" => "some text"
       })
       |> Macs.Forum.create_post()
 

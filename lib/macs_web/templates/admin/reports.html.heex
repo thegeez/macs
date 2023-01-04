@@ -1,0 +1,69 @@
+<%= if @conn.params["unhandled"] do %>
+<%= link "Show handled & unhandled", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["unhandled"])) %> | Show unhandled only
+<% else %>
+Showing handled & unhandled | <%= link "Show unhandled only", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "unhandled", true)) %>
+<% end %>
+<br/>
+Total number of reports: <%= @pagination.total_count %>
+<%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>
+<ul class="admin_reports">
+  <%= for report <- @reports do %>
+      <% handled = report.handled_user_id %>
+      <li class={if handled do "handled" else "unhandled" end}>
+        <%= if report.post_id do %>
+        <% post = report.post %>
+        Post:  by <%= link post.user.username, to: Routes.profile_path(@conn, :show, post.user.username) %> <%= link time_ago_tag(post.inserted_at), to: Routes.post_path(@conn, :show, post.id) %><%= if post.edits_count > 0 do %>, <%= post.edits_count %> edits<% end %>
+  <br/>
+  Post is <%= if post.deleted_at do %>deleted at <%= time_ago_tag(post.deleted_at) %><% else %>not deleted<% end %>
+  
+  <br/>
+  <%= post.text %>
+  <br/>
+  <%= button "Delete post and mark handled", to: Routes.admin_path(@conn, :delete_post_mark_handled, report.id, @conn.query_params), data: [confirm: "Are you sure?"] %>
+  <%= button "UnDelete post", to: Routes.admin_path(@conn, :undelete_post, report.id, @conn.query_params), data: [confirm: "Are you sure?"] %>
+  <%= if handled do %>
+  <%= button "Mark unhandled", to: Routes.admin_path(@conn, :mark_unhandled, report.id, @conn.query_params), method: :post %>
+  <% else %>
+  <%= button "Do nothing and mark handled", to: Routes.admin_path(@conn, :mark_handled, report.id, @conn.query_params), method: :post %>
+  <% end %>
+        <% else %>
+        <%= if report.topic_id do %>
+        <% topic = report.topic %>
+        Topic: <%= link topic.title, to: Routes.topic_path(@conn, :show, topic.id, topic.slug) %> by <%= link topic.created_by_user.username, to: Routes.profile_path(@conn, :show, topic.created_by_user.username) %> <%= time_ago_tag(topic.inserted_at) %> | <%= topic.post_count %> comments, <%= topic.view_count %> views
+        <br/>Hide/lock topic through: <%= link "Edit topic", to: Routes.topic_path(@conn, :edit, topic.id) %>
+        <br/>
+        <%= if report.handled_user_id do %>
+        <%= button "Mark unhandled", to: Routes.admin_path(@conn, :mark_unhandled, report.id, @conn.query_params), method: :post %>
+        <% else %>
+        <%= button "Do nothing and mark handled", to: Routes.admin_path(@conn, :mark_handled, report.id, @conn.query_params), method: :post %>
+        <% end %>
+
+        <% else %>
+        <%= if report.user_id do %>
+        <% user = report.user %>
+        Username profile: <%= link user.username, to: Routes.profile_path(@conn, :show, user.username) %>
+        <br/>
+        Delete user on profile page.
+        <br/>
+        <%= if Macs.Accounts.User.is_blocked?(user) do %>
+        <%= button "Unblock user", to: Routes.admin_path(@conn, :unblock_user, report.id, @conn.query_params), method: :post %>
+        <% else %>
+        <%= button "Block user and mark handled", to: Routes.admin_path(@conn, :block_user_mark_handled, report.id, @conn.query_params), method: :post %>
+        <% end %>
+        <%= if report.handled_user_id do %>
+        <%= button "Mark unhandled", to: Routes.admin_path(@conn, :mark_unhandled, report.id, @conn.query_params), method: :post %>
+        <% else %>
+        <%= button "Do nothing and mark handled", to: Routes.admin_path(@conn, :mark_handled, report.id, @conn.query_params), method: :post %>
+        <% end %>
+        
+        <% else %>
+        Unknown report type
+        <% end %>
+        <% end %>
+        <% end  %>
+        <br/>
+        Reported by: <%= link report.reporting_user.username, to: Routes.profile_path(@conn, :show, report.reporting_user.username) %> at <%= time_ago_tag(report.inserted_at) %>
+      </li>
+      <% end %>
+</ul>
+<%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>

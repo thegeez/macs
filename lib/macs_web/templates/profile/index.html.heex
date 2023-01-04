@@ -1,8 +1,34 @@
+<div class="header">
 Profile for <%= @profile.username %>
-
+<%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "user", report_object_id: @profile.id) %>
+</div>
 <br/>
 <%= if current_user = @conn.assigns.current_user do %>
 <%= if (current_user.username == @profile.username || current_user.is_master) do %>
 <%= link "Delete profile", to: Routes.profile_path(@conn, :purge_user, @profile.username), method: :delete, data: [confirm: "Are you sure? This can not be undone."] %>
 <% end %>
 <% end %>
+
+<%= topics = @profile.topics
+    topic_count = length(topics)
+    if topic_count > 0 do%>
+<div>Topics: <br/>
+  Count: <%= topic_count %>
+  <br/>
+  <%= for topic <- topics do %>
+      <div><%= link topic.title, to: Routes.topic_path(@conn, :show, topic.id, topic.slug) %> <%= time_ago_tag(topic.inserted_at) %> | <%= topic.post_count %> comments, <%= topic.view_count %> views</div>
+      <% end %>
+
+</div>
+<% else %>
+<div>No topics created by user</div>
+<% end %>
+
+
+<div>Posts:
+  <br/>
+  Count: <%= length(@profile.posts)  %>
+  <%= for post <- @profile.posts do %>
+      <%= render MacsWeb.TopicView, "topic_post.html", conn: @conn, post: post %>
+      <% end %>
+</div>
