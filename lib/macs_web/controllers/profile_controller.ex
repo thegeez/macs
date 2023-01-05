@@ -12,17 +12,23 @@ defmodule MacsWeb.ProfileController do
   def show(conn, %{"username" => username}) do
     profile = Forum.get_user_profile_by_username(username)
 
-    topics = Repo.all(from t in Topic, where: t.created_by_user_id == ^profile.id)
+    topics_query = (from t in Topic, where: t.created_by_user_id == ^profile.id)
 
-    posts = Repo.all(from p in Post, where: p.user_id == ^profile.id)
-    |> Enum.map(fn post -> Map.put(post, :user, profile) end)
+    query_params = conn.query_params
 
-    # TODO add two paginations and add in pagination %{prefix: "topics"|"post", per_page etc..}
+    {topics, topics_pagination} = Repo.scoped_paginate(topics_query, query_params, "topic")
 
-    
+    posts_query = (from p in Post, where: p.user_id == ^profile.id)
+    {posts, posts_pagination} = Repo.scoped_paginate(posts_query, query_params, "posts")
+
+    posts = Enum.map(posts, fn post -> Map.put(post, :user, profile) end)
+
+
     profile = profile
     |> Map.put(:topics, topics)
+    |> Map.put(:topics_pagination, topics_pagination)
     |> Map.put(:posts, posts)
+    |> Map.put(:posts_pagination, posts_pagination)
 
     render(conn, "index.html", profile: profile)
   end

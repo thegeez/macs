@@ -10,25 +10,37 @@ Profile for <%= @profile.username %>
 <% end %>
 
 <%= topics = @profile.topics
-    topic_count = length(topics)
+    topics_pagination = @profile.topics_pagination
+    topic_count = topics_pagination.total_count
     if topic_count > 0 do%>
 <div>Topics: <br/>
   Count: <%= topic_count %>
   <br/>
+  <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: topics_pagination %>
+  <br/>
   <%= for topic <- topics do %>
       <div><%= link topic.title, to: Routes.topic_path(@conn, :show, topic.id, topic.slug) %> <%= time_ago_tag(topic.inserted_at) %> | <%= topic.post_count %> comments, <%= topic.view_count %> views</div>
       <% end %>
-
+   <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: topics_pagination %>
 </div>
 <% else %>
 <div>No topics created by user</div>
 <% end %>
 
-
-<div>Posts:
+<%= posts = @profile.posts
+    posts_pagination = @profile.posts_pagination
+    post_count = posts_pagination.total_count
+    if post_count > 0 do%>
+  <div>Posts:
   <br/>
-  Count: <%= length(@profile.posts)  %>
+  Count: <%= post_count  %>
+  <br/>
+  <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: posts_pagination %>
   <%= for post <- @profile.posts do %>
       <%= render MacsWeb.TopicView, "topic_post.html", conn: @conn, post: post %>
       <% end %>
+   <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: posts_pagination %>
 </div>
+<% else %>
+No Posts
+<% end %>

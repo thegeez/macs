@@ -1,4 +1,6 @@
-<br/>
+<% prefix = Map.get(@pagination,:prefix,nil)
+   per_page_key = if prefix do prefix <> "_per_page" else "per_page" end
+   page_key = if prefix do prefix <> "_page" else "page" end %>
 <%= if @pagination.total_pages == 0 do %>
   <nav class="pagination" role="navigation" aria-label="pagination">
     <ul class="pagination-list">
@@ -10,39 +12,80 @@
       </li>
     </ul>
   </nav>
-  <% else %>
+<% else %>
   <%= pagination @conn, @pagination, [current_class: "is-current"], fn p -> %>
-  <%= if @pagination.page > length(p.page_items) do %>
-  Page <%= @pagination.page %> is out of range, back to <%= link gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["page"])) %>
+
+  <%= if @pagination.page > @pagination.total_pages do %>
+  Page <%= @pagination.page %> is out of range, back to <%= link gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, [page_key])) %>
   <% else %>
-  
   <nav class="pagination" role="navigation" aria-label="pagination">
     <ul class="pagination-list">
-      <%= if {first_pagenum, _, active} = List.first(p.page_items) do %>
+       <% active = case List.first(p.page_items) do
+          {1, _, active} -> active
+       _ -> false
+       end
+       %>
       <li class="first"><%= if active do %>
         <%= gettext("First") %>
         <% else %>
-        <%= link gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.merge(@conn.query_params, %{"page" => first_pagenum, "per_page" => @pagination.params["per_page"]})) %>
+        <%= link gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, [page_key])) %>
         <% end %>
       </li>
+
+      <%= prev_pagenum = case List.keyfind(p.all_links, :previous, 0) do
+          {:previous, prev_pagenum, _, _} -> prev_pagenum
+      _ -> nil
+      end
+          if prev_pagenum do%>
+      <li class="first"><%= link "Prev", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, page_key, prev_pagenum)), class: ["pagination-link"]  %></li>
+      <% else %>
+      <li class="first">Prev</li>
       <% end %>
 
-      <%= for {pagenum, _, active} <- p.page_items do  %>
-          <li><%= link pagenum, to: Phoenix.Controller.current_path(@conn, Map.merge(@conn.query_params, %{"page" => pagenum, "per_page" => @pagination.params["per_page"]})), class: ["pagination-link"] ++ (if active do [p.options[:current_class]] else [] end)  %></li>
-        <% end %>
-        <%= if {last_pagenum, _, active} = List.last(p.page_items) do
+      <%= if {first_pagenum, _, active} = List.first(p.page_items) do
             %>
+      <%= lowest_pagenum = 1
+          if first_pagenum != lowest_pagenum do %>
 
-        <li class="last"><%= if active do %>
-          <%= gettext("Last") %>
-          <% else %>
-          <%= link gettext("Last"), to: Phoenix.Controller.current_path(@conn, Map.merge(@conn.query_params, %{"page" => last_pagenum, "per_page" => @pagination.params["per_page"]})) %>
+       <li><%= link lowest_pagenum, to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, [page_key])), class: ["pagination-link"]  %></li>
+       <li>...</li>
+       <% end %>
+       <% end %>
+
+
+       <%= for {pagenum, _, active} <- p.page_items do  %>
+          <li><%= link pagenum, to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, page_key, pagenum)), class: ["pagination-link"] ++ (if active do [p.options[:current_class]] else [] end)  %></li>
           <% end %>
-        </li>
+
+
+      <%= if {last_pagenum, _, active} = List.last(p.page_items) do
+            %>
+      <%=  highest_pagenum = @pagination.total_pages
+           if last_pagenum != highest_pagenum do %>
+          <li>...</li>
+          <li><%= link highest_pagenum, to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, page_key, highest_pagenum)), class: ["pagination-link"]  %></li>
+          <% end %>
+
+          <%= next_pagenum = case List.keyfind(p.all_links, :next, 0) do
+              {:next, next_pagenum, _, _} -> next_pagenum
+               _ -> nil
+               end
+             if next_pagenum do%>
+          <li class="last"><%= link "Next", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, page_key, next_pagenum)), class: ["pagination-link"]  %></li>
+          <% else %>
+          <li class="last">Next</li>
+          <% end %>
+
+          <%= if active do %>
+          <li class="last"><%= gettext("Last") %></li>
+          <% else %>
+          <li class="last"><%= link gettext("Last"), to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, page_key, highest_pagenum)) %></li>
+          <% end %>
         <% end %>
-     </ul>
-   </nav>
-<% end %>
+
+    </ul>
+  </nav>
+  <% end %>
   <% end %>
 <% end %>
 <br/>  

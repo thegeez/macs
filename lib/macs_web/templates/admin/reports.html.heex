@@ -5,6 +5,7 @@ Showing handled & unhandled | <%= link "Show unhandled only", to: Phoenix.Contro
 <% end %>
 <br/>
 Total number of reports: <%= @pagination.total_count %>
+<br/>
 <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>
 <ul class="admin_reports">
   <%= for report <- @reports do %>

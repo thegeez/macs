@@ -19,7 +19,7 @@ Not allowed to create new topic
 
 Ordered by Sticky + Date created + pagination
 Topic show has unread for reader
-
+<br/>
 <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>
 <ul>
 <%= for topic <- @topics do %>
@@ -37,4 +37,4 @@ Topic show has unread for reader
     </li>
 <% end %>
 </ul>
-<%= "#{inspect(@pagination)}" %>
+<%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>
