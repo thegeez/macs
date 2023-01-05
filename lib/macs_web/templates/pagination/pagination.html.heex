@@ -12,19 +12,23 @@
   </nav>
   <% else %>
   <%= pagination @conn, @pagination, [current_class: "is-current"], fn p -> %>
+  <%= if @pagination.page > length(p.page_items) do %>
+  Page <%= @pagination.page %> is out of range, back to <%= link gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["page"])) %>
+  <% else %>
+  
   <nav class="pagination" role="navigation" aria-label="pagination">
     <ul class="pagination-list">
       <%= if {first_pagenum, _, active} = List.first(p.page_items) do %>
       <li class="first"><%= if active do %>
         <%= gettext("First") %>
         <% else %>
-        <%= link gettext("First"), to: "#{@conn.request_path}?page=#{first_pagenum}&per_page=#{@pagination.params["per_page"]}" %>
+        <%= link gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.merge(@conn.query_params, %{"page" => first_pagenum, "per_page" => @pagination.params["per_page"]})) %>
         <% end %>
       </li>
       <% end %>
 
       <%= for {pagenum, _, active} <- p.page_items do  %>
-        <li><%= pagination_link p, pagenum, class: "pagination-link", current: active %></li>
+          <li><%= link pagenum, to: Phoenix.Controller.current_path(@conn, Map.merge(@conn.query_params, %{"page" => pagenum, "per_page" => @pagination.params["per_page"]})), class: ["pagination-link"] ++ (if active do [p.options[:current_class]] else [] end)  %></li>
         <% end %>
         <%= if {last_pagenum, _, active} = List.last(p.page_items) do
             %>
@@ -32,12 +36,13 @@
         <li class="last"><%= if active do %>
           <%= gettext("Last") %>
           <% else %>
-          <%= link gettext("Last"), to: "#{@conn.request_path}?page=#{last_pagenum}&per_page=#{@pagination.params["per_page"]}" %>
+          <%= link gettext("Last"), to: Phoenix.Controller.current_path(@conn, Map.merge(@conn.query_params, %{"page" => last_pagenum, "per_page" => @pagination.params["per_page"]})) %>
           <% end %>
         </li>
         <% end %>
-    </ul>
-  </nav>
+     </ul>
+   </nav>
+<% end %>
   <% end %>
 <% end %>
 <br/>  

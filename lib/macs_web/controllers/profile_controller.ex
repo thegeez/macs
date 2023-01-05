@@ -17,7 +17,7 @@ defmodule MacsWeb.ProfileController do
     posts = Repo.all(from p in Post, where: p.user_id == ^profile.id)
     |> Enum.map(fn post -> Map.put(post, :user, profile) end)
 
-    # TODO add two paginations ?browsing=topics|posts&per_page etc..
+    # TODO add two paginations and add in pagination %{prefix: "topics"|"post", per_page etc..}
 
     
     profile = profile

@@ -27,7 +27,6 @@ defmodule MacsWeb.AdminController do
 
     opts = []
     params = params
-    |> Map.put_new("per_page", 10)
     |> Map.take(["per_page", "page"])
 
     {reports, pagination} = Repo.paginate(reports_query, params, opts)
