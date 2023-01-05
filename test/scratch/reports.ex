@@ -89,7 +89,14 @@ defmodule Scratch.Reports do
       #   Logger.warn("report: #{inspect(report)}")
       # end
 
+      # Logger.warn("Check check mic check")
+      # usernames = (from u in Macs.Accounts.User, where: fragment("starts_with(username, ?)", "AAus"), limit: 2, select: [:username])
+      # |> Repo.all()
+      # |> Enum.map(fn user -> Map.take(user, [:username]) end)
       
+      # for username <- usernames do
+      #   Logger.warn("username; #{inspect(username)}")
+      # end
     end
   end
 end

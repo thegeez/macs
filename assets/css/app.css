@@ -178,7 +178,7 @@
 
 .post .tools {
     padding-top: 5px;
-    pading-left: 10px;
+    padding-left: 0px;
     /* margin-left: 10px; */
 }
 
@@ -235,4 +235,26 @@ ul.admin_reports li.handled {
 }
 ul.admin_reports li.unhandled {
     background-color: orange;
+}
+
+.mention_popup {
+    position: absolute;
+    border: 1px solid black;
+    background-color: white;
+    width: 80%;
+}
+.mention_popup .close_btn {
+    text-decoration: underline;
+    width: 10%;
+}
+.mention_popup div {
+    display: inline-block;
+    width: 20%;
+    padding: 2px;
+}
+.mention_popup .highlight {
+    background-color: #eeeeee;
+}
+.mention_popup .close_btn {
+    float: right;
 }

@@ -13,8 +13,10 @@ defmodule MacsWeb.Router do
     plug :fetch_current_user
   end
 
-  pipeline :api do
+  pipeline :api_for_auth_users do
     plug :accepts, ["json"]
+    plug :fetch_session
+    plug :fetch_current_user
   end
 
   scope "/", MacsWeb do
@@ -150,6 +152,11 @@ defmodule MacsWeb.Router do
     post "/reports/:report_id/undelete-post", AdminController, :undelete_post
     post "/reports/:report_id/block-user-mark-handled", AdminController, :block_user_mark_handled
     post "/reports/:report_id/unblock-user", AdminController, :unblock_user
+  end
+
+  scope "/api", MacsWeb do
+    pipe_through [:api_for_auth_users]
+    get "/mention_autocomplete", ForumController, :mention_autocomplete
   end
   
 end

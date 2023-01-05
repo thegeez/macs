@@ -22,7 +22,7 @@
     </div>
   <% end %>
 
-  <%= textarea f, :text %>
+  <%= textarea f, :text, data: ["wa-mention": true] %>
   <%= error_tag f, :text %>
 
   <div>
@@ -48,59 +48,7 @@ No posts
 <%= render("topic_post_pagination.html", conn: @conn, topic: @topic)  %>
 
 </div>
+<script src="/assets/macs.js"></script>
 <script>
-  function inline_reply() {
-      var us_el = event.srcElement;
-      var parent_post_id = us_el.getAttribute("data-parent-post-id");
-
-      var uniq_inline_reply_id = "reply_inline_" + parent_post_id;
-      var orig = us_el.cloneNode(true);
-
-      var form_el = document.getElementsByClassName("reply_form")[0];
-
-      var form_action = form_el.getAttribute("action");
-
-      // find ?page=2 query param
-      var page_href = window.location.href;
-      var page_regex = new RegExp('[?&]page(=([^&#]*)|&|#|$)');
-      var page_results = page_regex.exec(page_href);
-      var page_part_str = "";
-      if (page_results && page_results[2]) {
-          page_part_str = "&page=" + page_results[2];
-      }
-
-      var form_action_parts = form_action.split("/");
-
-      // 0 empty 1 forum 2 topics 3 topic_id
-      var form_action = form_action_parts[0] + "/" + form_action_parts[1] +"/"+ form_action_parts[2] +"/"+ form_action_parts[3] + "/new-reply?parent_id=" + parent_post_id + page_part_str;
-
-      form_el.setAttribute("action", form_action);
-
-      var root_el = us_el.parentNode;
-      var form_clone_el = form_el.cloneNode(true);
-      var new_text_area = form_clone_el.getElementsByTagName("textarea")[0];
-      new_text_area.value = "";
-      new_text_area.setAttribute("placeholder","Type to reply ..");
-
-      var cancel_fn = function(ev){
-          var inline_form_el = root_el.getElementsByClassName(uniq_inline_reply_id)[0];
-          root_el.replaceChild(us_el,inline_form_el);
-          ev.preventDefault();
-      }
-
-      var cn_el = document.createElement('a');
-      cn_el.setAttribute("href", "#");
-      cn_el.addEventListener("click", cancel_fn, {once: true});
-      var ab_el = document.createElement('b');
-      ab_el.appendChild(document.createTextNode("Cancel"));
-      cn_el.appendChild(ab_el);
-
-      var inline_form_el = document.createElement("div");
-      inline_form_el.setAttribute("class",uniq_inline_reply_id);
-      inline_form_el.appendChild(form_clone_el);
-      var submit_el = inline_form_el.getElementsByTagName("button")[0];
-      submit_el.parentNode.appendChild(cn_el);
-
-      root_el.replaceChild(inline_form_el, us_el);
-  }
+  window.onload = runEnhance();
 </script>

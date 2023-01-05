@@ -611,5 +611,15 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
   def get_user_profile_by_username(username) do
     user = Repo.get_by!(User, username: username)
   end
-  
+
+
+  def autocomplete_usernames(str_param) do
+    username_maps = (from u in Macs.Accounts.User,
+        where: fragment("starts_with(username, ?)", ^str_param),
+        limit: 2,
+        select: [:username])
+        |> Repo.all()
+        |> Enum.map(fn user -> Map.take(user, [:username]) end)
+
+  end
 end

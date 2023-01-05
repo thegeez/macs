@@ -69,4 +69,18 @@ defmodule MacsWeb.ForumController do
     end
   end
 
+  def mention_autocomplete(conn, %{"str" => str_param}) do
+    if str_param == "" do
+      json(conn, [])
+    else
+
+      username_maps = Forum.autocomplete_usernames(str_param)
+
+      json(conn, username_maps)
+      # json(conn, [%{username: "userone"},
+      #             %{username: "usertwo"},
+      #             %{username: "haha"}])
+    end
+  end
+
 end
