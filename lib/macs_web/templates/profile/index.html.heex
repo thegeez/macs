@@ -37,6 +37,7 @@ Profile for <%= @profile.username %>
   <br/>
   <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: posts_pagination %>
   <%= for post <- @profile.posts do %>
+      in <%= link post.topic.title, to: Routes.post_path(@conn, :show, post.id) %>
       <%= render MacsWeb.TopicView, "topic_post.html", conn: @conn, post: post %>
       <% end %>
    <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: posts_pagination %>

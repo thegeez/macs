@@ -1,17 +1,26 @@
 <nav class="pagination" role="navigation" aria-label="pagination">
   <ul class="pagination-list">  
     <% per_page = Macs.Forum.topic_posts_per_page()
-       max_page_n = (div(@topic.root_post_count, per_page)+1) %>
-<% at_page_n = try do String.to_integer(@conn.params["page"] || "1") rescue _ -> 1 end %>
-<li class="first">
+       max_page_n = (div(@topic.root_post_count, per_page)+1) 
+       at_page_n = try do String.to_integer(@conn.params["page"] || "1") rescue _ -> 1 end
+       window = 3
+       first_page_n = max(1, at_page_n - window)
+       last_page_n = min(max_page_n, at_page_n + window)
+    %>
 <%= if at_page_n == 1 do %>
-First
+<li class="first">First</li>
+<li class="first">Prev</li>
 <% else %>
-<%= link "First", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug), class: "pagination-link"  %>
+<li class="first"><%= link "First", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug), class: "pagination-link"  %></li>
+<li class="first"><%= link "Prev", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, page: (at_page_n - 1)), class: "pagination-link"  %></li>
 <% end %>
-</li>
 
-<%= for page_n <- 1..max_page_n do %>
+<%= if first_page_n != 1 do %>
+    <li class="first"><%= link 1, to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug), class: "pagination-link"  %></li>
+    <li class="first">...</li>
+<% end %>
+
+<%= for page_n <- first_page_n..last_page_n do %>
     <li>
     <%= if page_n == at_page_n do %>
     <%= page_n %>
@@ -21,12 +30,18 @@ First
     </li>
 <% end %>
 
-<li class="last">
-<%= if at_page_n == max_page_n do %>
-Last
-<% else %>
-<%= link "Last", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, page: max_page_n), class: "pagination-link"  %>
+<%= if last_page_n != max_page_n do %>
+    <li class="last">...</li>
+    <li class="last"><%= link max_page_n, to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, page: max_page_n), class: "pagination-link"  %></li>
 <% end %>
-</li>
+
+<%= if at_page_n == max_page_n do %>
+<li class="last">Next</li>
+<li class="last">Last</li>
+<% else %>
+<li class="first"><%= link "Next", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, page: (at_page_n + 1)), class: "pagination-link"  %></li>
+<li class="last"><%= link "Last", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, page: max_page_n), class: "pagination-link"  %></li>
+<% end %>
+
   </ul>
 </nav>

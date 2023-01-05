@@ -13,7 +13,7 @@ Total number of reports: <%= @pagination.total_count %>
       <li class={if handled do "handled" else "unhandled" end}>
         <%= if report.post_id do %>
         <% post = report.post %>
-        Post:  by <%= link post.user.username, to: Routes.profile_path(@conn, :show, post.user.username) %> <%= link time_ago_tag(post.inserted_at), to: Routes.post_path(@conn, :show, post.id) %><%= if post.edits_count > 0 do %>, <%= post.edits_count %> edits<% end %>
+        Post:  by <%= link post.user.username, to: Routes.profile_path(@conn, :show, post.user.username) %> <%= link time_ago_tag(post.inserted_at), to: Routes.post_path(@conn, :show, post.id) %><%= if post.edits_count > 0 do %>, <%= post.edits_count %> edits<% end %> in <%= link post.topic.title, to: Routes.topic_path(@conn, :show, post.topic.id, post.topic.slug) %>
   <br/>
   Post is <%= if post.deleted_at do %>deleted at <%= time_ago_tag(post.deleted_at) %><% else %>not deleted<% end %>
   
