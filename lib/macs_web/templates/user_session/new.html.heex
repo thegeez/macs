@@ -7,15 +7,16 @@
     </div>
   <% end %>
 
-  <%= label f, :email %>
-  <%= email_input f, :email, required: true %>
+  <%= label f, :username %>
+  <%= text_input f, :username, required: true %>
 
   <%= label f, :password %>
   <%= password_input f, :password, required: true %>
 
+  <% if false do %>
   <%= label f, :remember_me, "Keep me logged in for 60 days" %>
   <%= checkbox f, :remember_me %>
-
+  <% end %>
   <div>
     <%= submit "Log in" %>
   </div>

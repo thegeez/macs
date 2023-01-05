@@ -13,16 +13,16 @@ defmodule MacsWeb.UserSessionController do
   end
 
   def create(conn, %{"user" => user_params}) do
-    %{"email" => email, "password" => password} = user_params
+    %{"username" => username, "password" => password} = user_params
 
-    with {:ok, user} <- Accounts.get_user_by_email_and_password(email, password) do
+    with {:ok, user} <- Accounts.get_user_by_username_and_password(username, password) do
       UserAuth.log_in_user(conn, user, user_params)
     else
       {:error, :bad_username_or_password} ->
-        render(conn, "new.html", error_message: "Invalid email or password")
+        render(conn, "new.html", error_message: "Invalid username or password")
 
       {:error, :not_confirmed} ->
-        user = Accounts.get_user_by_email(email)
+        user = Accounts.get_user_by_username(username)
 
         Accounts.deliver_user_confirmation_instructions(user, &Routes.user_confirmation_url(conn, :edit, &1))
 

@@ -107,7 +107,7 @@ defmodule Macs.Forum do
     @topic_posts_per_page
   end
 
-  defp posts_tree_q(topic_id_int, page_n) do
+  defp posts_tree_q(topic_id_int, page_n, per_page_n) do
     topic_id_int = abs(topic_id_int) # TODO proper check that topic_id is an integer
     topic_id_str = "#{topic_id_int}"
 
@@ -115,7 +115,7 @@ defmodule Macs.Forum do
     require Logger
     Logger.warn("What is page_n #{inspect(page_n)}")
     offset_n = if page_n do
-      ((page_n && abs(page_n)) - 1)* @topic_posts_per_page # TODO proper check that offset_n is an integer
+      ((page_n && abs(page_n)) - 1) * per_page_n # TODO proper check that offset_n is an integer
     else
       0
     end
@@ -128,14 +128,14 @@ defmodule Macs.Forum do
 
     @posts_tree_q
     |> String.replace("_TOPIC_ID_", topic_id_str)
-    |> String.replace("_LIMIT_", "#{ @topic_posts_per_page }")
+    |> String.replace("_LIMIT_", "#{ per_page_n }")
     |> String.replace("_OFFSET_", offset)
   end
 
-  def post_trees_for_topic(topic_id, page_n) do
+  def post_trees_for_topic(topic_id, page_n, per_page_n) do
     topic_id_int = String.to_integer(topic_id)
 
-    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, posts_tree_q(topic_id_int, page_n))
+    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, posts_tree_q(topic_id_int, page_n, per_page_n))
 
     rows = raw_q_res.rows
     columns = raw_q_res.columns
@@ -152,7 +152,8 @@ defmodule Macs.Forum do
 
   def last_page_for_topic_after_new_root_post(topic) do
     root_post_count = topic.root_post_count + 1 # assume topic has not been updated
-    div(root_post_count, @topic_posts_per_page) + 1
+    per_page_n = @topic_posts_per_page
+    {max(1, div(root_post_count - 1, per_page_n) + 1), per_page_n}
   end
   
 

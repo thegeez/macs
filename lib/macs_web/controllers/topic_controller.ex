@@ -39,8 +39,10 @@ defmodule MacsWeb.TopicController do
     root_post_changeset = Ecto.Changeset.change(%Post{}, %{})
 
     page_n = parse_page_n_param(params)
+    per_page_n = parse_per_page_n_param(params)
 
-    post_trees = Forum.post_trees_for_topic(topic_id, page_n)
+    
+    post_trees = Forum.post_trees_for_topic(topic_id, page_n, per_page_n)
     |> Macs.Util.list_to_tree
 
     if topic.hidden do
@@ -65,13 +67,13 @@ defmodule MacsWeb.TopicController do
     
     case Forum.create_root_post(new_root_post_params) do
       {:ok, post} ->
-        page_n = Forum.last_page_for_topic_after_new_root_post(topic)
+        {page_n, per_page_n} = Forum.last_page_for_topic_after_new_root_post(topic)
         conn
         |> put_flash(:info, "Comment added successfully.")
-        |> redirect(to: Routes.topic_path(conn, :show, topic.id, topic.slug, page: page_n))
+        |> redirect(to: Routes.topic_path(conn, :show, topic.id, topic.slug, page: page_n, per_page: per_page_n) <> "#P#{post.id}")
 
       {:error, root_post_changeset} ->
-        post_trees = Forum.post_trees_for_topic(topic_id, parse_page_n_param(params))
+        post_trees = Forum.post_trees_for_topic(topic_id, parse_page_n_param(params), parse_per_page_n_param(params))
         |> Macs.Util.list_to_tree
     
         render(conn, "show.html",
@@ -84,7 +86,7 @@ defmodule MacsWeb.TopicController do
 
     {:error, root_post_changeset} = Ecto.Changeset.change(%Post{}, %{})
 
-    post_trees = Forum.post_trees_for_topic(topic_id, parse_page_n_param(params))
+    post_trees = Forum.post_trees_for_topic(topic_id, parse_page_n_param(params), parse_per_page_n_param(params))
     |> Macs.Util.list_to_tree
 
     render(conn, "show.html",
@@ -102,6 +104,15 @@ defmodule MacsWeb.TopicController do
       _ -> 1
     end
   end
+
+  defp parse_per_page_n_param(params) do
+    try do
+      String.to_integer(params["per_page"])
+    rescue
+      _ -> Macs.Forum.topic_posts_per_page()
+    end
+  end
+
   
   # Macs.Repo.all(Macs.Forum.Post)
 

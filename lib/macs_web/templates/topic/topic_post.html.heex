@@ -6,7 +6,7 @@
   (<%= @post.topic_id  %>)
   <% end %>
   <div class="header">
-    <a name={ "P#{@post.id}"} >by</a> <%= if @post.deleted_at do %><span class="deleted">[deleted]</span><% else %><%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username) %><% end %> <%= link time_ago_tag(@post.inserted_at), to: Routes.post_path(@conn, :show, @post.id) %><%= if @post.edits_count > 0 do %>, <%= @post.edits_count %> edits<% end %>
+    <a name={ "P#{@post.id}"} >by</a> <%= if @post.deleted_at do %><span class="deleted">[deleted]</span><% else %><%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username) %><% end %> <%= link time_ago_tag(@post.inserted_at), to: Routes.post_path(@conn, :show, @post.id) %><%= if @post.edits_count && @post.edits_count > 0 do %>, <%= @post.edits_count %> edits<% end %>
 
     <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "post", report_object_id: @post.id) %>
   </div>
