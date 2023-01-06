@@ -16,7 +16,9 @@ defmodule Macs.Repo.Migrations.CreateReports do
     end
 
     # when adding report target type, drop this index and create one with the new type added
-    create index(:reports, [:reporting_user_id, :post_id, :topic_id])
+    #create index(:reports, [:reporting_user_id, :post_id, :topic_id])
+    # need coalesce as NULL fields don't equals!
+    create index(:reports, [:reporting_user_id, "coalesce(post_id, -1)", "coalesce(topic_id, -1)"], name: :reports_unique)
 
   end
 end

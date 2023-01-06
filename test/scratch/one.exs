@@ -36,6 +36,30 @@ defmodule Scratch.One do
       assert post.text == post_text
       assert post.topic_id == topic.id
       assert post.user_id == topic.created_by_user_id
+
+      # Logger.warn("Hello!")
+      # not_cs = Macs.Util.Notification.changeset(%Macs.Util.Notification{}, %{user_id: user.id,
+      #                                                                        post_id: post.id,
+      #                                                                        notification_type: "POST_MENTION"})
+      
+      # res = not_cs
+      # |> Repo.insert()
+      # Logger.warn("res #{inspect(res)}")
+
+      # res2 = not_cs
+      # |> Repo.insert()
+      # Logger.warn("res2 #{inspect(res2)}")
+
+      Logger.warn("Hello!")
+      post = %{id: post.id,
+               text: "Hello to @userone and @#{user.username} and @haha and @"}
+      
+      nots = Macs.Notifications.do_notifications_for_post(post)
+      Logger.warn("users in post: #{inspect(nots)}")
+
+      nots2 = Macs.Notifications.do_notifications_for_post(post)
+      Logger.warn("users in post: #{inspect(nots2)}")
+
     end
   end
 end

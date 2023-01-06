@@ -22,14 +22,14 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_p
     <%= post_edits = load_post_edits(@post)
         for post_edit <- post_edits do
                          %>
-        <%= post = %{
+        <%= post = Map.merge(@post, %{
            id: post_edit.id,
            text: post_edit.text_before,
             user: post_edit.user,
             user_id: post_edit.user.id,
             inserted_at: post_edit.inserted_at,
             edits_count: 0 # no need to show in edit
-            }
+            })
 
             render(MacsWeb.TopicView, "topic_post.html", conn: @conn, post: post)
             %>

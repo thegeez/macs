@@ -1,5 +1,9 @@
 defmodule Macs.Util do
 
+  def naive_now() do
+    NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+  end
+  
   def slugify(str) when is_binary(str) do
     str
     |> String.trim()
@@ -47,4 +51,17 @@ defmodule Macs.Util do
     Enum.map(by_parent_id[nil], fn node -> insert_children(node, by_parent_id) end)
   end
 
+  
+  def validate_exactly_one_of(changeset, fields) do
+    set_fields = Enum.filter(fields, fn field -> Ecto.Changeset.get_field(changeset, field, nil) end)
+    if length(set_fields) == 1 do
+      changeset
+    else
+      error_fields = if length(set_fields) == 0 do fields else set_fields end
+      Enum.reduce(error_fields, changeset, fn field, acc ->
+        Ecto.Changeset.add_error(acc, field, "Need to have 1 and only 1 polymorphic belongs to")
+      end)
+    end
+  end
+  
 end

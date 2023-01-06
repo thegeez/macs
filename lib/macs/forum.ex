@@ -450,6 +450,7 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     |> Post.changeset(attrs)
     |> Repo.insert()
     |> after_post_inserted_actions
+    |> after_post_change_actions
   end
 
   def create_root_post(attrs \\ %{}) do
@@ -458,6 +459,7 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     |> Repo.insert()
     |> after_root_post_inserted_actions
     |> after_post_inserted_actions
+    |> after_post_change_actions
   end
 
   def create_reply(attrs \\ %{}) do
@@ -465,13 +467,16 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     |> Post.changeset(attrs)
     |> Repo.insert()
     |> after_post_inserted_actions
+    |> after_post_change_actions
   end
 
-  def edit_post(attrs \\ %{}) do
-    %Post{}
-    |> Post.edit_changeset(attrs)
-    |> Repo.update()
-  end
+  # TODO not used? we use update_post instead?
+  # def edit_post(attrs \\ %{}) do
+  #   %Post{}
+  #   |> Post.edit_changeset(attrs)
+  #   |> Repo.update()
+  #   |> after_post_change_actions
+  # end
 
   
   defp after_post_inserted_actions(create_post_res) do
@@ -511,7 +516,8 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     update_res = post
     |> Post.edit_changeset(attrs)
     |> Repo.update()
-
+    |> after_post_change_actions
+    
     case update_res do
       {:ok, post_after} ->
         edit_params = %{user_id: post_after.user_id,
@@ -524,12 +530,23 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
           from(p in Post, where: p.id == ^post_after.id, select: [:edits_count])
         |> Repo.update_all(inc: [edits_count: 1])
         
-        {:ok, post}
+        {:ok, post_after}
       {:error, changeset} ->
         {:error, changeset}
     end
   end
 
+
+  defp after_post_change_actions(create_post_res) do
+    case create_post_res do # TODO could handle case in function signature
+      {:ok, post} ->
+        Macs.Notifications.do_notifications_for_post(post)
+        {:ok, post}
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
+  
   @doc """
   Deletes a post.
 
@@ -544,27 +561,13 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
   """
   def delete_post(%Post{} = post) do
     # note ProfileController.purge_user may also delete posts so should be in sync with this
-    changeset = Ecto.Changeset.change(post, %{deleted_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)})
+    changeset = Ecto.Changeset.change(post, %{deleted_at: Macs.Util.naive_now()})
     Repo.update(changeset)
   end
 
   def undelete_post(%Post{} = post) do
     changeset = Ecto.Changeset.change(post, %{deleted_at: nil})
     Repo.update(changeset)
-  end
-
-  
-  @doc """
-  Returns an `%Ecto.Changeset{}` for tracking post changes.
-
-  ## Examples
-
-      iex> change_post(post)
-      %Ecto.Changeset{data: %Post{}}
-
-  """
-  def change_post(%Post{} = post, attrs \\ %{}) do
-    Post.changeset(post, attrs)
   end
 
   # after new topic or topic change

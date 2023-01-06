@@ -14,6 +14,10 @@ defmodule Macs.Accounts.User do
     field :is_blocked, :boolean, default: false
     field :is_master, :boolean, default: false
 
+    field :notification_count, :integer, default: 0
+
+    has_many :notifications, Macs.Util.Notification
+    
     timestamps()
   end
 
