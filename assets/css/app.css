@@ -242,6 +242,7 @@ ul.admin_reports li.unhandled {
     border: 1px solid black;
     background-color: white;
     width: 80%;
+    margin-top: -1.5rem;
 }
 .mention_popup .close_btn {
     text-decoration: underline;
@@ -251,6 +252,7 @@ ul.admin_reports li.unhandled {
     display: inline-block;
     width: 20%;
     padding: 2px;
+    cursor: grab;
 }
 .mention_popup .highlight {
     background-color: #eeeeee;

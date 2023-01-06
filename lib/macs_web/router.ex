@@ -13,7 +13,7 @@ defmodule MacsWeb.Router do
     plug :fetch_current_user
   end
 
-  pipeline :api_for_auth_users do
+  pipeline :api do
     plug :accepts, ["json"]
     plug :fetch_session
     plug :fetch_current_user
@@ -155,7 +155,7 @@ defmodule MacsWeb.Router do
   end
 
   scope "/api", MacsWeb do
-    pipe_through [:api_for_auth_users]
+    pipe_through [:api, :api_require_authenticated_user]
     get "/mention_autocomplete", ForumController, :mention_autocomplete
   end
   

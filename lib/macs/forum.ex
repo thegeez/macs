@@ -615,11 +615,12 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
 
   def autocomplete_usernames(str_param) do
     username_maps = (from u in Macs.Accounts.User,
-        where: fragment("starts_with(username, ?)", ^str_param),
-        limit: 2,
-        select: [:username])
-        |> Repo.all()
-        |> Enum.map(fn user -> Map.take(user, [:username]) end)
+      where: fragment("starts_with(username, ?)", ^str_param),
+      limit: 10,
+      order_by: [asc: :username],
+      select: [:username])
+      |> Repo.all()
+      |> Enum.map(fn user -> Map.take(user, [:username]) end)
 
   end
 end
