@@ -21,7 +21,11 @@ defmodule MacsWeb.ProfileController do
     posts_query = (from p in Post, where: p.user_id == ^profile.id, preload: [:topic])
     {posts, posts_pagination} = Repo.scoped_paginate(posts_query, query_params, "posts")
 
-    posts = Enum.map(posts, fn post -> Map.put(post, :user, profile) end)
+    posts = Enum.map(posts, fn post ->
+      post
+      |> Map.put(:user, profile)
+      |> Post.render_text_to_markdown
+    end)
 
 
     profile = profile

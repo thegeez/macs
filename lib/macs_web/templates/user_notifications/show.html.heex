@@ -28,8 +28,8 @@ No notifications
         Post:  by <%= post.user.username %> <%= time_ago_tag(post.inserted_at) %><%= if post.edits_count > 0 do %>, <%= post.edits_count %> edits<% end %> in <%= post.topic.title %>
   <br/>
 
-  <%= post.text %>
-  <br/>
+  <%= raw(post.md) %>
+
   <%= link "View and mark read", to: Routes.user_notifications_path(@conn, :view_mark_read, notification.id, next_to: Routes.post_path(@conn, :show, post.id))  %>
   <%= if read do %>
   <%= button "Mark unread", to: Routes.user_notifications_path(@conn, :mark_unread, notification.id, @conn.query_params), method: :post %>

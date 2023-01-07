@@ -19,7 +19,7 @@ defmodule Macs.Forum.Post do
     belongs_to :parent_post, Macs.Forum.Post
 
     has_many :post_edit, PostEdit
-    
+
     timestamps()
   end
 
@@ -77,4 +77,38 @@ defmodule Macs.Forum.Post do
     |> validate_text()
   end
 
+  def md_postprocessor({"a", attrs, contents, meta}) do
+    {"a", attrs ++ [{"rel","nofollow"}], contents, %{}}
+  end
+  def md_postprocessor({"img", attrs, _contents, meta}) do
+    url = Enum.find_value(attrs,
+      fn {"src", src} -> src
+        attr -> nil end)
+    img_elem = {"img", attrs ++ [{"class", "md_image"}], nil, meta}
+
+    if url do
+      {:replace, {"a", [{"href", url}, {"rel","nofollow"}, {"target", "_blank"}], [img_elem], %{}}}
+    else
+      img_elem
+    end
+  end
+  def md_postprocessor(node) do
+    node
+  end
+
+  def render_text_to_markdown(nil) do
+    nil
+  end
+  def render_text_to_markdown(post) do
+    earmark_options =  %Earmark.Options{smartypants: false, # do not user curly quotes
+                                        postprocessor: &md_postprocessor/1
+                                       }
+
+    post_md = case Earmark.as_html(post.text, earmark_options) do
+                {:ok, post_md, _msgs} -> post_md
+                _ -> post.text
+              end
+    Map.put(post, :md, post_md)
+  end
+  
 end

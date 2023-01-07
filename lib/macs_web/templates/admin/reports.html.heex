@@ -18,7 +18,7 @@ Total number of reports: <%= @pagination.total_count %>
   Post is <%= if post.deleted_at do %>deleted at <%= time_ago_tag(post.deleted_at) %><% else %>not deleted<% end %>
   
   <br/>
-  <%= post.text %>
+  <%= raw(post.md) %>
   <br/>
   <%= button "Delete post and mark handled", to: Routes.admin_path(@conn, :delete_post_mark_handled, report.id, @conn.query_params), data: [confirm: "Are you sure?"] %>
   <%= button "UnDelete post", to: Routes.admin_path(@conn, :undelete_post, report.id, @conn.query_params), data: [confirm: "Are you sure?"] %>

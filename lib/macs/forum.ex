@@ -126,6 +126,7 @@ defmodule Macs.Forum do
       true -> ""
     end
 
+    # TODO use $1 $2 etc for this
     @posts_tree_q
     |> String.replace("_TOPIC_ID_", topic_id_str)
     |> String.replace("_LIMIT_", "#{ per_page_n }")
@@ -142,6 +143,7 @@ defmodule Macs.Forum do
 
     models = Enum.map(rows, fn row ->
       Repo.load(Post, {columns, row})
+      |> Post.render_text_to_markdown
     end)
 
     models = Repo.preload(models, [:user])
@@ -431,6 +433,7 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
   
   def get_post_for_show!(id) do
     Repo.get!((from p in Post, preload: [user: ^(from u in User, select: [:id, :username])]), id)
+    |> Post.render_text_to_markdown
   end
 
   @doc """

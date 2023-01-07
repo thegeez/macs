@@ -30,7 +30,14 @@ defmodule MacsWeb.AdminController do
     |> Map.take(["per_page", "page"])
 
     {reports, pagination} = Repo.paginate(reports_query, params, opts)
+    reports = Enum.map(reports, fn report ->
+      case report do
+        %{post: post} -> Map.put(report, :post, Macs.Forum.Post.render_text_to_markdown(post))
+        _ -> report
+      end
+    end)
 
+    
     render(conn, "reports.html", conn: conn, reports: reports, pagination: pagination)
   end
 

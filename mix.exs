@@ -54,7 +54,9 @@ defmodule Macs.MixProject do
       {:jason, "~> 1.2"},
       {:plug_cowboy, "~> 2.5"},
       {:timex, "~> 3.7.8"},
-      {:phoenix_pagination, "~> 0.7.0"}
+      {:phoenix_pagination, "~> 0.7.0"},
+
+      {:earmark, "~> 1.4"} # markdown conversion
     ]
   end
 

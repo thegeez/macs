@@ -24,29 +24,36 @@ defmodule MacsWeb.UserNotificationsController do
     else
       where(notifications_query, [n], is_nil(n.read_at))
     end
-    
+
     {notifications, pagination} = Repo.paginate(notifications_query, params)
+    notifications = Enum.map(notifications, fn notification ->
+      if %{post: post} = notification do
+        Map.put(notification, :post, Macs.Forum.Post.render_text_to_markdown(post))
+      else
+        notification
+      end
+    end)
     render(conn, "show.html", conn: conn, notifications: notifications, pagination: pagination)
   end
 
-  def mark_all_read(conn, params) do
+  def mark_all_read(conn, _params) do
 
     %{id: user_id} = user = conn.assigns.current_user
 
     read_at_now = Macs.Util.naive_now()
-    
+
     from(n in Notification, where: n.user_id == ^user_id, update: [set: [read_at: ^read_at_now]])
     |> Repo.update_all([])
 
     {:ok, _user} = Ecto.Changeset.change(user, %{notification_count: 0})
     |> Repo.update()
-    
+
     conn
     |> put_flash(:info, "All notifications marked as read")
     |> redirect(to: Routes.user_notifications_path(conn, :show, conn.query_params))
   end
 
-  
+
   plug :get_notification when action in [:mark_read, :mark_unread,
                                          :view_mark_read]
 
@@ -57,24 +64,24 @@ defmodule MacsWeb.UserNotificationsController do
     assign(conn, :notification, notification)
   end
 
-  def mark_read(conn, %{"notification_id" => notification_id} = params) do
+  def mark_read(conn, %{"notification_id" => _notification_id} = params) do
     mark_read_at(conn, params, true)
     |> put_flash(:info, "Notification marked as read")
     |> redirect(to: Routes.user_notifications_path(conn, :show, conn.query_params))
   end
 
-  def mark_unread(conn, %{"notification_id" => notification_id} = params) do
+  def mark_unread(conn, %{"notification_id" => _notification_id} = params) do
     mark_read_at(conn, params, nil)
     |> put_flash(:info, "Notification marked as unread")
     |> redirect(to: Routes.user_notifications_path(conn, :show, conn.query_params))
   end
 
-  def view_mark_read(conn, %{"notification_id" => notification_id, "next_to" => next_to} = params) do
+  def view_mark_read(conn, %{"notification_id" => _notification_id, "next_to" => next_to} = params) do
     mark_read_at(conn, params, true)
     |> redirect(to: next_to)
   end
 
-  def mark_read_at(conn, params, set_read) do
+  def mark_read_at(conn, _params, set_read) do
     notification = conn.assigns.notification
 
     if (notification.read_at && true) == set_read do
