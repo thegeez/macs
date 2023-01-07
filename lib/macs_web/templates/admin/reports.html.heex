@@ -1,5 +1,5 @@
 <%= if @conn.params["unhandled"] do %>
-<%= link "Show handled & unhandled", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["unhandled"])) %> | Show unhandled only
+<%= link "Show handled & unhandled", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["unhandled"])) %> | Showing unhandled only
 <% else %>
 Showing handled & unhandled | <%= link "Show unhandled only", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "unhandled", true)) %>
 <% end %>

@@ -81,6 +81,14 @@ defmodule MacsWeb.Router do
     put "/users/settings", UserSettingsController, :update
     get "/users/settings/confirm_email/:token", UserSettingsController, :confirm_email
 
+    get "/users/notifications", UserNotificationsController, :show
+    post "/users/notifications/mark-all-read", UserNotificationsController, :mark_all_read
+    post "/users/notifications/:notification_id/mark-read", UserNotificationsController, :mark_read
+    post "/users/notifications/:notification_id/markunread", UserNotificationsController, :mark_unread
+    # a get to be able to click link and open in new tab
+    get "/users/notifications/:notification_id/view-mark-read", UserNotificationsController, :view_mark_read
+
+    
     get "/private_check", UserSettingsController, :private_check
   end
 

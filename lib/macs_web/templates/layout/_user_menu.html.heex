@@ -1,6 +1,6 @@
 <ul>
 <%= if @current_user do %>
-  <li><%= link @current_user.username, to: Routes.profile_path(@conn, :show, @current_user.username) %><%= if @current_user.notification_count > 0 do %>[ <%=@current_user.notification_count %> ]<% end %></li>
+  <li><%= link @current_user.username, to: Routes.profile_path(@conn, :show, @current_user.username) %><%= if @current_user.notification_count > 0 do %><%= link "[ #{@current_user.notification_count} ]", to: Routes.user_notifications_path(@conn, :show) %><% end %></li>
   <li><%= link "Settings", to: Routes.user_settings_path(@conn, :edit) %></li>
   <li><%= link "Log out", to: Routes.user_session_path(@conn, :delete, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)), method: :delete %></li>
 <% else %>
