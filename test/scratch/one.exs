@@ -51,15 +51,29 @@ defmodule Scratch.One do
       # Logger.warn("res2 #{inspect(res2)}")
 
       Logger.warn("Hello!")
-      post = %{id: post.id,
-               text: "Hello to @userone and @#{user.username} and @haha and @"}
+      # post = %{id: post.id,
+      #          text: "Hello to @userone and @#{user.username} and @haha and @"}
       
-      nots = Macs.Notifications.do_notifications_for_post(post)
-      Logger.warn("users in post: #{inspect(nots)}")
+      # nots = Macs.Notifications.do_notifications_for_post(post)
+      # Logger.warn("users in post: #{inspect(nots)}")
 
-      nots2 = Macs.Notifications.do_notifications_for_post(post)
-      Logger.warn("users in post: #{inspect(nots2)}")
+      # nots2 = Macs.Notifications.do_notifications_for_post(post)
+      # Logger.warn("users in post: #{inspect(nots2)}")
 
+      text = "Hello to @userone and @haha ![](https://wtf)"
+      text = "@userone and @haha ![](https://wtf)"
+
+      require Integer
+      
+      res = Regex.split(~r/@(?<username>\w+)/, text, on: [:username], include_captures: true)
+      res2 = for {piece, i} <- Enum.with_index(res), into: [] do
+        if Integer.is_odd(i) do
+          ["TODO" <> piece]
+        else
+          piece
+        end
+      end
+      Logger.warn(inspect(res2))
     end
   end
 end

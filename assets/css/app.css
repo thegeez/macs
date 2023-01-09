@@ -261,6 +261,28 @@ ul.admin_reports li.unhandled {
     float: right;
 }
 
+.reply_writing_tools {
+    display: none;
+}
+
+form.form_active .reply_writing_tools {
+    display: inline-block;
+}
+
+.md_preview_popup {
+    position: absolute;
+    background-color: white;
+    width: 90vw;
+    min-height: 30vh;
+    max-height: 80vh;
+    y-overflow: scroll;
+    border: 1px solid black;
+}
+.md_preview_popup div.close_btn {
+    float: right;
+    cursor: grab;
+}
+
 img.md_image {
     max-width: 50vw;
     max-height: 40vh;

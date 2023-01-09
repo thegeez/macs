@@ -83,4 +83,12 @@ defmodule MacsWeb.ForumController do
     end
   end
 
+  def md_preview(conn, params) do
+    # TODO might return {:more, ... , .. }
+    {:ok, data, conn} = Plug.Conn.read_body(conn)
+    %{md: rendered_md} = Macs.Forum.Post.render_text_to_markdown(%{text: data})
+    
+    text(conn, rendered_md)
+  end
+  
 end

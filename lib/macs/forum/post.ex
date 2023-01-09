@@ -92,9 +92,24 @@ defmodule Macs.Forum.Post do
       img_elem
     end
   end
+  require Integer
+  def md_postprocessor(text) when is_binary(text) do
+    at_parts = Regex.split(~r/@(\w+)/, text, include_captures: true)
+
+    new_node = for {piece, i} <- Enum.with_index(at_parts), into: [] do
+      if Integer.is_odd(i) do
+        username = String.trim(piece, "@")
+        {"a", [{"href", "/profile/" <> username}], [username], %{}}
+      else
+        [piece]
+      end
+    end
+    {"span", [], new_node, %{}}
+  end
   def md_postprocessor(node) do
     node
   end
+
 
   def render_text_to_markdown(nil) do
     nil

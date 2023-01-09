@@ -165,6 +165,8 @@ defmodule MacsWeb.Router do
   scope "/api", MacsWeb do
     pipe_through [:api, :api_require_authenticated_user]
     get "/mention_autocomplete", ForumController, :mention_autocomplete
+
+    post "/md_preview", ForumController, :md_preview
   end
   
 end
