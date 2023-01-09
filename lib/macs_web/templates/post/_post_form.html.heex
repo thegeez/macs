@@ -1,0 +1,15 @@
+<.form let={f} for={@post_form_changeset} action={@post_form_action} class="reply_form">
+  <%= if @post_form_changeset.action do %>
+    <div class="alert alert-danger">
+      <p>Oops, something went wrong! Please check the errors below.</p>
+    </div>
+  <% end %>
+
+  <%= textarea f, :text, data: ["wa-mention": true] %>
+  <%= error_tag f, :text %>
+
+  <div>
+    <%= submit Map.get(assigns, :submit_button_text, "Reply") %>
+    <span class="reply_writing_tools"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
+  </div>
+</.form>

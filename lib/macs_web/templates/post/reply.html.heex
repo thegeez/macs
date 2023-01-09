@@ -4,21 +4,11 @@
 <h1><%= @topic.title %></h1>
 
 <% page_params = if page_n = @conn.params["page"] do [page: page_n] else [] end %>
-<.form let={f} for={@reply_changeset} action={Routes.post_path(@conn, :create_reply, @topic.id, [parent_id: @parent_post.id] ++ page_params)}>
-  <%= if @reply_changeset.action do %>
-    <div class="alert alert-danger">
-      <p>Oops, something went wrong! Please check the errors below.</p>
-    </div>
-  <% end %>
 
-  <%= textarea f, :text %>
-  <%= error_tag f, :text %>
-
-  <div>
-    <%= submit "Reply" %>
-  </div>
-</.form>
-
+<%= render MacsWeb.PostView, "_post_form.html",
+    conn: @conn,
+    post_form_changeset: @reply_changeset,
+    post_form_action: Routes.post_path(@conn, :create_reply, @topic.id, [parent_id: @parent_post.id] ++ page_params) %>
 
 <%= if parent_post = @parent_post do %>
 <p>Replying to <%= link "parent post", to: Routes.post_path(@conn, :show, parent_post.id) %>:</p>
@@ -27,3 +17,7 @@
 
 <% end %>
 <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>
+<script src="/assets/macs.js"></script>
+<script>
+  window.onload = runEnhance();
+</script>

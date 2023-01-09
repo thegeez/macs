@@ -3,22 +3,16 @@
 
 <h1><%= @topic.title %></h1>
 
-<.form let={f} for={@edit_changeset} action={Routes.post_path(@conn, :update, @post.id)}>
-  <%= if @edit_changeset.action do %>
-    <div class="alert alert-danger">
-      <p>Oops, something went wrong! Please check the errors below.</p>
-    </div>
-  <% end %>
-
-  <%= textarea f, :text %>
-  <%= error_tag f, :text %>
-
-  <div>
-    <%= submit "Edit" %>
-  </div>
-</.form>
-
+<%= render MacsWeb.PostView, "_post_form.html",
+    conn: @conn,
+    post_form_changeset: @edit_changeset,
+    post_form_action: Routes.post_path(@conn, :update, @post.id),
+    submit_button_text: "Edit" %>
 
 <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>
 <br/>
 <span><%= link "Show post", to: Routes.post_path(@conn, :show, @post.id) %></span>
+<script src="/assets/macs.js"></script>
+<script>
+  window.onload = runEnhance();
+</script>

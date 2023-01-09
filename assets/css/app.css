@@ -272,7 +272,8 @@ form.form_active .reply_writing_tools {
 .md_preview_popup {
     position: absolute;
     background-color: white;
-    width: 90vw;
+    width: 60vw;
+    max-width: 60vw;
     min-height: 30vh;
     max-height: 80vh;
     y-overflow: scroll;
