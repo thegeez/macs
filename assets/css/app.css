@@ -288,3 +288,58 @@ img.md_image {
     max-width: 50vw;
     max-height: 40vh;
 }
+
+table.calendar {
+    width: 340px;
+}
+table.calendar tr {
+    background-color: white;
+}
+table.calendar td, table.calendar th {
+    padding: 0.8rem;
+}
+.calendar .day {
+  /* border: 1px solid black; */
+  text-align: center;
+  width: 30px;
+  line-height: 30px;
+  /*background-color: white; */
+  background-color: #f3f3f3;
+}
+.calendar .day.weekend {
+  font-weight: bold;
+}
+.calendar .day.month_color {
+    background-color: #cfcfcf;
+}
+
+
+.calendar .day.today {
+  background-color: orange;
+}
+
+.calendar .day.link {
+  background-color: teal;
+}
+
+.calendar .day.link.today span.link {
+    /* when event on today */
+    color: orange;
+}
+
+.calendar .day.link span.link {
+    color: white;
+    text-decoration: underline;
+}
+
+.calendar .day .day_n {
+    /* border: 6px solid white;   */
+    text-align: center;
+}
+.calendar .day .day_n.month_color {
+  border-color: #cfcfcf;
+}
+.calendar .day .day_n.today {
+  border-color: orange;
+}
+
