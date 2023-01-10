@@ -8,12 +8,6 @@ defmodule MacsWeb.TopicController do
   import MacsWeb.PostController, only: [allowed_to_post_reply: 2]
   plug :allowed_to_post_reply when action in [:create_root_post]
 
-  def index(conn, _params) do
-    topics = Forum.list_topics()
-    render(conn, "index.html", topics: topics)
-  end
-
-
   def show_redirect_slug(conn, %{"topic_id" => topic_id} = params) do
     topic = Forum.get_topic!(topic_id)
     page_params = if page_param = params["page"] do [page: page_param] else [] end
@@ -41,7 +35,6 @@ defmodule MacsWeb.TopicController do
     page_n = parse_page_n_param(params)
     per_page_n = parse_per_page_n_param(params)
 
-    
     post_trees = Forum.post_trees_for_topic(topic_id, page_n, per_page_n)
     |> Macs.Util.list_to_tree
 
@@ -155,16 +148,5 @@ defmodule MacsWeb.TopicController do
         render(conn, "edit.html", topic: topic, changeset: changeset)
     end
   end
-
-  def delete(conn, %{"id" => id}) do
-    text(conn, "Not allowed")
-    # topic = Forum.get_topic!(id)
-    # {:ok, _topic} = Forum.delete_topic(topic)
-
-    # conn
-    # |> put_flash(:info, "Topic deleted successfully.")
-    # |> redirect(to: Routes.topic_path(conn, :index))
-  end
-
 
 end

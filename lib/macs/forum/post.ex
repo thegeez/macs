@@ -119,11 +119,11 @@ defmodule Macs.Forum.Post do
                                         postprocessor: &md_postprocessor/1
                                        }
 
-    post_md = case Earmark.as_html(post.text, earmark_options) do
-                {:ok, post_md, _msgs} -> post_md
-                _ -> post.text
-              end
-    Map.put(post, :md, post_md)
+    post_markdown = case Earmark.as_html(post.text, earmark_options) do
+                      {:ok, post_md, _msgs} -> post_md
+                      _ -> post.text
+                    end
+    Map.put(post, :markdown, post_markdown)
   end
   
 end

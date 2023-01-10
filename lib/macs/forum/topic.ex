@@ -20,6 +20,7 @@ defmodule Macs.Forum.Topic do
     #field :last_post, :id
 
     belongs_to :topic_category, TopicCategory
+
     belongs_to :created_by_user, User
     has_many :posts, Post
     belongs_to :last_post, Post
@@ -99,5 +100,4 @@ defmodule Macs.Forum.Topic do
     |> validate_required([:title])
   end
 
-  
 end

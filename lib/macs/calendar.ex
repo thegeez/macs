@@ -67,13 +67,14 @@ defmodule Macs.Calendar do
       first_monday_n
     end
 
-
+    month_color = rem(month, 2) == 0 # two color alternate true/false, keep it consistent when changing start date
+    
     # TODO don't use this hack around lack of mutable vars :)
     vars = %{day_n: first_monday_n,
              month_n: month,
              year_n: year,
              month_end_n: Timex.days_in_month(year, month),
-             month_color: true, # two color alternate
+             month_color: month_color,
              prev_month_left: nil,
              prev_month_right: nil,
              day_blocks: []
@@ -84,12 +85,12 @@ defmodule Macs.Calendar do
       vars = Enum.reduce(1..7, vars, fn col, vars ->
         # left column
         vars = if col == 1 do
-          month_abbr = Timex.month_shortname(vars.month_n)
-          if vars.prev_month_left == month_abbr do
+          if vars.prev_month_left == vars.month_n do
             Map.put(vars, :row_blocks, [%{month_abbr: ""} | vars.row_blocks])
           else
+            month_abbr = Timex.month_shortname(vars.month_n)
             vars
-            |> Map.put(:prev_month_left, month_abbr)
+            |> Map.put(:prev_month_left, vars.month_n)
             |> Map.put(:row_blocks, [%{month_abbr: month_abbr} | vars.row_blocks])
           end
         else
@@ -129,12 +130,12 @@ defmodule Macs.Calendar do
         
         # month abbr on right side
         vars = if col == 7 do
-          month_abbr = Timex.month_shortname(vars.month_n)
-          if vars.prev_month_right == month_abbr do
+          if vars.prev_month_right == vars.month_n do
             Map.put(vars, :row_blocks, [%{month_abbr: ""} | vars.row_blocks])
           else
+            month_abbr = Timex.month_shortname(vars.month_n)
             vars
-            |> Map.put(:prev_month_right, month_abbr)
+            |> Map.put(:prev_month_right, vars.month_n)
             |> Map.put(:row_blocks, [%{month_abbr: month_abbr} | vars.row_blocks])
           end
         else

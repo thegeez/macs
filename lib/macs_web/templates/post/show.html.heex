@@ -25,7 +25,7 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_p
         <%= post = Map.merge(@post, %{
            id: post_edit.id,
             text: post_edit.text_before,
-            md: post_edit.md_before,
+            markdown: post_edit.markdown_before,
             user: post_edit.user,
             user_id: post_edit.user.id,
             inserted_at: post_edit.inserted_at,

@@ -295,14 +295,22 @@ table.calendar {
 table.calendar tr {
     background-color: white;
 }
-table.calendar td, table.calendar th {
-    padding: 0.8rem;
+table.calendar th {
+    padding: 0.2rem;
+    text-align: center;
+
+}
+table.calendar td {
+    padding-left: 3px;
+    padding-right: 3px;
+    padding-top: 6px;
+    padding-bottom: 6px;
 }
 .calendar .day {
   /* border: 1px solid black; */
   text-align: center;
-  width: 30px;
-  line-height: 30px;
+  width: 35px;
+  line-height: 35px;
   /*background-color: white; */
   background-color: #f3f3f3;
 }
@@ -324,7 +332,9 @@ table.calendar td, table.calendar th {
 
 .calendar .day.link.today span.link {
     /* when event on today */
-    color: orange;
+    display: block;
+    margin: -3px;
+    border: 3px solid orange;
 }
 
 .calendar .day.link span.link {

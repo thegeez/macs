@@ -120,7 +120,8 @@ defmodule MacsWeb.Router do
     post "/category/:category_id/new-topic", ForumController, :create_topic
     get "/category/:category_id/:category_slug", ForumController, :show
     
-    # TODO decompose this into smaller pieces
+
+    post "/topics", TopicController, :create
     get "/topics/:topic_id", TopicController, :show_redirect_slug
 
     # NOTE these are on post_controller, but ordered before the /:topic_slug path catch all below
@@ -132,8 +133,6 @@ defmodule MacsWeb.Router do
 
     get "/topics/:topic_id/:topic_slug", TopicController, :show
     post "/topics/:topic_id/:topic_slug", TopicController, :create_root_post
-
-    resources "/topics", TopicController
 
     get "/posts/:post_id", PostController, :show
     delete "/posts/:post_id", PostController, :delete
@@ -166,7 +165,7 @@ defmodule MacsWeb.Router do
     pipe_through [:api, :api_require_authenticated_user]
     get "/mention_autocomplete", ForumController, :mention_autocomplete
 
-    post "/md_preview", ForumController, :md_preview
+    post "/md_preview", ForumController, :markdown_preview
   end
   
 end

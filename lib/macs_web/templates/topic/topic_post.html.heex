@@ -14,7 +14,7 @@
       <%= if @post.deleted_at do %>
       <p class="deleted">[deleted]</p>
       <% else %>
-      <p><%= raw(@post.md) %></p>
+      <p><%= raw(@post.markdown) %></p>
       <% end %>
   </div>
   <%= if !Map.get(@conn.assigns, :topic, %{locked: false}).locked do %>

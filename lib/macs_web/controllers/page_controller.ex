@@ -6,7 +6,7 @@ defmodule MacsWeb.PageController do
   def index(conn, params) do
     current_start_date_str = Map.get(params, "csd", nil)
 
-    event_links = %{"01-09" => "ELINK_WOTO",
+    event_links = %{"01-10" => "ELINK_WOTO",
                     "01-26" => "Erot1",
                     "01-27" => "Erot2"}
     
