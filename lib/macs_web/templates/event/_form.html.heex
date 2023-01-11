@@ -1,0 +1,37 @@
+<.form let={f} for={@changeset} action={@action}>
+  <%= if @changeset.action do %>
+  <div class="alert alert-danger">
+    <p>Oops, something went wrong! Please check the errors below.</p>
+  </div>
+  <% end %>
+
+  <%= label f, :title %>
+  <%= text_input f, :title, required: true %>
+  <%= error_tag f, :title %>
+
+  <%= label f, :event_date %>
+  <% default_date = Date.utc_today()%>
+  <%= date_select f, :event_date, year: [options: 2023..2033], default: {{default_date.year, default_date.month, default_date.day}, {0,0,0}} %>
+  <%= error_tag f, :event_date %>
+
+  <%= label f, :start_time %>
+  <%= time_select f, :start_time, default: ~T[20:00:00], minute: [options: ["00","05","10","15","20","25","30","35","40","45","50","55"]] %>
+  <%= error_tag f, :start_time %>
+
+  <%= label f, "Description" %>
+  <%= textarea f, :body, data: ["wa-mention": true] %>
+  <%= error_tag f, :body %>
+
+
+  <%= checkbox f, :post_on_frontpage_calendar, value: true %>
+  <%= label f, :post_on_frontpage_calendar, "Also post event on front page calendar", style: "display: inline-block; font-weight: normal;" %>
+
+  <div>
+    <%= submit "Create event" %>
+     <span class="reply_writing_tools"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
+  </div>
+</.form>
+<script src="/assets/macs.js"></script>
+<script>
+  window.onload = runEnhance();
+</script>

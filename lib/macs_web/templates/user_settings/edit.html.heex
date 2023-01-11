@@ -53,5 +53,5 @@
 </.form>
 
 <div>
-  You can delete your account on your <%= link "profile page", to: Routes.profile_path(@conn, :show, @current_user.username) %>.
+  <%= button "Delete profile", to: Routes.profile_path(@conn, :purge_user, @conn.assigns.current_user.username), method: :delete, data: [confirm: "Are you sure? This can not be undone."], style: "background-color: red; border-color: red" %>
 </div>

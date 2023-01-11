@@ -3,45 +3,27 @@ Profile for <%= @profile.username %>
 <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "user", report_object_id: @profile.id) %>
 </div>
 <br/>
-<%= if current_user = @conn.assigns.current_user do %>
-<%= if (current_user.username == @profile.username || current_user.is_master) do %>
-<%= link "Delete profile", to: Routes.profile_path(@conn, :purge_user, @profile.username), method: :delete, data: [confirm: "Are you sure? This can not be undone."] %>
-<% end %>
+Profile - <%= link "Activity", to: Routes.profile_path(@conn, :show_activity, @profile.username) %>
+<br/>
+
+Calendar
+<br/>
+<%= if @conn.assigns.current_user do%>
+<%= link "Create an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
 <% end %>
 
-<%= topics = @profile.topics
-    topics_pagination = @profile.topics_pagination
-    topic_count = topics_pagination.total_count
-    if topic_count > 0 do%>
-<div>Topics: <br/>
-  Count: <%= topic_count %>
-  <br/>
-  <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: topics_pagination %>
-  <br/>
-  <%= for topic <- topics do %>
-      <div><%= link topic.title, to: Routes.topic_path(@conn, :show, topic.id, topic.slug) %> <%= time_ago_tag(topic.inserted_at) %> | <%= topic.post_count %> comments, <%= topic.view_count %> views</div>
+<ul>
+<%= for event <- @events do %>
+    <li>
+      <%= event.event_date.year %>-<%= Timex.month_shortname(event.event_date.month) %>-<%= event.event_date.day  %>
+      <br/>
+      <%= event.start_time.hour %>:<%= String.pad_leading("#{event.start_time.minute}", 2, "0") %>
+      <%= event.title %>
+      <%= if Macs.Calendar.Event.user_can_edit(@current_user, event) do %>
+      <%= link "Edit event", to: Routes.event_path(@conn, :edit, event.slug) %>
       <% end %>
-   <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: topics_pagination %>
-</div>
-<% else %>
-<div>No topics created by user</div>
+    </li>
 <% end %>
+</ul>
 
-<%= posts = @profile.posts
-    posts_pagination = @profile.posts_pagination
-    post_count = posts_pagination.total_count
-    if post_count > 0 do%>
-  <div>Posts:
-  <br/>
-  Count: <%= post_count  %>
-  <br/>
-  <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: posts_pagination %>
-  <%= for post <- @profile.posts do %>
-      in <%= link post.topic.title, to: Routes.post_path(@conn, :show, post.id) %>
-      <%= render MacsWeb.TopicView, "topic_post.html", conn: @conn, post: post %>
-      <% end %>
-   <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: posts_pagination %>
-</div>
-<% else %>
-No Posts
-<% end %>
+<%= inspect(@cals) %>

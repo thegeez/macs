@@ -102,14 +102,25 @@ defmodule MacsWeb.Router do
     post "/users/confirm/:token", UserConfirmationController, :update
   end
 
-  scope "/profile", MacsWeb do
+  scope "/u", MacsWeb do
     pipe_through [:browser]
 
     get "/:username", ProfileController, :show
     delete "/:username", ProfileController, :purge_user
+
+    get "/:username/activity", ProfileController, :show_activity
   end
 
-  
+  scope "/e", MacsWeb do
+    pipe_through [:browser]
+
+    get "/new-event", EventController, :new_event
+    post "/new-event", EventController, :create_event
+
+    get "/:event_slug", EventController, :show
+    get "/:event_slug/edit", EventController, :edit
+    put "/:event_slug/edit", EventController, :update
+  end
 
   scope "/forum", MacsWeb do
     pipe_through [:browser]

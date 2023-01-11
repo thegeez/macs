@@ -1,0 +1,10 @@
+<h1>Edit</h1>
+<%= inspect(@event) %>
+
+<br/>
+<br/>
+================
+<%= inspect(@changeset) %>
+
+<%= render "_form.html", changeset: @changeset, action: @action %>
+<%= link "Back to event page", to: Routes.event_path(@conn, :show, @event.slug) %>

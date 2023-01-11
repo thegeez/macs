@@ -77,8 +77,87 @@ defmodule Scratch.One do
 
       Logger.warn("Hello!")
       
-      day_blocks = Macs.Calendar.calendar_data(%{}, nil)
-      Logger.warn(day_blocks)
+      # day_blocks = Macs.Calendar.calendar_data(%{}, nil)
+      # Logger.warn(day_blocks)
+
+      calendar_cs = Macs.Calendar.Calendar.changeset(%Macs.Calendar.Calendar{}, %{created_by_user_id: user.id})
+      res = Macs.Repo.insert(calendar_cs)
+
+      calendar = Macs.Repo.one(Macs.Calendar.Calendar)
+
+      Logger.warn("Calendars #{inspect(calendar)}")
+
+      event_cs = Macs.Calendar.Event.create_event_changeset(%Macs.Calendar.Event{}, %{created_by_user_id: user.id,
+                                                                                      title: "My first event",
+                                                                                      event_date: %{year: "2022",
+                                                                                                    month: "1",
+                                                                                                    day: "22",
+                                                                                                    hour: "0",
+                                                                                                    minute: "0"
+                                                                                      },
+                                                                                      start_time: %{hour: "20",
+                                                                                                    minute: "30"
+                                                                                      }
+                                                                                     })
+
+      Logger.warn("event_cs #{inspect(event_cs)}")
+
+      #res = Macs.Repo.insert(event_cs)
+
+      res = Ecto.Multi.new()
+      |> Ecto.Multi.insert(:event, event_cs)
+      |> Ecto.Multi.insert(:calendar_event, fn %{event: event} ->
+        Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
+                                                                                calendar_id: calendar.id
+                                                                               })
+        end)
+      |> Macs.Repo.transaction
+
+      Logger.warn("event insert: #{inspect(res)}")
+
+      {:ok, %{event: event}} = res
+      
+      calendar2_cs = Macs.Calendar.Calendar.changeset(%Macs.Calendar.Calendar{}, %{created_by_user_id: user.id})
+      {:ok, calendar2} = Macs.Repo.insert(calendar2_cs)
+
+      res2 = Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{},
+        %{event_id: event.id,
+          calendar_id: calendar2.id,
+          ref_type: "ROOT"
+        })
+      |> Macs.Repo.insert()
+
+      Logger.warn(inspect(res2))
+
+      events = Macs.Repo.all(Macs.Calendar.Event) |> Macs.Repo.preload(:calendars)
+
+      Logger.warn("events #{inspect(events)}")
+
+      import Ecto.Query
+      items = from(e in Macs.Calendar.Event)
+      |> join(:left, [e], ce in Macs.Calendar.CalendarEvent, on: e.id == ce.event_id)
+      |> join(:left, [e, ce], c in Macs.Calendar.Calendar, on: ce.calendar_id == c.id)
+      |> select([e, ce, c], {e, ce.ref_type})
+      |> Macs.Repo.all()
+      Logger.warn("Items #{inspect(items)}")
+
+
+
+      Logger.warn("Check put_assoc/cast_assoc vs multi transact")
+
+      attrs = %{"post" =>  "Body of first post",
+                "created_by_user" => user,
+                "title" => "First topic title",
+                "topic_category_id" => 1,
+               }
+      
+      topic_op_res = %Macs.Forum.Topic{}
+      |> Macs.Forum.Topic.create_topic_changeset(attrs)
+      |> Macs.Repo.insert()
+
+      Logger.warn("topic_op_res #{inspect(topic_op_res)}")
+
+      # conclusion put_assoc uses same transcation as doing a multi
     end
   end
 end

@@ -6,6 +6,10 @@ defmodule Macs.Calendar do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
+  alias Macs.Calendar.Event
+
+  @frontpage_calendar_id 1
+
   def calendar_data(event_links, start_date_string) do
     # event_links {"09-10": "E20220910 anchor"} from event month-day to event key for anchor links
     default_tz = "Europe/Paris" # TODO from param/connection
@@ -20,7 +24,7 @@ defmodule Macs.Calendar do
     month_day = start_date.day # 1 - 31
     week_day = Timex.weekday(start_time, :sunday) # 1 = Sunday, 7 = Saturday
     year = start_date.year
-    
+
     time_fields = %{time_now: start_time,
                     month: month, 
                     month_day: month_day,
@@ -68,7 +72,7 @@ defmodule Macs.Calendar do
     end
 
     month_color = rem(month, 2) == 0 # two color alternate true/false, keep it consistent when changing start date
-    
+
     # TODO don't use this hack around lack of mutable vars :)
     vars = %{day_n: first_monday_n,
              month_n: month,
@@ -127,7 +131,7 @@ defmodule Macs.Calendar do
 
         row_blocks = [day_block | vars.row_blocks]
         vars = Map.put(vars, :row_blocks, row_blocks)
-        
+
         # month abbr on right side
         vars = if col == 7 do
           if vars.prev_month_right == vars.month_n do
@@ -141,7 +145,7 @@ defmodule Macs.Calendar do
         else
           vars
         end
-        
+
 
         vars
       end)
@@ -152,11 +156,82 @@ defmodule Macs.Calendar do
     end)
     |> Map.get(:day_blocks)
     |> Enum.reverse
-    
+
     %{day_blocks: day_blocks,
       prev_start_date_str: prev_start_date_str,
       next_start_date_str: next_start_date_str
       }
   end
-  
+
+
+
+  def create_event(event_params) do
+    event_cs = Event.create_event_changeset(%Event{}, event_params)
+
+    require Logger
+    Logger.warn("event_cs #{inspect(event_cs)}")
+
+    # check if post_on_frontpage_calendar CHANGED, not what the current value is!
+    
+    trans_op_res = Ecto.Multi.new()
+    |> Ecto.Multi.insert(:event, event_cs)
+    |> Ecto.Multi.insert(:calendar_event, fn %{event: event} ->
+      Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
+                                                                              calendar_id: 1 # make frontpage calender id a constant
+                                                                             })
+    end)
+    |> Macs.Repo.transaction
+
+    case trans_op_res do
+      {:ok, %{event: event}} -> {:ok, event}
+      {:error, :event, changeset, _all_changes} ->
+        changeset = if changeset.errors[:slug] do
+            Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
+          else
+            changeset
+          end
+        {:error, changeset}
+      {:error, _, _, _} -> raise "Error in CalendarEvent"
+    end
+  end
+
+  def update_event(event, event_params) do
+    event_cs = Event.create_event_changeset(event, event_params)
+
+    # check if post_on_frontpage_calendar CHANGED, not what the current value is!
+    
+    trans_op_res = Ecto.Multi.new()
+    |> Ecto.Multi.update(:event, event_cs)
+    # |> Ecto.Multi.insert(:calendar_event, fn %{event: event} ->
+    #   Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
+    #                                                                           calendar_id: 1 # make frontpage calender id a constant
+    #                                                                          })
+    # end)
+    |> Macs.Repo.transaction
+
+    case trans_op_res do
+      {:ok, %{event: event}} -> {:ok, event}
+      {:error, :event, changeset, _all_changes} ->
+        changeset = if changeset.errors[:slug] do
+            Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
+          else
+            changeset
+          end
+        {:error, changeset}
+      {:error, _, _, _} -> raise "Error in CalendarEvent"
+    end
+  end
+
+
+  def events_for_frontpage(current_start_date_str) do
+    calendar_id = @frontpage_calendar_id
+    cals = from(c in Macs.Calendar.Calendar)
+    |> where([c], c.id == ^calendar_id)
+    |> join(:left, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
+    |> join(:left, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
+    |> select([c, ce, e], {e, ce.ref_type, c.id})
+    |> Macs.Repo.all()
+    |> Enum.map(fn {ev, _ce_ref_type, cid} -> Map.put(ev, :temp_calendar_id, cid) end)
+    
+  end
 end

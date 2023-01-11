@@ -30,6 +30,23 @@ defmodule Macs.Util do
     end
   end
 
+  def put_slug_with_date(changeset, slug_kw, source_kw, date_kw) do
+    source = Ecto.Changeset.get_change(changeset, source_kw)
+    date = Ecto.Changeset.get_change(changeset, date_kw)
+
+    if source == nil || date == nil do
+      # the error is that the source_kw was required but not found
+      changeset
+      |> Ecto.Changeset.validate_required([source_kw, date_kw])
+    else
+      slug = slugify(source)
+      slug = "#{date.year}" <> String.pad_leading("#{date.month}", 2,"0") <> String.pad_leading("#{date.day}", 2, "0") <> "_#{slug}"
+
+      changeset
+      |> Ecto.Changeset.put_change(slug_kw, slug)
+    end
+  end
+
 
   defp insert_children(node, by_parent_id) do
     if children = by_parent_id[node.id] do
@@ -63,5 +80,45 @@ defmodule Macs.Util do
       end)
     end
   end
+
+  def update_proper_date_struct(attrs, attr_kw) do
+    # if the input lacked to hour and minute keys, which are required, add them here
+    # event_date: %{year: "2022", month: "1", day: "22", hour: "0", minute: "0" }
+    [attr_key, hour_key, minute_key] = if attrs[attr_kw] do
+      [attr_kw, :hour, :minute]
+    else
+      [Atom.to_string(attr_kw), "hour", "minute"]
+    end
+    attrs = Map.update(attrs, attr_key, nil, fn event_date ->
+      event_date
+      |> Map.put_new(hour_key, "0")
+      |> Map.put_new(minute_key, "0")
+    end)
+  end
   
+  def validate_is_not_past_date(changeset, attr_kw) do
+    source = Ecto.Changeset.get_change(changeset, attr_kw)
+
+    if source == nil do
+      # the error is that the source_kw was required but not found
+      changeset
+    else
+      today_t = Timex.today()
+
+      # source is already NaiveDateTime after cast
+      
+      source_t = Timex.set(today_t, [year: source.year,
+                                     month: source.month,
+                                     day: source.day])
+
+      not_past_date = !Timex.before?(source_t, today_t)
+
+      if not_past_date do
+        changeset
+      else
+        Ecto.Changeset.add_error(changeset, attr_kw, "The date must not be in the past")
+      end
+    end
+  end
+
 end

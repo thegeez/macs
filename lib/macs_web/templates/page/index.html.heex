@@ -3,6 +3,22 @@
       conn: @conn,
       calendar: @calendar
       %>
+
+  <ul>
+  <%= for event <- @events do %>
+      <li><%= event.slug %> <%= event.temp_calendar_id %> <%= event.event_date %> <%= event.start_time %>
+        <br/>
+        <%= event.title %>
+      </li>
+      <% end %>
+  </ul>
+      
+  <br/>
+  <%= if @current_user do %>
+  Add an event
+  <% else %>
+  Log in or register to add your own events
+  <% end %>
 </section>
 
 

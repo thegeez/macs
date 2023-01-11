@@ -44,7 +44,7 @@ Total number of reports: <%= @pagination.total_count %>
         <% user = report.user %>
         Username profile: <%= link user.username, to: Routes.profile_path(@conn, :show, user.username) %>
         <br/>
-        Delete user on profile page.
+        <%= button "Delete profile", to: Routes.profile_path(@conn, :purge_user, user.username), method: :delete, data: [confirm: "Are you sure? This can not be undone."], style: "background-color: red; border-color: red" %>
         <br/>
         <%= if Macs.Accounts.User.is_blocked?(user) do %>
         <%= button "Unblock user", to: Routes.admin_path(@conn, :unblock_user, report.id, @conn.query_params), method: :post %>
