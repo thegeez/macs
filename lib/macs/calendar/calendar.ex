@@ -3,11 +3,15 @@ defmodule Macs.Calendar.Calendar do
   import Ecto.Changeset
 
   alias Macs.Accounts.User
- 
+
+  alias Macs.Calendar.{CalendarEvent, Event}
+  
   schema "calendars" do
 
     belongs_to :created_by_user, User
 
+    many_to_many :events, Event, join_through: CalendarEvent
+    
     timestamps()
   end
 

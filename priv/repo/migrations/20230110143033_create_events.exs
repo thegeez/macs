@@ -34,15 +34,23 @@ defmodule Macs.Repo.Migrations.CreateEvents do
 
     create table(:calendars_events) do
       add :calendar_id, references(:calendars)
+      add :user_id, references(:users)
       add :event_id, references(:events)
 
       add :ref_type, :string, size: 20 # "ORIG | EMBED | SHARE | ATTENDING etc"
 
       timestamps()
     end
-
-    create unique_index(:calendars_events, [:calendar_id, :event_id])
-
+    
+    create unique_index(:calendars_events, ["coalesce(calendar_id,-1)", "coalesce(user_id, -1)", :event_id], name: :calendar_event_unique)
+    
+    create constraint(:calendars_events, :user_or_calendar, check: "
+(
+    ( CASE WHEN calendar_id IS NULL THEN 0 ELSE 1 END
+    + CASE WHEN user_id IS NULL THEN 0 ELSE 1 END
+    ) = 1
+)")
+    
     alter table(:topics) do
       add :event_id, references(:events)
     end

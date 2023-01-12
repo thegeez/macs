@@ -17,7 +17,9 @@ defmodule Macs.Accounts.User do
     field :notification_count, :integer, default: 0
 
     has_many :notifications, Macs.Util.Notification
-    
+
+    many_to_many :events, Macs.Calendar.Event, join_through: "calendars_events", join_keys: [user_id: :id, event_id: :id]
+
     timestamps()
   end
 

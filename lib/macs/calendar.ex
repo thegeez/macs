@@ -6,7 +6,7 @@ defmodule Macs.Calendar do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Calendar.Event
+  alias Macs.Calendar.{CalendarEvent, Event}
 
   @frontpage_calendar_id 1
 
@@ -172,9 +172,16 @@ defmodule Macs.Calendar do
     Logger.warn("event_cs #{inspect(event_cs)}")
 
     # check if post_on_frontpage_calendar CHANGED, not what the current value is!
+    user_id = Ecto.Changeset.get_field(event_cs, :created_by_user_id)
+
     
     trans_op_res = Ecto.Multi.new()
     |> Ecto.Multi.insert(:event, event_cs)
+    |> Ecto.Multi.insert(:profile_event, fn %{event: event} ->
+      Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
+                                                                              user_id: user_id
+                                                                             })
+    end)
     |> Ecto.Multi.insert(:calendar_event, fn %{event: event} ->
       Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
                                                                               calendar_id: 1 # make frontpage calender id a constant
@@ -198,15 +205,11 @@ defmodule Macs.Calendar do
   def update_event(event, event_params) do
     event_cs = Event.create_event_changeset(event, event_params)
 
-    # check if post_on_frontpage_calendar CHANGED, not what the current value is!
-    
+    post_on_frontpage_calendar = Ecto.Changeset.get_change(event_cs, :post_on_frontpage_calendar)
+
     trans_op_res = Ecto.Multi.new()
     |> Ecto.Multi.update(:event, event_cs)
-    # |> Ecto.Multi.insert(:calendar_event, fn %{event: event} ->
-    #   Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
-    #                                                                           calendar_id: 1 # make frontpage calender id a constant
-    #                                                                          })
-    # end)
+    |> update_multi_post_on_frontpage(event_cs)
     |> Macs.Repo.transaction
 
     case trans_op_res do
@@ -223,6 +226,29 @@ defmodule Macs.Calendar do
   end
 
 
+  def update_multi_post_on_frontpage(multi, event_cs) do
+    # returns what post_on_frontpage_calendar CHANGED to, not what the current value is!
+    post_on_frontpage_calendar = Ecto.Changeset.get_change(event_cs, :post_on_frontpage_calendar)
+
+    if post_on_frontpage_calendar == nil do
+      multi # no change
+    else
+      event_id = Ecto.Changeset.get_field(event_cs, :id)
+
+      if post_on_frontpage_calendar do # toggled to  true
+        calendar_event_cs = CalendarEvent.changeset(%CalendarEvent{}, %{event_id: event_id,
+                                                                        calendar_id: @frontpage_calendar_id
+                                                                       })
+        Ecto.Multi.insert(multi, :calendar_event, calendar_event_cs, on_conflict: :nothing)
+      else # toggled to false
+        # needs delete_all and query to delete as CalendarEvent has no primary key
+        calendar_event_q = (from ce in CalendarEvent, where: ce.event_id == ^event_id and ce.calendar_id == ^@frontpage_calendar_id)
+        Ecto.Multi.delete_all(multi, :calendar_event, calendar_event_q)
+      end
+    end
+  end
+
+
   def events_for_frontpage(current_start_date_str) do
     calendar_id = @frontpage_calendar_id
     cals = from(c in Macs.Calendar.Calendar)
@@ -231,7 +257,24 @@ defmodule Macs.Calendar do
     |> join(:left, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
     |> select([c, ce, e], {e, ce.ref_type, c.id})
     |> Macs.Repo.all()
-    |> Enum.map(fn {ev, _ce_ref_type, cid} -> Map.put(ev, :temp_calendar_id, cid) end)
+    |> Enum.map(fn {ev, _ce_ref_type, cid} -> if ev do
+      Map.put(ev, :temp_calendar_id, cid)
+    end
+    end)
+    |> Enum.filter(fn e -> e end)
+
+    require Logger
+    Logger.warn("cals #{inspect(cals)} #{calendar_id}")
+
+    cals
+  end
+
+  def event_fill_post_on_frontpage_calendar(event) do
+    post_on_frontpage_calendar = (from ce in CalendarEvent, where: ce.calendar_id == ^@frontpage_calendar_id and ce.event_id == ^event.id, select: [:calendar_id, :event_id])
+    |> Repo.one
+
+    post_on_frontpage_calendar = if post_on_frontpage_calendar do true else false end
     
+    Map.put(event, :post_on_frontpage_calendar, post_on_frontpage_calendar)
   end
 end

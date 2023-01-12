@@ -68,6 +68,8 @@ defmodule MacsWeb.EventController do
       |> text("Not allowed")
       |> halt()
     else
+      event = Calendar.event_fill_post_on_frontpage_calendar(event)
+
       conn
       |> assign(:event, event)
 

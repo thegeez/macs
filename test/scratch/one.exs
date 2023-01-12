@@ -75,6 +75,24 @@ defmodule Scratch.One do
       # end
       # Logger.warn(inspect(res2))
 
+
+      # Logger.warn("Check put_assoc/cast_assoc vs multi transact")
+
+      # attrs = %{"post" =>  "Body of first post",
+      #           "created_by_user" => user,
+      #           "title" => "First topic title",
+      #           "topic_category_id" => 1,
+      #          }
+      
+      # topic_op_res = %Macs.Forum.Topic{}
+      # |> Macs.Forum.Topic.create_topic_changeset(attrs)
+      # |> Macs.Repo.insert()
+
+      # Logger.warn("topic_op_res #{inspect(topic_op_res)}")
+
+      # conclusion put_assoc uses same transcation as doing a multi
+
+
       Logger.warn("Hello!")
       
       # day_blocks = Macs.Calendar.calendar_data(%{}, nil)
@@ -89,7 +107,7 @@ defmodule Scratch.One do
 
       event_cs = Macs.Calendar.Event.create_event_changeset(%Macs.Calendar.Event{}, %{created_by_user_id: user.id,
                                                                                       title: "My first event",
-                                                                                      event_date: %{year: "2022",
+                                                                                      event_date: %{year: "2032",
                                                                                                     month: "1",
                                                                                                     day: "22",
                                                                                                     hour: "0",
@@ -109,6 +127,11 @@ defmodule Scratch.One do
       |> Ecto.Multi.insert(:calendar_event, fn %{event: event} ->
         Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
                                                                                 calendar_id: calendar.id
+                                                                               })
+      end)
+      |> Ecto.Multi.insert(:user_calendar_event, fn %{event: event} ->
+        Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
+                                                                                user_id: user.id
                                                                                })
         end)
       |> Macs.Repo.transaction
@@ -137,27 +160,36 @@ defmodule Scratch.One do
       items = from(e in Macs.Calendar.Event)
       |> join(:left, [e], ce in Macs.Calendar.CalendarEvent, on: e.id == ce.event_id)
       |> join(:left, [e, ce], c in Macs.Calendar.Calendar, on: ce.calendar_id == c.id)
-      |> select([e, ce, c], {e, ce.ref_type})
+      |> join(:left, [e, ce, c], u in Macs.Accounts.User, on: ce.user_id == u.id)
+      |> select([e, ce, c, u], {e.id, e.title, ce.ref_type, c.id, u.username})
       |> Macs.Repo.all()
       Logger.warn("Items #{inspect(items)}")
 
 
+      event1 = Macs.Repo.one(Macs.Calendar.Event)
+      |> Macs.Repo.preload([:calendars])
 
-      Logger.warn("Check put_assoc/cast_assoc vs multi transact")
+      Logger.warn("event1 #{inspect(event1)}")
 
-      attrs = %{"post" =>  "Body of first post",
-                "created_by_user" => user,
-                "title" => "First topic title",
-                "topic_category_id" => 1,
-               }
+      calendar1_events = Macs.Repo.get(Macs.Calendar.Calendar, calendar.id)
+      |> Macs.Repo.preload([:events])
       
-      topic_op_res = %Macs.Forum.Topic{}
-      |> Macs.Forum.Topic.create_topic_changeset(attrs)
-      |> Macs.Repo.insert()
+      Logger.warn("calendar_1_events #{inspect(calendar1_events)}")
 
-      Logger.warn("topic_op_res #{inspect(topic_op_res)}")
+      user = Macs.Repo.get(Macs.Accounts.User, user.id)
+      |> Macs.Repo.preload([:events])
+      
+      Logger.warn("user #{inspect(user)}")
 
-      # conclusion put_assoc uses same transcation as doing a multi
+      events = Macs.Repo.all(Macs.Calendar.Event)
+      |> Macs.Repo.preload([:calendars, :user_calendars])
+
+      for event <- events do
+        Logger.warn("#{event.id} CALS: #{inspect(Enum.map(event.calendars, fn c -> Integer.to_string(c.id) end))} USERS: #{inspect(Enum.map(event.user_calendars, fn u -> u.username end))}")
+
+      end
+
+      
     end
   end
 end

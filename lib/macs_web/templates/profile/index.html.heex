@@ -3,7 +3,7 @@ Profile for <%= @profile.username %>
 <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "user", report_object_id: @profile.id) %>
 </div>
 <br/>
-Profile - <%= link "Activity", to: Routes.profile_path(@conn, :show_activity, @profile.username) %>
+Profile - <%= link "Forum Activity", to: Routes.profile_path(@conn, :show_activity, @profile.username) %>
 <br/>
 
 Calendar
@@ -13,7 +13,7 @@ Calendar
 <% end %>
 
 <ul>
-<%= for event <- @events do %>
+  <%= for event <- @events do %>
     <li>
       <%= event.event_date.year %>-<%= Timex.month_shortname(event.event_date.month) %>-<%= event.event_date.day  %>
       <br/>
@@ -25,5 +25,3 @@ Calendar
     </li>
 <% end %>
 </ul>
-
-<%= inspect(@cals) %>

@@ -16,31 +16,29 @@ defmodule MacsWeb.ProfileController do
 
     #events = Macs.Repo.all(Event, created_by_user_id: profile.id)
 
-    events = from(e in Event, where: e.created_by_user_id == ^profile.id)
-    |> Repo.all
+    # events = from(e in Event,  where: e.created_by_user_id == ^profile.id)
+    # |> Repo.all
 
-    calendar_id = 1
-    
-    cals = from(c in Macs.Calendar.Calendar)
-    |> where([c], c.id == ^calendar_id)
-    |> join(:left, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
-    |> join(:left, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
-    |> select([c, ce, e], {e, ce.ref_type})
-    |> Macs.Repo.all()
+    # calendar_id = 1
 
-    events = from(c in Macs.Calendar.Calendar)
-    |> where([c], c.id == ^calendar_id)
-    |> join(:left, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
-    |> join(:left, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
-    |> select([c, ce, e], {e})
+    # cals = from(c in Macs.Calendar.Calendar)
+    # |> where([c], c.id == ^calendar_id)
+    # |> join(:left, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
+    # |> join(:left, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
+    # |> select([c, ce, e], {e, ce.ref_type})
+    # |> Macs.Repo.all()
+
+    events = from(ce in Macs.Calendar.CalendarEvent)
+    |> where([ce], ce.user_id == ^profile.id)
+    |> join(:left, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
+    |> select([ce, e], {ce, e})
     |> Macs.Repo.all()
-    |> Enum.map(fn {e} -> e end)
+    |> Enum.map(fn {ce, e} -> e end)
 
     
     render(conn, "index.html",
       profile: profile,
-      events: events,
-      cals: cals)
+      events: events)
   end
 
   def show_activity(conn, %{"username" => username}) do

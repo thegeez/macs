@@ -3,7 +3,7 @@ Profile for <%= @profile.username %>
 <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "user", report_object_id: @profile.id) %>
 </div>
 <br/>
-<%= link "Profile", to: Routes.profile_path(@conn, :show, @profile.username) %> - Activity
+<%= link "Profile", to: Routes.profile_path(@conn, :show, @profile.username) %> - Forum Activity
 <br/>
 <%= topics = @profile.topics
     topics_pagination = @profile.topics_pagination

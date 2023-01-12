@@ -23,6 +23,7 @@ defmodule Macs.Calendar.Event do
     belongs_to :topic, Topic
 
     many_to_many :calendars, Calendar, join_through: CalendarEvent #"calendars_events"
+    many_to_many :user_calendars, User, join_through: "calendars_events", join_keys: [event_id: :id, user_id: :id]
     
     timestamps()
 
@@ -48,8 +49,8 @@ defmodule Macs.Calendar.Event do
 
   end
 
-
   def user_can_edit(user, event) do
     (user && event && user.id == event.created_by_user_id) || user.is_master
   end
+
 end
