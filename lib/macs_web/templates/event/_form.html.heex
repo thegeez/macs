@@ -23,15 +23,18 @@
   <%= error_tag f, :body %>
 
 
-  <%= checkbox f, :post_on_frontpage_calendar, default: true %>
+  <%= checkbox f, :post_on_frontpage_calendar %>
   <%= label f, :post_on_frontpage_calendar, "Also post event on front page calendar", style: "display: inline-block; font-weight: normal;" %>
 
   <div>
-    <%= submit "Create event" %>
+    <%= submit assigns[:submit_name] || "Create event" %>
      <span class="reply_writing_tools"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
   </div>
 </.form>
 <script src="/assets/macs.js"></script>
 <script>
-  window.onload = runEnhance();
+  window.onload = function() {
+      runEnhance();
+      selectDayOfWeek("event_event_date");
+  }
 </script>

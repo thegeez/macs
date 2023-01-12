@@ -14,7 +14,9 @@ defmodule MacsWeb.EventController do
 
   def show(conn, %{"event_slug" => event_slug}) do
     event = Macs.Repo.get_by!(Event, slug: event_slug)
-    text(conn, "Event #{inspect(event)}")
+    |> Macs.Repo.preload([:user_calendars, :calendars, :user_joins])
+    
+    render(conn, "show.html", event: event)
   end
 
   
@@ -34,6 +36,8 @@ defmodule MacsWeb.EventController do
   
   def new_event(conn, params) do
     changeset = Event.create_event_changeset(%Event{}, %{})
+    |> Ecto.Changeset.change(%{post_on_frontpage_calendar: true})
+    
     render(conn, "new.html",
       changeset: changeset,
       action: Routes.event_path(conn, :create_event))
@@ -109,7 +113,43 @@ defmodule MacsWeb.EventController do
     end
   end
 
+  def join_perform(conn, %{"event_slug" => event_slug} = params) do
+    event = Macs.Repo.get_by!(Event, slug: event_slug)
 
+    %{id: user_id} = user = conn.assigns.current_user
 
+    redirect_url = Routes.event_path(conn, :show, event.slug)
+    
+    case Calendar.join_perform_event(event, user) do
+      {:ok, event} ->
+        conn
+        |> put_flash(:info, "Added the event to your calendar as a performer")
+        |> redirect(to: redirect_url)
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_flash(:error, "Could not add the event to your calendar as a performer")
+        |> redirect(to: redirect_url)
+    end
+  end
+
+  def unjoin_event(conn, %{"event_slug" => event_slug} = params) do
+    event = Macs.Repo.get_by!(Event, slug: event_slug)
+
+    %{id: user_id} = user = conn.assigns.current_user
+
+    redirect_url = Routes.event_path(conn, :show, event.slug)
+    
+    case Calendar.unjoin_event(event, user) do
+      {1, _} ->
+        conn
+        |> put_flash(:info, "Removed you from the event")
+        |> redirect(to: redirect_url)
+      _ ->
+        conn
+        |> put_flash(:error, "Could not remove you from the event")
+        |> redirect(to: redirect_url)
+    end
+  end
+  
   
 end

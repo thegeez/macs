@@ -8,7 +8,8 @@ Profile - <%= link "Forum Activity", to: Routes.profile_path(@conn, :show_activi
 
 Calendar
 <br/>
-<%= if @conn.assigns.current_user do%>
+<% user_owns_profile = @current_user && @current_user.id == @profile.id %>
+<%= if user_owns_profile do%>
 <%= link "Create an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
 <% end %>
 
@@ -18,7 +19,12 @@ Calendar
       <%= event.event_date.year %>-<%= Timex.month_shortname(event.event_date.month) %>-<%= event.event_date.day  %>
       <br/>
       <%= event.start_time.hour %>:<%= String.pad_leading("#{event.start_time.minute}", 2, "0") %>
-      <%= event.title %>
+      <%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %>
+      <br/>
+      <%= event_ref_type = event.calendar_event.ref_type %>
+      <%= if event_ref_type == "JOIN_PERFORM" && user_owns_profile do %>
+      <%= button "Unjoin", to: Routes.event_path(@conn, :unjoin_event, event.slug), method: :post %>
+      <% end %>
       <%= if Macs.Calendar.Event.user_can_edit(@current_user, event) do %>
       <%= link "Edit event", to: Routes.event_path(@conn, :edit, event.slug) %>
       <% end %>

@@ -33,7 +33,7 @@ defmodule MacsWeb.ProfileController do
     |> join(:left, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
     |> select([ce, e], {ce, e})
     |> Macs.Repo.all()
-    |> Enum.map(fn {ce, e} -> e end)
+    |> Enum.map(fn {ce, e} -> Map.put(e, :calendar_event, ce) end)
 
     
     render(conn, "index.html",

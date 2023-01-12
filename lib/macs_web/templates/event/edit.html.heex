@@ -6,5 +6,5 @@
 ================
 <%= inspect(@changeset) %>
 
-<%= render "_form.html", changeset: @changeset, action: @action %>
+<%= render "_form.html", changeset: @changeset, action: @action, submit_name: "Edit" %>
 <%= link "Back to event page", to: Routes.event_path(@conn, :show, @event.slug) %>

@@ -1,0 +1,32 @@
+<h1>Event</h1>
+
+<%= inspect(@event) %>
+
+<h1><%= @event.title %></h1>
+
+Date: <%= @event.event_date %>
+<br/>
+Start time: <%= @event.start_time %>
+<br/>
+
+In calenders:
+<ul>
+  <%= for cal <- @event.calendars do %>
+      <li><%= inspect(cal) %></li>
+      <% end %>
+</ul>
+
+Users:
+<ul>
+  <%= for user_cal <- @event.user_calendars do %>
+      <li><%= inspect(user_cal) %></li>
+      <% end %>
+</ul>
+
+User Joins:
+<ul>
+  <%= for user_join <- @event.user_joins do %>
+      <li><%= inspect(user_join) %></li>
+      <% end %>
+</ul>
+

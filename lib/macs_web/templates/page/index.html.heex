@@ -15,6 +15,9 @@
             if event.created_by_user_id == current_user_id do %>
         <%= link "Edit event", to: Routes.event_path(@conn, :edit, event.slug) %>
         <% end %>
+        <%= if current_user_id do %>
+        <%= button "Share event as performer", to: Routes.event_path(@conn, :join_perform, event.slug), method: :post %>
+        <% end %>
       </li>
       <% end %>
   </ul>

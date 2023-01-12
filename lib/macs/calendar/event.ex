@@ -24,6 +24,8 @@ defmodule Macs.Calendar.Event do
 
     many_to_many :calendars, Calendar, join_through: CalendarEvent #"calendars_events"
     many_to_many :user_calendars, User, join_through: "calendars_events", join_keys: [event_id: :id, user_id: :id]
+
+    has_many :user_joins, CalendarEvent, where: [user_id: {:not, nil}]
     
     timestamps()
 

@@ -120,6 +120,9 @@ defmodule MacsWeb.Router do
     get "/:event_slug", EventController, :show
     get "/:event_slug/edit", EventController, :edit
     put "/:event_slug/edit", EventController, :update
+
+    post "/:event_slug/perform", EventController, :join_perform
+    post "/:event_slug/unjoin", EventController, :unjoin_event
   end
 
   scope "/forum", MacsWeb do
