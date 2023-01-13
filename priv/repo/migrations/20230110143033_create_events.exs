@@ -18,7 +18,7 @@ defmodule Macs.Repo.Migrations.CreateEvents do
       add :body, :string
 
       add :location, :string
-      
+
       add :created_by_user_id, references(:users)
 
       add :hidden, :boolean, default: false
@@ -39,6 +39,12 @@ defmodule Macs.Repo.Migrations.CreateEvents do
 
       add :ref_type, :string, size: 20 # "ORIG | EMBED | SHARE | ATTENDING etc"
 
+      # for wrapping embedded events with "attending"/"performing"/"interested" etc
+      add :text, :text
+      add :post_count, :integer, default: 0, null: false
+
+      add :custom_ticket_link, :string, size: 160
+      
       timestamps()
     end
     
@@ -50,9 +56,15 @@ defmodule Macs.Repo.Migrations.CreateEvents do
     + CASE WHEN user_id IS NULL THEN 0 ELSE 1 END
     ) = 1
 )")
-    
+
     alter table(:topics) do
       add :event_id, references(:events)
+    end
+
+    alter table(:post_trees) do
+      modify :event_id, references(:events, on_delete: :nothing)
+      modify :calendar_event_id, references(:calendars_events, on_delete: :nothing)
+      modify :calendar_id, references(:calendars, on_delete: :nothing)
     end
 
   end

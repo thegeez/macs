@@ -30,11 +30,11 @@ defmodule Scratch.One do
 
       # Logger.warn("topic: #{inspect(topic)}")
       posts = Repo.all(Macs.Forum.Post)
-      posts = Repo.preload(posts, [:user, topic: :topic_category])
+      posts = Repo.preload(posts, [:user, post_tree: [topic: :topic_category]])
       post = hd posts
       # Logger.warn("posts: #{inspect(posts)}")
       assert post.text == post_text
-      assert post.topic_id == topic.id
+      assert post.post_tree.topic_id == topic.id
       assert post.user_id == topic.created_by_user_id
 
       # Logger.warn("Hello!")

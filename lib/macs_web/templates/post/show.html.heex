@@ -1,17 +1,24 @@
-<%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link @topic.topic_category.title, to: Routes.forum_path(@conn, :show, @topic.topic_category.id, @topic.topic_category.slug) %>
+<% # NOTE also in edit.html and reply.html %>
+<%= if topic = @post.post_tree.topic do %>
+<%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link topic.topic_category.title, to: Routes.forum_path(@conn, :show, topic.topic_category.id, topic.topic_category.slug) %>
 
-<h1><%= @topic.title %></h1>
+<h1><%= topic.title %></h1>
 
-Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug, locate: @post.id) %></span>
+Viewing a single post thread: <span><%= link "Back to topic", to: Routes.post_path(@conn, :locate, @post.id) %></span>
+
+<% end # end of topic
+   %>
 <%= if parent_post_id = @post.parent_post_id do %>
  - <%= link "Parent post", to: Routes.post_path(@conn, :show, parent_post_id) %>
 <% end %>
 
-<%= render(MacsWeb.TopicView, "topic_post.html", conn: @conn, post: @post) %>
+<%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: @post) %>
 
-<%= if Macs.Forum.Topic.allowed_to_post_reply(@topic, @conn.assigns.current_user) do %>
-<span><%= link "Reply to post", to: Routes.post_path(@conn, :new_reply, @post.topic_id, parent_id: @post.id) %></span>
+
+<%= if Macs.Forum.PostTree.allowed_to_post_reply(@post.post_tree, @conn.assigns.current_user) do %>
+<span><%= link "Reply to post", to: Routes.post_path(@conn, :new_reply, @post.id) %></span>
 <% end %>
+
 <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
      if allowed_to_edit = Macs.Forum.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
 
@@ -32,7 +39,7 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.topic_p
             edits_count: 0 # no need to show in edit
             })
 
-            render(MacsWeb.TopicView, "topic_post.html", conn: @conn, post: post)
+            render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: post)
             %>
         <% end %>
 </div>

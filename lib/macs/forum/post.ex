@@ -3,29 +3,31 @@ defmodule Macs.Forum.Post do
   import Ecto.Changeset
 
   alias Macs.Accounts.User
-  alias Macs.Forum.Topic
+  alias Macs.Forum.PostTree
   alias Macs.Forum.PostEdit
 
   schema "posts" do
     field :text, :string
     #field :user_id, :id
-    #field :topic_id, :id
+
 
     field :edits_count, :integer
     field :deleted_at, :naive_datetime
 
     belongs_to :user, User
-    belongs_to :topic, Topic
+    belongs_to :post_tree, PostTree
     belongs_to :parent_post, Macs.Forum.Post
 
     has_many :post_edit, PostEdit
+
+    # has_one :topic, through: [:post_tree, :topic]
 
     timestamps()
   end
 
   @doc false
   def topic_first_post_changeset(post, attrs) do
-    # not checking topic_id required as this is used when creating topic and first post at the same time, with ecto setting the topic_id
+    # not checking post_tree_id required as this is used when creating topic and first post at the same time, setting the post_tree_id in the transaction
     post
     |> cast(attrs, [:text])
     |> validate_required([:text])
@@ -37,8 +39,8 @@ defmodule Macs.Forum.Post do
   def topic_root_post_changeset(post,attrs) do
     # any root post without an parent_post_id, but will have topic_id set because it is not the first post
     post
-    |> cast(attrs, [:text, :topic_id])
-    |> validate_required([:text])
+    |> cast(attrs, [:text, :post_tree_id])
+    |> validate_required([:text, :post_tree_id])
     |> validate_text()
     |> put_assoc(:user, attrs["user"] || raise "missing user for post")
    
@@ -47,8 +49,8 @@ defmodule Macs.Forum.Post do
   
   def changeset(post, attrs) do
     post
-    |> cast(attrs, [:text, :topic_id, :parent_post_id])
-    |> validate_required([:text, :topic_id])
+    |> cast(attrs, [:text, :post_tree_id, :parent_post_id])
+    |> validate_required([:text, :post_tree_id])
     |> validate_text()
     |> put_assoc(:user, attrs["user"] || attrs[:user] || raise "missing user for post")
   end
@@ -72,8 +74,8 @@ defmodule Macs.Forum.Post do
 
   def edit_changeset(post, attrs) do
     post
-    |> cast(attrs, [:text, :topic_id])
-    |> validate_required([:text, :topic_id])
+    |> cast(attrs, [:text, :post_tree_id])
+    |> validate_required([:text, :post_tree_id])
     |> validate_text()
   end
 
@@ -125,5 +127,5 @@ defmodule Macs.Forum.Post do
                     end
     Map.put(post, :markdown, post_markdown)
   end
-  
+
 end

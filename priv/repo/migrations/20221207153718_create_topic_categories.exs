@@ -10,14 +10,18 @@ defmodule Macs.Repo.Migrations.CreateTopicCategories do
       add :topic_count, :integer
       add :position, :integer
       add :created_by_user_id, references(:users, on_delete: :nothing)
-      # now last_topic_id after 20221207160529_fix_topics_last_post_column_name
-      add :last_topic, references(:topics, on_delete: :nothing)
+      add :last_topic_id, references(:topics, on_delete: :nothing)
 
       timestamps()
     end
 
+    alter table(:topics) do
+      modify :topic_category_id, references(:topic_categories, on_delete: :nothing)
+    end
+    create index(:topics, [:topic_category_id])
+
     create unique_index(:topic_categories, [:slug])
     create index(:topic_categories, [:created_by_user_id])
-    create index(:topic_categories, [:last_topic])
+    create index(:topic_categories, [:last_topic_id])
   end
 end

@@ -18,25 +18,25 @@
   <%= render MacsWeb.PostView, "_post_form.html",
       conn: @conn,
       post_form_changeset: @root_post_changeset,
-      post_form_action: Routes.topic_path(@conn, :create_root_post, @topic.id, @topic.slug, page: @conn.params["page"]) %>
+      post_form_action: Routes.topic_path(@conn, :create_root_post, @topic.id, @topic.slug, if page_n = @conn.params["page"] do [page: page_n] else [] end) %>
 
 <% else %>
 <textarea disabled="disabled">Login or register to post</textarea>
 <button disabled="disabled">Reply</button>
 <br/>
 <% end %>
-<%= render("topic_post_pagination.html", conn: @conn, topic: @topic)  %>
+<%= render(MacsWeb.PostTreeView, "pagination.html", conn: @conn, post_tree: @post_tree)  %>
 
-<%= if length(@post_trees) == 0 do %>
+<%= if length(@root_posts) == 0 do %>
 No posts
 <% else %>
-<%= for post <- @post_trees do %>
-    
-    <%= render("topic_post.html", conn: @conn, post: post, allowed_to_post: allowed_to_post)  %>
+<%= for post <- @root_posts do %>
+    <%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: post, allowed_to_post: allowed_to_post)  %>
 <% end %>
 <% end %>
+<%= render(MacsWeb.PostTreeView, "pagination.html", conn: @conn, post_tree: @post_tree)  %>
 
-<%= render("topic_post_pagination.html", conn: @conn, topic: @topic)  %>
+
 
 </div>
 <script src="/assets/macs.js"></script>

@@ -5,27 +5,13 @@ defmodule MacsWeb.TopicController do
   alias Macs.Forum.Topic
   alias Macs.Forum.Post
 
-  import MacsWeb.PostController, only: [allowed_to_post_reply: 2]
-  plug :allowed_to_post_reply when action in [:create_root_post]
+  plug :allowed_to_post_root when action in [:create_root_post]
 
   def show_redirect_slug(conn, %{"topic_id" => topic_id} = params) do
     topic = Forum.get_topic!(topic_id)
+    # todo just pass all query params?
     page_params = if page_param = params["page"] do [page: page_param] else [] end
-    locate_params = if locate_param = params["locate"] do [locate: locate_param] else [] end
-    params = page_params ++ locate_params
     redirect(conn, to: Routes.topic_path(conn, :show, topic_id, topic.slug, params))
-  end
-
-
-  def show(conn, %{"locate" => locate_post_id, "topic_id" => topic_id, "topic_slug" => topic_slug} = params) do
-    # redirect to the topic page with the post in it by setting correct ?page= and #P<post_id>
-
-    per_page = Forum.topic_posts_per_page() # todo from params
-    page_n = Forum.page_index_in_topic_for_post(topic_id, locate_post_id, per_page)
-
-    page_params = if page_n == nil || page_n == 1 do [] else [page: page_n] end
-    to_url = Routes.topic_path(conn, :show, topic_id, topic_slug, page_params) <> "#P#{locate_post_id}"
-    redirect(conn, to: to_url)
   end
 
   def show(conn, %{"topic_id" => topic_id, "topic_slug" => topic_slug} = params) do
@@ -35,8 +21,10 @@ defmodule MacsWeb.TopicController do
     page_n = parse_page_n_param(params)
     per_page_n = parse_per_page_n_param(params)
 
-    post_trees = Forum.post_trees_for_topic(topic_id, page_n, per_page_n)
-    |> Macs.Util.list_to_tree
+    %{post_tree: %{id: post_tree_id} = post_tree} = topic
+
+    root_posts = Forum.root_posts_for_post_tree(post_tree_id, page_n, per_page_n)
+
 
     if topic.hidden do
       text(conn, "Not allowed")
@@ -44,49 +32,56 @@ defmodule MacsWeb.TopicController do
         render(conn, "show.html",
           topic: topic,
           root_post_changeset: root_post_changeset,
-          post_trees: post_trees
+          post_tree: post_tree,
+          root_posts: root_posts
         )
     end
   end
 
+  def allowed_to_post_root(conn, _) do
+    %{"topic_id" => topic_id} = conn.params
+    user = conn.assigns.current_user
+    topic = Forum.get_topic_for_show!(topic_id)
+
+    if !Topic.allowed_to_post_reply(topic, user) do
+      conn
+      |> text("Not allowed")
+      |> halt()
+    else
+      assign(conn, :topic, topic)
+    end
+
+  end
+
 
   def create_root_post(conn, %{"topic_id" => topic_id, "topic_slug" => topic_slug} = params) do
-    # topic = Forum.get_topic_for_show!(topic_id)
     topic = conn.assigns.topic # must be after allowed_to_view/edit
 
+    post_tree = topic.post_tree
+
+    post_tree_id = post_tree.id
+
     new_root_post_params = %{"text" => params["post"]["text"],
-                             "topic_id" => topic.id,
+                             "post_tree_id" => post_tree_id,
                              "user" => conn.assigns.current_user}
-    
+
     case Forum.create_root_post(new_root_post_params) do
       {:ok, post} ->
-        {page_n, per_page_n} = Forum.last_page_for_topic_after_new_root_post(topic)
+        {page_n, per_page_n} = Forum.last_page_for_post_tree_after_new_root_post(post_tree)
         conn
         |> put_flash(:info, "Comment added successfully.")
         |> redirect(to: Routes.topic_path(conn, :show, topic.id, topic.slug, page: page_n, per_page: per_page_n) <> "#P#{post.id}")
 
       {:error, root_post_changeset} ->
-        post_trees = Forum.post_trees_for_topic(topic_id, parse_page_n_param(params), parse_per_page_n_param(params))
-        |> Macs.Util.list_to_tree
-    
+        root_posts = Forum.root_posts_for_post_tree(post_tree_id, parse_page_n_param(params), parse_per_page_n_param(params))
+
         render(conn, "show.html",
           topic: topic,
           root_post_changeset: root_post_changeset,
-          post_trees: post_trees
+          post_tree: post_tree,
+          root_posts: root_posts
         )
     end
-
-
-    {:error, root_post_changeset} = Ecto.Changeset.change(%Post{}, %{})
-
-    post_trees = Forum.post_trees_for_topic(topic_id, parse_page_n_param(params), parse_per_page_n_param(params))
-    |> Macs.Util.list_to_tree
-
-    render(conn, "show.html",
-      topic: topic,
-      root_post_changeset: root_post_changeset,
-      post_trees: post_trees
-    )
   end
 
 
@@ -102,7 +97,7 @@ defmodule MacsWeb.TopicController do
     try do
       String.to_integer(params["per_page"])
     rescue
-      _ -> Macs.Forum.topic_posts_per_page()
+      _ -> Macs.Forum.post_tree_posts_per_page()
     end
   end
 

@@ -1,5 +1,7 @@
 <h1>New topic in <%= @category.title %></h1>
 
+
+
 <.form let={f} for={@changeset} action={Routes.forum_path(@conn, :create_topic, @category.id)}>
   <%= if @changeset.action do %>
     <div class="alert alert-danger">
@@ -12,15 +14,22 @@
   <%= error_tag f, :title %>
 
   <%= label f, :post %>
-  <%= textarea f, :post %>
+  <%= textarea f, :post, data: ["wa-mention": true] %>
   <%= error_tag f, :post %>
 
   <div>
-    <%= submit "Save" %>
+    <%= submit "Create topic" %>
+    <span class="reply_writing_tools"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
   </div>
+  
 </.form>
 
 
 <span><%= link "Back", to: Routes.forum_path(@conn, :show, @category.id, @category.slug) %></span>
+
+<script src="/assets/macs.js"></script>
+<script>
+  window.onload = runEnhance();
+</script>
 
 <%= "#{inspect(@changeset)}" %>

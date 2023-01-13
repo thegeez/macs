@@ -188,7 +188,7 @@ defmodule Macs.Calendar do
     case trans_op_res do
       {:ok, %{event: event}} -> {:ok, event}
       {:error, :event, changeset, _all_changes} ->
-        changeset = if changeset.errors[:slug] do
+        changeset = if changeset.errors[:slug] && !changeset.errors[:title] do
             Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
           else
             changeset

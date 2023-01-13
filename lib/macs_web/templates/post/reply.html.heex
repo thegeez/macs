@@ -1,22 +1,24 @@
-<%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link @topic.topic_category.title, to: Routes.forum_path(@conn, :show, @topic.topic_category.id, @topic.topic_category.slug) %>
+<%= if topic = @parent_post.post_tree.topic do %>
+<%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link topic.topic_category.title, to: Routes.forum_path(@conn, :show, topic.topic_category.id, topic.topic_category.slug) %>
 
 
-<h1><%= @topic.title %></h1>
+<h1><%= topic.title %></h1>
+<span>Replying in topic: <%= link topic.title, to: Routes.topic_path(@conn, :show, topic.id, topic.slug) %></span>
+<% end %>
 
 <% page_params = if page_n = @conn.params["page"] do [page: page_n] else [] end %>
 
 <%= render MacsWeb.PostView, "_post_form.html",
     conn: @conn,
     post_form_changeset: @reply_changeset,
-    post_form_action: Routes.post_path(@conn, :create_reply, @topic.id, [parent_id: @parent_post.id] ++ page_params) %>
+    post_form_action: Routes.post_path(@conn, :create_reply, @parent_post.id, page_params) %>
 
 <%= if parent_post = @parent_post do %>
 <p>Replying to <%= link "parent post", to: Routes.post_path(@conn, :show, parent_post.id) %>:</p>
 
-<%= render(MacsWeb.TopicView, "topic_post.html", conn: @conn, post: parent_post)  %>
+<%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: parent_post) %>
 
 <% end %>
-<span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>
 <script src="/assets/macs.js"></script>
 <script>
   window.onload = runEnhance();

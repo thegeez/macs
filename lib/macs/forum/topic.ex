@@ -2,28 +2,25 @@ defmodule Macs.Forum.Topic do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias Macs.Forum.{TopicCategory, Post}
+  alias Macs.Forum.{TopicCategory, Post, PostTree}
   alias Macs.Accounts.User
   
   schema "topics" do
-    field :description, :string # TODO remove from topics
     field :locked, :boolean, default: false
     field :post_count, :integer
-    field :root_post_count, :integer
     field :slug, :string
     field :sticky, :boolean, default: false
     field :hidden, :boolean, default: false
     field :title, :string
     field :view_count, :integer
-    #field :topic_category, :id
-    #field :created_by_user_id, :id
-    #field :last_post, :id
 
     belongs_to :topic_category, TopicCategory
 
     belongs_to :created_by_user, User
-    has_many :posts, Post
+    # has_many :posts, Post # could be done with :through post_trees
     belongs_to :last_post, Post
+
+    has_one :post_tree, PostTree
 
     timestamps()
   end
@@ -31,8 +28,8 @@ defmodule Macs.Forum.Topic do
   @doc false
   def changeset(topic, attrs) do
     topic
-    |> cast(attrs, [:title, :locked, :sticky, :view_count, :post_count, :root_post_count])
-    |> validate_required([:title, :locked, :sticky, :view_count, :post_count, :root_post_count])
+    |> cast(attrs, [:title, :locked, :sticky, :view_count, :post_count])
+    |> validate_required([:title, :locked, :sticky, :view_count, :post_count])
     |> Macs.Util.put_slug(:slug, :title)
     |> validate_required([:slug])
     |> unique_constraint(:slug)
@@ -41,10 +38,6 @@ defmodule Macs.Forum.Topic do
 
   def create_topic_changeset(topic, attrs) do
 
-    # TODO can this be done with a nested 'form' so there's no need to rename the post fields? Nor manually move over the errors from the post changeset to the topic changeset?
-
-    post = Post.topic_first_post_changeset(%Post{}, %{"text" => attrs["post"], "user" => attrs["created_by_user"]})
-
     topic_cs = topic
     |> cast(attrs, [:title, :topic_category_id])
     |> validate_required([:title, :topic_category_id])
@@ -52,15 +45,7 @@ defmodule Macs.Forum.Topic do
     |> Macs.Util.put_slug(:slug, :title)
     |> validate_required([:slug])
     |> unique_constraint(:slug)
-    |> put_assoc(:posts, [post]) # Warning! only works when creating a new topic + first post, would replace all existing posts with only the new one!
     |> put_assoc(:created_by_user, attrs["created_by_user"] || raise "missing created_by_user for create_topic")
-
-    text_error_in_post = !post.valid? && post.errors[:text]
-    topic_cs = if text_error_in_post do
-      add_error(topic_cs, :post, elem(text_error_in_post,0), elem(text_error_in_post, 1))
-    else
-      topic_cs
-    end
 
     topic_cs
   end

@@ -1,3 +1,4 @@
+<% # NOTE PostForm is also in forum/new_topic.html.heex  %>
 <.form let={f} for={@post_form_changeset} action={@post_form_action} class="reply_form">
   <%= if @post_form_changeset.action do %>
     <div class="alert alert-danger">

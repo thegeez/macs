@@ -1,16 +1,17 @@
-<%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link @topic.topic_category.title, to: Routes.forum_path(@conn, :show, @topic.topic_category.id, @topic.topic_category.slug) %>
+<%= if topic = @post.post_tree.topic do %>
+<%= link "Forum home", to: Routes.forum_path(@conn, :index) %> - <%= link topic.topic_category.title, to: Routes.forum_path(@conn, :show, topic.topic_category.id, topic.topic_category.slug) %>
 
+<h1><%= topic.title %></h1>
 
-<h1><%= @topic.title %></h1>
-
+Editing a single post thread: <span><%= link "Back to topic", to: Routes.post_path(@conn, :locate, @post.id) %></span>
+<% end # end of topic
+   %>
 <%= render MacsWeb.PostView, "_post_form.html",
     conn: @conn,
     post_form_changeset: @edit_changeset,
     post_form_action: Routes.post_path(@conn, :update, @post.id),
     submit_button_text: "Edit" %>
 
-<span><%= link "Back to topic", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>
-<br/>
 <span><%= link "Show post", to: Routes.post_path(@conn, :show, @post.id) %></span>
 <script src="/assets/macs.js"></script>
 <script>

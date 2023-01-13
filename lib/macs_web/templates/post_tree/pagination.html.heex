@@ -1,0 +1,56 @@
+<% per_page = try do String.to_integer(@conn.params["per_page"]) rescue _ -> Macs.Forum.post_tree_posts_per_page() end
+   max_page_n = max(1, div(@post_tree.root_post_count - 1, per_page) + 1)
+
+       at_page_n = try do String.to_integer(@conn.params["page"]) rescue _ -> 1 end
+       window = 3
+       first_page_n = max(1, at_page_n - window)
+       last_page_n = min(max_page_n, at_page_n + window)
+
+       default_query_params = [per_page: per_page]
+%>
+
+<%= if at_page_n > max_page_n do %>
+  Page <%= at_page_n %> is out of range, back to <%= link gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["page"])) %>
+<% else %>
+<nav class="pagination" role="navigation" aria-label="pagination">
+  <ul class="pagination-list">  
+    
+<%= if at_page_n == 1 do %>
+<li class="first">First</li>
+<li class="first">Prev</li>
+<% else %>
+<li class="first"><%= link "First", to: Phoenix.Controller.current_path(@conn, default_query_params), class: "pagination-link"  %></li>
+<li class="first"><%= link "Prev", to: Phoenix.Controller.current_path(@conn, default_query_params ++ [page: (at_page_n - 1)]), class: "pagination-link"  %></li>
+<% end %>
+
+<%= if first_page_n != 1 do %>
+    <li class="first"><%= link 1, to: Phoenix.Controller.current_path(@conn, default_query_params), class: "pagination-link"  %></li>
+    <li class="first">...</li>
+<% end %>
+
+<%= for page_n <- first_page_n..last_page_n do %>
+    <li>
+    <%= if page_n == at_page_n do %>
+    <%= page_n %>
+    <% else %>
+    <%= link page_n, to: Phoenix.Controller.current_path(@conn, default_query_params ++ [page: page_n]), class: "pagination-link"  %>
+    <% end %>
+    </li>
+<% end %>
+
+<%= if last_page_n != max_page_n do %>
+    <li class="last">...</li>
+    <li class="last"><%= link max_page_n, to: Phoenix.Controller.current_path(@conn, default_query_params ++ [page: max_page_n]), class: "pagination-link"  %></li>
+<% end %>
+
+<%= if at_page_n == max_page_n do %>
+<li class="last">Next</li>
+<li class="last">Last</li>
+<% else %>
+<li class="first"><%= link "Next", to: Phoenix.Controller.current_path(@conn, default_query_params ++ [page: (at_page_n + 1)]), class: "pagination-link"  %></li>
+<li class="last"><%= link "Last", to: Phoenix.Controller.current_path(@conn, default_query_params ++ [page: max_page_n]), class: "pagination-link"  %></li>
+<% end %>
+
+  </ul>
+</nav>
+<% end %>

@@ -4,42 +4,64 @@ defmodule MacsWeb.PostController do
   alias Macs.Forum
   alias Macs.Forum.Topic
   alias Macs.Forum.Post
-
+  alias Macs.Forum.PostTree
 
   plug :allowed_to_post_reply when action in [:new_reply, :create_reply]
-
-  plug :assign_parent_post when action in [:new_reply, :create_reply]
 
   plug :allowed_to_edit_post when action in [:edit, :update, :delete]
 
 
+  defp to_url_post_context(conn, post, page_params) do
+    post_id = post.id
+
+    to_url = cond do
+      Ecto.assoc_loaded?(post.post_tree.topic) && post.post_tree.topic ->
+        %{id: topic_id, slug: topic_slug} = post.post_tree.topic
+        Routes.topic_path(conn, :show, topic_id, topic_slug, page_params) <> "#P#{post_id}"
+
+      true -> Routes.post_path(conn, :post, post_id)
+    end
+
+    to_url
+  end
+
+  def locate(conn, %{"post_id" => post_id} = params) do
+    # find the post in its context
+    post = Forum.get_post_for_show!(post_id)
+
+    per_page = Forum.post_tree_posts_per_page() # todo from params
+    page_n = Forum.page_index_in_post_tree_for_post(post.post_tree_id, post.id, per_page)
+
+    page_params = if page_n == nil || page_n == 1 do [] else [page: page_n] end
+    to_url = to_url_post_context(conn, post, page_params)
+
+    redirect(conn, to: to_url)
+  end
+  
 
   def show(conn, %{"post_id" => post_id}) do
     post = Forum.get_post_for_show!(post_id)
-    topic_id = post.topic_id
-    topic = Forum.get_topic_for_show!(topic_id)
 
-    if topic.hidden do
+    # TODO make post is_hidden virtual field filled in get_post_for_show
+    topic = post.post_tree.topic
+
+    if topic && topic.hidden do
       text(conn, "Not allowed")
     else
       render(conn, "show.html",
-        topic: topic,
         post: post
       )
     end
-      
   end
 
   # Macs.Repo.all(Macs.Forum.Post)
 
   def new_reply(conn, params) do
-    topic = conn.assigns.topic
     reply_changeset = Ecto.Changeset.change(%Post{}, %{})
 
     parent_post = conn.assigns.parent_post
 
     render(conn, "reply.html",
-      topic: topic,
       reply_changeset: reply_changeset,
       parent_post: parent_post
     )
@@ -48,25 +70,21 @@ defmodule MacsWeb.PostController do
   def create_reply(conn, params) do
     user = conn.assigns.current_user
 
-    topic = conn.assigns.topic
-
     parent_post = conn.assigns.parent_post
 
     post_params = %{"text" => params["post"]["text"],
-                    "topic_id" => topic.id,
+                    "post_tree_id" => parent_post.post_tree_id,
                     "parent_post_id" => parent_post && parent_post.id,
                     "user" => user}
 
     case Forum.create_reply(post_params) do
       {:ok, post} ->
-        to_url = Routes.topic_path(conn, :show, post.topic_id, topic.slug, %{page: params["page"]}) <> "#P" <> "#{post.id}"
         conn
         |> put_flash(:info, "Comment created successfully")
-        |> redirect(to: to_url)
+        |> locate(%{"post_id" => post.id})
 
       {:error, %Ecto.Changeset{} = reply_changeset} ->
         render(conn, "reply.html",
-          topic: topic,
           reply_changeset: reply_changeset,
           parent_post: parent_post
         )
@@ -75,50 +93,33 @@ defmodule MacsWeb.PostController do
 
   # Also used for TopicController.create_root_post
   def allowed_to_post_reply(conn, _) do
-    %{"topic_id" => topic_id} = conn.params
+    %{"parent_post_id" => parent_post_id} = conn.params
     user = conn.assigns.current_user
-    topic = Forum.get_topic_for_show!(topic_id)
+    parent_post = Forum.get_post_for_show!(parent_post_id)
 
-    if !Topic.allowed_to_post_reply(topic, user) do
+    if !PostTree.allowed_to_post_reply(parent_post.post_tree, user) do
       conn
       |> text("Not allowed")
       |> halt()
     else
-      assign(conn, :topic, topic)
-
+      assign(conn, :parent_post, parent_post)
     end
 
   end
-
-  defp assign_parent_post(conn, _) do
-    topic = conn.assigns.topic # must be after allowed_to_view/edit
-    if parent_id = conn.params["parent_id"] do
-      case Forum.get_post_for_show!(parent_id) do
-        parent_post when parent_post.topic_id == topic.id ->
-          assign(conn, :parent_post, parent_post)
-        _ -> conn |> text("invalid parent post id") |> halt()
-      end
-    else
-      conn |> text("invalid parent post id") |> halt()
-    end
-  end
-
-
 
   def edit(conn, params) do
-    topic = conn.assigns.topic
     post = conn.assigns.post
 
     edit_changeset = Post.edit_changeset(post, params)
 
+    if !Ecto.assoc_loaded?(post.post_tree.topic) do raise "post needs post.post_tree.topic preloaded (might be nil be should be loaded)" end
+    
     render(conn, "edit.html",
-      topic: topic,
       edit_changeset: edit_changeset,
     )
   end
 
   def update(conn, params) do
-    topic = conn.assigns.topic
     post = conn.assigns.post
 
     post_params = params["post"]
@@ -131,16 +132,12 @@ defmodule MacsWeb.PostController do
         |> redirect(to: to_url)
       {:error, %Ecto.Changeset{} = edit_changeset} ->
         render(conn, "edit.html",
-          topic: topic,
-          edit_changeset: edit_changeset,
-        )
+          edit_changeset: edit_changeset)
     end
   end
 
   def delete(conn, params) do
-    topic = conn.assigns.topic
     post = conn.assigns.post
-
 
     {:ok, _post} = Forum.delete_post(post)
 
@@ -152,21 +149,20 @@ defmodule MacsWeb.PostController do
 
   def allowed_to_edit_post(conn, _) do
     %{"post_id" => post_id} = conn.params
-    post = Forum.get_post!(post_id)
+    post = Forum.get_post_for_show!(post_id)
 
-    topic = Forum.get_topic_for_show!(post.topic_id) # must be after allowed_to_view
-
+    topic = post.post_tree.topic
+    
     user = conn.assigns.current_user
 
     user_is_moderator = false # TODO add this logic here (also in Topic/show)
     
-    if !Post.allowed_to_edit_post(post, user, user_is_moderator) || topic.locked || topic.hidden do
+    if !Post.allowed_to_edit_post(post, user, user_is_moderator) || (topic && topic.locked) || (topic && topic.hidden) do
       conn
       |> text("Not allowed")
       |> halt()
     else
       conn
-      |> assign(:topic, topic)
       |> assign(:post, post)
 
     end

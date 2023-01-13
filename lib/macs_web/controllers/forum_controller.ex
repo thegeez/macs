@@ -23,16 +23,16 @@ defmodule MacsWeb.ForumController do
     end
 
     # TODO create index for topics: topic, category_id, sticky, created_at where not topic == hidden
-    
+
     #topics = Forum.list_topics_for_category(category_id)
 
     params = params
     |> Map.put("per_page", 3)
     |> Map.put("total_count", category.topic_count)
     {topics, pagination} = Forum.list_topics_for_category_paginate(category_id, params)
-    
+
     # TODO should the slug be checked to be correct?
-    #text(conn, "Cat id is #{inspect(category_id)}, slug is #{inspect(category_slug)}")
+
     render(conn, "category.html",
       category: category,
       new_topic_action: new_topic_action,
@@ -60,7 +60,7 @@ defmodule MacsWeb.ForumController do
       {:ok, topic} ->
         conn
         |> put_flash(:info, "Topic created successfully.")
-        |> redirect(to: Routes.topic_path(conn, :show, topic))
+        |> redirect(to: Routes.topic_path(conn, :show, topic.id, topic.slug))
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, "new_topic.html",

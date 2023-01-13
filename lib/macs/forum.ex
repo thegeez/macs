@@ -6,7 +6,7 @@ defmodule Macs.Forum do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Forum.{Topic, TopicCategory, Post, PostEdit}
+  alias Macs.Forum.{Topic, TopicCategory, PostTree, Post, PostEdit}
   alias Macs.Accounts.User
 
   def list_topics_for_category_paginate(category_id, params) do
@@ -60,14 +60,16 @@ defmodule Macs.Forum do
   
   def get_topic_for_show!(id) do
     topic = Repo.get!((from t in Topic,
-      preload: [topic_category: ^(from tc in TopicCategory, select: [:id, :title, :slug]),
-                created_by_user: ^(from u in User, select: [:id, :username])]
+      preload: [
+        :post_tree,
+        topic_category: ^(from tc in TopicCategory, select: [:id, :title, :slug]),
+        created_by_user: ^(from u in User, select: [:id, :username])
+      ]
     ), id)
     topic_inc_view_count(topic.id)
     topic
   end
-
-
+ 
   # fragment complains when using string variables due to injection risk, module field works
   @posts_tree_q """
                 (
@@ -75,20 +77,20 @@ defmodule Macs.Forum do
                   (SELECT
                     p.id,
                     p.text,
-                    p.topic_id,
+                    p.post_tree_id,
                     p.parent_post_id,
                     p.user_id,
                     p.edits_count,
                     p.deleted_at,
                     p.inserted_at
                    FROM posts p
-                   where p.topic_id = _TOPIC_ID_ AND p.parent_post_id IS NULL ORDER BY p.id ASC _OFFSET_ LIMIT _LIMIT_
+                   where p.post_tree_id = _POST_TREE_ID_ AND p.parent_post_id IS NULL ORDER BY p.id ASC _OFFSET_ LIMIT _LIMIT_
                   )
                   UNION ALL
                  SELECT
                   child.id,
                   child.text,
-                  child.topic_id,
+                  child.post_tree_id,
                   child.parent_post_id,
                   child.user_id,
                   child.edits_count,
@@ -102,14 +104,15 @@ defmodule Macs.Forum do
               )
               """
 
-  @topic_posts_per_page 10
-  def topic_posts_per_page do
-    @topic_posts_per_page
+  @post_tree_posts_per_page 10
+  def post_tree_posts_per_page do
+    @post_tree_posts_per_page
   end
 
-  defp posts_tree_q(topic_id_int, page_n, per_page_n) do
-    topic_id_int = abs(topic_id_int) # TODO proper check that topic_id is an integer
-    topic_id_str = "#{topic_id_int}"
+  defp posts_tree_q(post_tree_id_int, page_n, per_page_n) do
+    # todo post_tree is now from our data only, so always safe?
+    post_tree_id_int = abs(post_tree_id_int) # TODO proper check that topic_id is an integer
+    post_tree_id_str = "#{post_tree_id_int}"
 
 
     require Logger
@@ -128,15 +131,13 @@ defmodule Macs.Forum do
 
     # TODO use $1 $2 etc for this
     @posts_tree_q
-    |> String.replace("_TOPIC_ID_", topic_id_str)
+    |> String.replace("_POST_TREE_ID_", post_tree_id_str)
     |> String.replace("_LIMIT_", "#{ per_page_n }")
     |> String.replace("_OFFSET_", offset)
   end
 
-  def post_trees_for_topic(topic_id, page_n, per_page_n) do
-    topic_id_int = String.to_integer(topic_id)
-
-    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, posts_tree_q(topic_id_int, page_n, per_page_n))
+  def root_posts_for_post_tree(post_tree_id, page_n, per_page_n) do
+    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, posts_tree_q(post_tree_id, page_n, per_page_n))
 
     rows = raw_q_res.rows
     columns = raw_q_res.columns
@@ -149,12 +150,13 @@ defmodule Macs.Forum do
     models = Repo.preload(models, [:user])
 
     models
+    |> Macs.Util.list_to_tree
   end
 
 
-  def last_page_for_topic_after_new_root_post(topic) do
-    root_post_count = topic.root_post_count + 1 # assume topic has not been updated
-    per_page_n = @topic_posts_per_page
+  def last_page_for_post_tree_after_new_root_post(post_tree) do
+    root_post_count = post_tree.root_post_count + 1 # assume topic has not been updated
+    per_page_n = @post_tree_posts_per_page
     {max(1, div(root_post_count - 1, per_page_n) + 1), per_page_n}
   end
   
@@ -164,7 +166,7 @@ defmodule Macs.Forum do
   SELECT p.id,
   ROW_NUMBER() over(ORDER BY id ASC) as row_n
 
-  FROM posts p WHERE p.topic_id = $2 AND p.parent_post_id IS NULL
+  FROM posts p WHERE p.post_tree_id = $2 AND p.parent_post_id IS NULL
   )
   SELECT id, row_n from numbered_table WHERE id =
   (WITH RECURSIVE PostParent AS
@@ -177,15 +179,15 @@ defmodule Macs.Forum do
 )
 SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
   """
-  def page_index_in_topic_for_post(topic_id, post_id, per_page) do
+  def page_index_in_post_tree_for_post(post_tree_id, post_id, per_page) do
     # find root_parent of post_id
     # find rank in topic
     # div by per page
 
-    topic_id_int = String.to_integer(topic_id)
-    post_id_int = String.to_integer(post_id)
-    
-    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, @post_row_number_q, [post_id_int, topic_id_int])
+    post_tree_id_int = abs(post_tree_id) # verify it's an int
+    post_id_int = abs(post_id) # verify it's an int
+
+    {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, @post_row_number_q, [post_id_int, post_tree_id_int])
 
     %Postgrex.Result{num_rows: 1, rows: [[post_id_int, post_row_number]]} = raw_q_res
 
@@ -193,7 +195,18 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     # page_n starts at 1
     page_n = floor((post_row_number - 1) / per_page) + 1
   end
-  
+
+  def get_topic_id_for_post(post) do
+
+    topic_id = from(p in Macs.Forum.Post, where: p.id == ^post.id)
+    |> join(:left, [p], pt in Macs.Forum.PostTree, on: pt.id == p.post_tree_id)
+    |> join(:left, [p, pt], t in Macs.Forum.Topic, on: pt.topic_id == t.id)
+    |> select([p, pt, t], t.id)
+    |> Macs.Repo.one()
+
+    topic_id # might be nil if post was on a post_tree on something else than a topic
+  end
+
   @doc """
   Creates a topic.
 
@@ -207,28 +220,58 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
 
   """
   def create_topic(attrs \\ %{}) do
-    # require Logger
-    # Logger.warn("Hello create_topic #{inspect(attrs)}")
+    topic_cs = Topic.create_topic_changeset(%Topic{}, attrs)
 
-    topic_op_res = %Topic{}
-    |> Topic.create_topic_changeset(attrs)
-    |> Repo.insert()
+    post_cs = Post.topic_first_post_changeset(%Post{}, %{"text" => attrs["post"], "user" => attrs["created_by_user"]})
 
-    case topic_op_res do
-      {:ok, topic} ->
+    trans_op_res = Ecto.Multi.new()
+    |> Ecto.Multi.insert(:topic, topic_cs)
+    |> Ecto.Multi.insert(:post_tree, fn %{topic: topic} ->
+      Ecto.Changeset.change(%PostTree{}, %{topic_id: topic.id})
+    end)
+    |> Ecto.Multi.insert(:post, fn %{topic: topic, post_tree: post_tree} ->
+      Ecto.Changeset.change(post_cs, %{post_tree_id: post_tree.id})
+    end)
+    |> Macs.Repo.transaction
+
+    case trans_op_res do
+      {:ok, %{topic: topic, post: post}} ->
         category_refresh_stats(topic.topic_category_id)
+
+        {:ok, post}
+        |> after_root_post_inserted_actions
+        |> after_post_inserted_actions
+        |> after_post_change_actions
+
         {:ok, topic}
-      {:error, changeset} ->
+      {:error, :topic, topic_changeset, _changes_so_far} ->
         # move slug not unique error to title error "title too similar to an existing title"
-        changeset = if changeset.errors[:slug] do
-          Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
+        topic_changeset = if topic_changeset.errors[:slug] && !topic_changeset.errors[:title] do
+          # do not add this error if title already has error such as too short
+          Ecto.Changeset.add_error(topic_changeset, :title, "title is too similar to an existing title")
         else
-          changeset
+          topic_changeset
         end
-        {:error, changeset}
+        topic_changeset = post_changeset_error_to_topic_changeset(topic_changeset, post_cs)
+        {:error, topic_changeset}
+      {:error, :post, post_changeset, _changes_so_far} ->
+        topic_cs = post_changeset_error_to_topic_changeset(topic_cs, post_changeset)
+
+        Ecto.Changeset.apply_action(topic_cs, :insert) # will be {:error, topic_cs} with action set so post error renders
     end
   end
- 
+
+
+  defp post_changeset_error_to_topic_changeset(topic_changeset, post_changeset) do
+    text_error_in_post = !post_changeset.valid? && post_changeset.errors[:text]
+    topic_changeset = if text_error_in_post do
+      Ecto.Changeset.add_error(topic_changeset, :post, elem(text_error_in_post,0), elem(text_error_in_post, 1))
+    else
+      topic_changeset
+    end
+    topic_changeset
+  end
+  
   @doc """
   Updates a topic.
 
@@ -410,29 +453,10 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     Repo.all(Post)
   end
 
-  @doc """
-  Gets a single post.
-
-  Raises `Ecto.NoResultsError` if the Post does not exist.
-
-  ## Examples
-
-      iex> get_post!(123)
-      %Post{}
-
-      iex> get_post!(456)
-      ** (Ecto.NoResultsError)
-
-  """
-  def get_post!(id), do: Repo.get!(Post, id)
-
-  # returns nil if not found
-  def get_post(id) do
-    Repo.get(Post, id)
-  end
-  
   def get_post_for_show!(id) do
-    Repo.get!((from p in Post, preload: [user: ^(from u in User, select: [:id, :username])]), id)
+    Repo.get!((from p in Post, preload: [
+          post_tree: [topic: [:topic_category]],
+          user: ^(from u in User, select: [:id, :username])]), id)
     |> Post.render_text_to_markdown
   end
 
@@ -465,14 +489,6 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     |> after_post_change_actions
   end
 
-  def create_reply(attrs \\ %{}) do
-    %Post{}
-    |> Post.changeset(attrs)
-    |> Repo.insert()
-    |> after_post_inserted_actions
-    |> after_post_change_actions
-  end
-
   # TODO not used? we use update_post instead?
   # def edit_post(attrs \\ %{}) do
   #   %Post{}
@@ -481,12 +497,31 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
   #   |> after_post_change_actions
   # end
 
-  
+    def create_reply(attrs \\ %{}) do
+    %Post{}
+    |> Post.changeset(attrs)
+    |> Repo.insert()
+    |> after_post_inserted_actions
+    |> after_post_change_actions
+  end
+
   defp after_post_inserted_actions(create_post_res) do
     case create_post_res do # TODO could handle case in function signature
       {:ok, post} ->
-        topic_inc_post_count(post.topic_id)
-        topic_set_last_post(post)
+        if topic_id = get_topic_id_for_post(post) do
+          topic_inc_post_count(topic_id)
+          topic_set_last_post(post.id, topic_id) 
+        end
+        {:ok, post}
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
+
+  defp after_post_change_actions(create_post_res) do
+    case create_post_res do # TODO could handle case in function signature
+      {:ok, post} ->
+        Macs.Notifications.do_notifications_for_post(post)
         {:ok, post}
       {:error, changeset} ->
         {:error, changeset}
@@ -496,7 +531,7 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
   defp after_root_post_inserted_actions(create_post_res) do
     case create_post_res do # TODO could handle case in function signature
       {:ok, post} ->
-        topic_inc_root_post_count(post.topic_id)
+        post_tree_inc_root_post_count(post.post_tree_id)
         {:ok, post}
       {:error, changeset} ->
         {:error, changeset}
@@ -519,36 +554,32 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     update_res = post
     |> Post.edit_changeset(attrs)
     |> Repo.update()
-    |> after_post_change_actions
-    
+
     case update_res do
       {:ok, post_after} ->
-        edit_params = %{user_id: post_after.user_id,
-                        post_id: post_after.id,
-                        text_before: post.text}
-        Ecto.Changeset.change(%PostEdit{}, edit_params)
-        |> Repo.insert()
-        
-        {1, [%Post{edits_count: _new_edits_count}]} =
-          from(p in Post, where: p.id == ^post_after.id, select: [:edits_count])
-        |> Repo.update_all(inc: [edits_count: 1])
-        
-        {:ok, post_after}
+        made_changes = post_after != post
+        if made_changes do
+          edit_params = %{user_id: post_after.user_id,
+                          post_id: post_after.id,
+                          text_before: post.text}
+          Ecto.Changeset.change(%PostEdit{}, edit_params)
+          |> Repo.insert()
+
+          {1, [%Post{edits_count: _new_edits_count}]} =
+            from(p in Post, where: p.id == ^post_after.id, select: [:edits_count])
+          |> Repo.update_all(inc: [edits_count: 1])
+
+          {:ok, post_after}
+          |> after_post_change_actions
+        else
+          {:ok, post_after}
+        end
       {:error, changeset} ->
         {:error, changeset}
     end
   end
 
 
-  defp after_post_change_actions(create_post_res) do
-    case create_post_res do # TODO could handle case in function signature
-      {:ok, post} ->
-        Macs.Notifications.do_notifications_for_post(post)
-        {:ok, post}
-      {:error, changeset} ->
-        {:error, changeset}
-    end
-  end
   
   @doc """
   Deletes a post.
@@ -594,16 +625,16 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
       |> Repo.update_all(inc: [post_count: 1])
   end
 
-  def topic_inc_root_post_count(topic_id) do
-    {1, [%Topic{root_post_count: _new_topic_root_post_count}]} =
-      from(t in Topic, where: t.id == ^topic_id, select: [:root_post_count])
+  def post_tree_inc_root_post_count(post_tree_id) do
+    {1, [%PostTree{root_post_count: _new_post_tree_root_post_count}]} =
+      from(pt in PostTree, where: pt.id == ^post_tree_id, select: [:root_post_count])
       |> Repo.update_all(inc: [root_post_count: 1])
   end
 
-  def topic_set_last_post(post) do
+  def topic_set_last_post(post_id, topic_id) do
     changeset =
-      Ecto.Changeset.change(%Topic{id: post.topic_id})
-      |> Ecto.Changeset.put_change(:last_post_id,  post.id)
+      Ecto.Changeset.change(%Topic{id: topic_id})
+      |> Ecto.Changeset.put_change(:last_post_id,  post_id)
 
     Repo.update(changeset)
   end

@@ -138,10 +138,6 @@ defmodule MacsWeb.Router do
     post "/topics", TopicController, :create
     get "/topics/:topic_id", TopicController, :show_redirect_slug
 
-    # NOTE these are on post_controller, but ordered before the /:topic_slug path catch all below
-    get "/topics/:topic_id/new-reply", PostController, :new_reply
-    post "/topics/:topic_id/new-reply", PostController, :create_reply
-
     get "/topics/:topic_id/edit", TopicController, :edit
     put "/topics/:topic_id/edit", TopicController, :update
 
@@ -152,6 +148,10 @@ defmodule MacsWeb.Router do
     delete "/posts/:post_id", PostController, :delete
     get "/posts/:post_id/edit", PostController, :edit
     put "/posts/:post_id/edit", PostController, :update
+    get "/posts/:post_id/locate", PostController, :locate
+
+    get "/posts/:parent_post_id/new-reply", PostController, :new_reply
+    post "/posts/:parent_post_id/new-reply", PostController, :create_reply
 
   end
 
