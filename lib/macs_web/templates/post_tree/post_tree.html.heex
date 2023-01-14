@@ -1,0 +1,36 @@
+<% post_form_changeset = Map.get(@conn.assigns,:root_post_changeset, Ecto.Changeset.change(%Macs.Forum.Post{}, %{}))
+   allowed_to_post =
+   # todo also topic etc.
+   if event = Map.get(@conn.assigns, :event) do
+   Macs.Calendar.Event.allowed_to_post_reply(event, @conn.assigns.current_user)
+   else
+   false
+   end%>
+<%= if allowed_to_post do %>
+<%= render MacsWeb.PostView, "_post_form.html",
+    conn: @conn,
+    post_form_changeset: post_form_changeset,
+    post_form_action: @post_form_action %>
+
+<% else %>
+<textarea disabled="disabled">Login or register to post</textarea>
+<button disabled="disabled">Reply</button>
+<br/>
+<% end %>
+
+<%= render(MacsWeb.PostTreeView, "pagination.html", conn: @conn, post_tree: @post_tree)  %>
+
+<%= if length(@root_posts) == 0 do %>
+No posts
+<% else %>
+<%= for post <- @root_posts do %>
+    <%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: post, allowed_to_post: allowed_to_post)  %>
+<% end %>
+<% end %>
+<%= render(MacsWeb.PostTreeView, "pagination.html", conn: @conn, post_tree: @post_tree)  %>
+
+
+<script src="/assets/macs.js"></script>
+<script>
+  window.onload = runEnhance();
+</script>

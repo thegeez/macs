@@ -15,7 +15,7 @@ defmodule MacsWeb.AdminController do
   def show_reports(conn, params) do
     user_query = (from u in Macs.Accounts.User, select: [:username, :is_blocked, :deleted_at])
 
-    reports_query = (from r in Macs.Util.Report, order_by: [desc: :id], preload: [post: [:topic, user: ^user_query],
+    reports_query = (from r in Macs.Util.Report, order_by: [desc: :id], preload: [post: [post_tree: [:topic], user: ^user_query],
                                                                                   topic: [created_by_user: ^user_query],
                                                                                   user: ^user_query,
                                                                                   reporting_user: ^user_query])

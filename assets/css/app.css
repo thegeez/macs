@@ -353,3 +353,51 @@ table.calendar td {
   border-color: orange;
 }
 
+.event_block {
+    border: 1px solid #e1e1e1;
+    min-height: 100px;
+    margin: 5px 0px;
+}
+.event_block .event_join_bar {
+    margin: 5px;
+}
+
+.event_block .event_top {
+    display: flex;
+    align-items: self-start;
+}
+
+.event_block .event_when {
+    border-top: 7px solid red;
+    background-color: #e1e1e1;
+    width: 120px;
+    margin: 5px;
+    font-weight: bold;
+    color: black;
+    text-align: center;
+}
+.event_block .event_main {
+    display: block;
+    width: 100%;
+}
+.event_block .event_cta {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    
+}
+.event_block .event_cta .event_cta_button {
+    margin: 5px;
+}
+
+
+.event_block .event_title {
+    font-weight: bold;
+}
+.event_block .event_toolbar {
+    margin: 5px;
+    
+}
+.event_block .event_toolbar button {
+    margin-bottom: 0;
+}

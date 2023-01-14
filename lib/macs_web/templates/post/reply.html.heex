@@ -3,8 +3,15 @@
 
 
 <h1><%= topic.title %></h1>
-<span>Replying in topic: <%= link topic.title, to: Routes.topic_path(@conn, :show, topic.id, topic.slug) %></span>
+<span>Replying in topic: <%= link "back to topic", to: Routes.post_path(@conn, :locate, @parent_post.id) %></span>
 <% end %>
+
+<%= if event = @parent_post.post_tree.event do %>
+
+<h1><%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %></h1>
+<span>Replying in event: <%= link "back to event", to: Routes.post_path(@conn, :locate, @parent_post.id) %></span>
+<% end %>
+
 
 <% page_params = if page_n = @conn.params["page"] do [page: page_n] else [] end %>
 

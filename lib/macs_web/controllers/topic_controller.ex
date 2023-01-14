@@ -18,12 +18,9 @@ defmodule MacsWeb.TopicController do
     topic = Forum.get_topic_for_show!(topic_id)
     root_post_changeset = Ecto.Changeset.change(%Post{}, %{})
 
-    page_n = parse_page_n_param(params)
-    per_page_n = parse_per_page_n_param(params)
-
     %{post_tree: %{id: post_tree_id} = post_tree} = topic
 
-    root_posts = Forum.root_posts_for_post_tree(post_tree_id, page_n, per_page_n)
+    root_posts = Forum.root_posts_for_post_tree(post_tree_id, params)
 
 
     if topic.hidden do
@@ -73,7 +70,7 @@ defmodule MacsWeb.TopicController do
         |> redirect(to: Routes.topic_path(conn, :show, topic.id, topic.slug, page: page_n, per_page: per_page_n) <> "#P#{post.id}")
 
       {:error, root_post_changeset} ->
-        root_posts = Forum.root_posts_for_post_tree(post_tree_id, parse_page_n_param(params), parse_per_page_n_param(params))
+        root_posts = Forum.root_posts_for_post_tree(post_tree_id, params)
 
         render(conn, "show.html",
           topic: topic,
@@ -84,24 +81,6 @@ defmodule MacsWeb.TopicController do
     end
   end
 
-
-  defp parse_page_n_param(params) do
-    try do
-      String.to_integer(params["page"])
-    rescue
-      _ -> 1
-    end
-  end
-
-  defp parse_per_page_n_param(params) do
-    try do
-      String.to_integer(params["per_page"])
-    rescue
-      _ -> Macs.Forum.post_tree_posts_per_page()
-    end
-  end
-
-  
   # Macs.Repo.all(Macs.Forum.Post)
 
   def plug_allowed_to_edit_topic(conn, _) do

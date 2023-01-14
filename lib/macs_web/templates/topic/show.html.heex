@@ -10,7 +10,7 @@
     <% end %>
 
     <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "topic", report_object_id: @topic.id) %>
-</div>
+  </div>
 
   <br/>
   <% allowed_to_post = Macs.Forum.Topic.allowed_to_post_reply(@topic, @conn.assigns.current_user) %>

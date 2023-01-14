@@ -31,19 +31,28 @@ defmodule Macs.Util do
   end
 
   def put_slug_with_date(changeset, slug_kw, source_kw, date_kw) do
-    source = Ecto.Changeset.get_change(changeset, source_kw)
-    date = Ecto.Changeset.get_change(changeset, date_kw)
+    # always change slug if date changed
+    # only use the original title for a slug, so do not change the slug when the title changed
 
-    if source == nil || date == nil do
-      # the error is that the source_kw was required but not found
+    if Ecto.Changeset.get_change(changeset, source_kw) && !Ecto.Changeset.get_change(changeset, date_kw) do
+      # only the title changed, do not set a new slug
       changeset
-      |> Ecto.Changeset.validate_required([source_kw, date_kw])
     else
-      slug = slugify(source)
-      slug = "#{date.year}" <> String.pad_leading("#{date.month}", 2,"0") <> String.pad_leading("#{date.day}", 2, "0") <> "_#{slug}"
 
-      changeset
-      |> Ecto.Changeset.put_change(slug_kw, slug)
+      source = Ecto.Changeset.get_field(changeset, source_kw)
+      date = Ecto.Changeset.get_field(changeset, date_kw)
+
+      if source == nil || date == nil do
+        # the error is that the source_kw was required but not found
+        changeset
+        |> Ecto.Changeset.validate_required([source_kw, date_kw])
+      else
+        slug = slugify(source)
+        slug = "#{date.year}" <> String.pad_leading("#{date.month}", 2,"0") <> String.pad_leading("#{date.day}", 2, "0") <> "_#{slug}"
+
+        changeset
+        |> Ecto.Changeset.put_change(slug_kw, slug)
+      end
     end
   end
 
@@ -90,12 +99,20 @@ defmodule Macs.Util do
       [Atom.to_string(attr_kw), "hour", "minute"]
     end
     attrs = Map.update(attrs, attr_key, nil, fn event_date ->
-      event_date
-      |> Map.put_new(hour_key, "0")
-      |> Map.put_new(minute_key, "0")
+      if is_map(event_date) do
+        event_date
+        |> Map.put_new(hour_key, "0")
+        |> Map.put_new(minute_key, "0")
+      else
+        case String.split(event_date, "-") do
+          [year_str, month_str, day_str] -> %{year: year_str, month: month_str, day: day_str, hour: "0", minute: "0"}
+          _ -> %{year: "2000", month: "1", day: "1", hour: "0", minute: "0"}
+        end
+      end
     end)
+    attrs
   end
-  
+
   def validate_is_not_past_date(changeset, attr_kw) do
     source = Ecto.Changeset.get_change(changeset, attr_kw)
 
@@ -118,6 +135,23 @@ defmodule Macs.Util do
       else
         Ecto.Changeset.add_error(changeset, attr_kw, "The date must not be in the past")
       end
+    end
+  end
+
+
+  def parse_page_n_param(params) do
+    try do
+      String.to_integer(params["page"])
+    rescue
+      _ -> 1
+    end
+  end
+
+  def parse_per_page_n_param(params) do
+    try do
+      String.to_integer(params["per_page"])
+    rescue
+      _ -> Macs.Forum.post_tree_posts_per_page()
     end
   end
 

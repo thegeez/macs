@@ -72,32 +72,46 @@ defmodule FS do
     |> Enum.join(" ")
   end
 
-  def add_posts(words, users, topic, parent_post \\ nil, post_depth \\ 0) do
+  def add_posts(words, users, post_tree, parent_post \\ nil, post_depth \\ 0) do
     base_count = if parent_post do
       5
     else
       22
     end
-    
-    num_posts = trunc(base_count * :rand.uniform())
-    
+
+    num_posts = if post_depth == 0 do
+      base_count
+    else
+      trunc(base_count * :rand.uniform())
+    end
+
     for i <- 0..num_posts do
       poster = Enum.random(users)
-      {:ok, post} = Macs.Forum.create_post(
-        %{"topic_id" => topic.id,
-          "text" => make_sentence(words, 7 + :rand.uniform(6)),
-          "parent_post_id" => parent_post && parent_post.id,
-          "user" => poster
-        }
-      )
+      post = if post_depth == 0 do
+        {:ok, post} = Macs.Forum.create_root_post(
+          %{"post_tree_id" => post_tree.id,
+            "text" => make_sentence(words, 7 + :rand.uniform(6)),
+            "user" => poster
+          }
+        )
+        post
+      else
+        {:ok, post} = Macs.Forum.create_reply(
+          %{"post_tree_id" => post_tree.id,
+            "text" => make_sentence(words, 7 + :rand.uniform(6)),
+            "parent_post_id" => parent_post && parent_post.id,
+            "user" => poster
+          }
+        )
+        post
+      end
 
       post_depth = post_depth + 1
 
-      
-      if post_depth < 10 do
+      if post_depth < 5 do
         k = :rand.uniform()
-        if k > ( 0.1 * abs(post_depth - 9)) do
-          add_posts(words, users, topic, post, post_depth)
+        if k > ( 0.2 * abs(post_depth - 4)) do
+          add_posts(words, users, post_tree, post, post_depth)
         end
       end
     end
@@ -106,7 +120,11 @@ defmodule FS do
 end
 
 # http://localhost:4000/forum/topics/10/the_sixth_topic
-topic_id = 6 # 10
-topic = Macs.Forum.get_topic!(topic_id)
+topic_id = 36 # 10
+topic = Macs.Forum.get_topic_for_show!(topic_id)
+post_tree = topic.post_tree
 
-FS.add_posts(words, users, topic)
+FS.add_posts(words, users, post_tree)
+
+# 25 post_tree
+# Macs.Repo.one(

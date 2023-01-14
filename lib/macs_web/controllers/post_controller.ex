@@ -14,12 +14,19 @@ defmodule MacsWeb.PostController do
   defp to_url_post_context(conn, post, page_params) do
     post_id = post.id
 
+    post = post
+    |> Macs.Repo.preload([post_tree: [:topic, :event]])
+
     to_url = cond do
-      Ecto.assoc_loaded?(post.post_tree.topic) && post.post_tree.topic ->
-        %{id: topic_id, slug: topic_slug} = post.post_tree.topic
+      topic = post.post_tree.topic ->
+        %{id: topic_id, slug: topic_slug} = topic
         Routes.topic_path(conn, :show, topic_id, topic_slug, page_params) <> "#P#{post_id}"
 
-      true -> Routes.post_path(conn, :post, post_id)
+      event = post.post_tree.event ->
+        %{slug: event_slug} = event
+        Routes.event_path(conn, :show, event_slug, page_params) <> "#P#{post_id}"
+
+      true -> Routes.post_path(conn, :show, post_id)
     end
 
     to_url
@@ -97,7 +104,7 @@ defmodule MacsWeb.PostController do
     user = conn.assigns.current_user
     parent_post = Forum.get_post_for_show!(parent_post_id)
 
-    if !PostTree.allowed_to_post_reply(parent_post.post_tree, user) do
+    if !PostTree.allowed_to_post_reply_for_post(parent_post, user) do
       conn
       |> text("Not allowed")
       |> halt()

@@ -3,7 +3,7 @@ defmodule Macs.Repo.Migrations.CreatePosts do
 
   def change do
     create table(:posts) do
-      add :text, :string # now text since 20221224203412_post_text_size_larger.exs
+      add :text, :text
       add :user_id, references(:users, on_delete: :nothing)
       add :post_tree_id, references(:post_trees, on_delete: :nothing)
 

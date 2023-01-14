@@ -1,0 +1,46 @@
+<div class="event_block">
+  <%= calendar_event = Map.get(@event, :calendar_event) && @event.calendar_event
+      if calendar_event do %>
+  <div class="event_join_bar">
+  <%= if calendar_event.ref_type == "JOIN_PERFORM" do %>
+  <%= calendar_event.user.username %> is performing at:
+  <%= if calendar_event.user.username == (@conn.assigns.current_user && @conn.assigns.current_user.username) do %>
+  <%= button "Unjoin", to: Routes.event_path(@conn, :unjoin_event, @event.slug), method: :post, style: "float: right" %>
+  <% end %>
+  <% end %>
+  </div>
+  <% end %>
+  <div class="event_top">
+    <div class="event_when">
+      <%= Timex.day_name(Date.day_of_week(@event.event_date)) %>
+      <br/>
+      <%= @event.event_date.day %> <%= Timex.month_shortname(@event.event_date.month) %>
+      <br/>
+      <%= @event.start_time.hour %>:<%= @event.start_time.minute %>
+    </div>
+    <div class="event_main">
+      <div class="event_title">
+        <%= link @event.title, to: Routes.event_path(@conn, :show, @event.slug) %>
+      </div>
+      <div class="event_description">
+        <%= @event.body %>
+      </div>
+    </div>
+    <div class="event_cta">
+      <%= link "Tickets", to: "/", class: "button event_cta_button" %>
+    </div>
+
+  </div>
+  <div class="event_toolbar">
+    <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
+        if current_user_id do %>
+        <%= button "Share event as performer", to: Routes.event_path(@conn, :join_perform, @event.slug), method: :post %>
+    <% end %>
+    <%= button "One", to: "/" %>
+    Performing!
+    - Attending
+    <%= if @event.created_by_user_id == current_user_id do %>
+    <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
+    <% end %>
+  </div>
+</div>

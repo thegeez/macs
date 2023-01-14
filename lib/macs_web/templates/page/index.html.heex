@@ -4,24 +4,10 @@
       calendar: @calendar
       %>
 
-  <ul>
-    <%= for event <- @events
+  <%= for event <- @events
                      do %>
-      <li><%= event.slug %> <%= event.temp_calendar_id %> <%= event.event_date %> <%= event.start_time %>
-        <br/>
-        <%= event.title %>
-
-        <%= current_user_id = @current_user && @current_user.id
-            if event.created_by_user_id == current_user_id do %>
-        <%= link "Edit event", to: Routes.event_path(@conn, :edit, event.slug) %>
-        <% end %>
-        <%= if current_user_id do %>
-        <%= button "Share event as performer", to: Routes.event_path(@conn, :join_perform, event.slug), method: :post %>
-        <% end %>
-      </li>
-      <% end %>
-  </ul>
-      
+      <%= render MacsWeb.EventView, "_block.html", conn: @conn, event: event %>
+  <% end %>
   <br/>
   <%= if @current_user do %>
   Add an event

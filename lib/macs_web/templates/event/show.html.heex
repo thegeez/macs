@@ -30,3 +30,11 @@ User Joins:
       <% end %>
 </ul>
 
+
+
+COMMENTS <%= @event.post_count %>
+<%= render MacsWeb.PostTreeView, "post_tree.html",
+    conn: @conn,
+    post_tree: @event.post_tree,
+    post_form_action: Routes.event_path(@conn, :create_root_post, @event.slug, if page_n = @conn.params["page"] do [page: page_n] else [] end),
+    root_posts: @root_posts %>

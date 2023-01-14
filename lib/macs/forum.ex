@@ -6,9 +6,18 @@ defmodule Macs.Forum do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Forum.{Topic, TopicCategory, PostTree, Post, PostEdit}
+  alias Macs.Forum.Topic
+  alias Macs.Forum.TopicCategory
+  alias Macs.Forum.PostTree
+  alias Macs.Forum.Post
+  alias Macs.Forum.PostEdit
   alias Macs.Accounts.User
 
+  alias Macs.Calendar.Event
+  
+  import Macs.Util, only: [parse_page_n_param: 1, parse_per_page_n_param: 1]
+
+  
   def list_topics_for_category_paginate(category_id, params) do
     # Repo.all(from t in Topic, where: t.topic_category_id == ^category_id, order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username])])
     query = from t in Topic, where: t.topic_category_id == ^category_id, where: not t.hidden,  order_by: [desc: :sticky, desc: :inserted_at], preload: [created_by_user: ^(from u in User, select: [:username]), last_post: ^(from p in Post, select: [:inserted_at, :user_id], preload: [user: ^(from u in User, select: [:username])])]
@@ -136,7 +145,11 @@ defmodule Macs.Forum do
     |> String.replace("_OFFSET_", offset)
   end
 
-  def root_posts_for_post_tree(post_tree_id, page_n, per_page_n) do
+  def root_posts_for_post_tree(post_tree_id, params) do
+    page_n = parse_page_n_param(params)
+
+    per_page_n = parse_per_page_n_param(params)
+
     {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, posts_tree_q(post_tree_id, page_n, per_page_n))
 
     rows = raw_q_res.rows
@@ -170,14 +183,14 @@ defmodule Macs.Forum do
   )
   SELECT id, row_n from numbered_table WHERE id =
   (WITH RECURSIVE PostParent AS
-(
+    (
     SELECT p.id, p.parent_post_id
         FROM posts p WHERE p.id = $1
     UNION ALL
     SELECT p.id, p.parent_post_id
         FROM posts p JOIN PostParent ON p.id = PostParent.parent_post_id
-)
-SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
+    )
+  SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
   """
   def page_index_in_post_tree_for_post(post_tree_id, post_id, per_page) do
     # find root_parent of post_id
@@ -189,22 +202,12 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
 
     {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, @post_row_number_q, [post_id_int, post_tree_id_int])
 
-    %Postgrex.Result{num_rows: 1, rows: [[post_id_int, post_row_number]]} = raw_q_res
+    %Postgrex.Result{num_rows: 1, rows: [[_root_post_id_int, post_row_number]]} = raw_q_res
 
     # post row number starts at 1
     # page_n starts at 1
     page_n = floor((post_row_number - 1) / per_page) + 1
-  end
-
-  def get_topic_id_for_post(post) do
-
-    topic_id = from(p in Macs.Forum.Post, where: p.id == ^post.id)
-    |> join(:left, [p], pt in Macs.Forum.PostTree, on: pt.id == p.post_tree_id)
-    |> join(:left, [p, pt], t in Macs.Forum.Topic, on: pt.topic_id == t.id)
-    |> select([p, pt, t], t.id)
-    |> Macs.Repo.one()
-
-    topic_id # might be nil if post was on a post_tree on something else than a topic
+    page_n
   end
 
   @doc """
@@ -229,7 +232,7 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     |> Ecto.Multi.insert(:post_tree, fn %{topic: topic} ->
       Ecto.Changeset.change(%PostTree{}, %{topic_id: topic.id})
     end)
-    |> Ecto.Multi.insert(:post, fn %{topic: topic, post_tree: post_tree} ->
+    |> Ecto.Multi.insert(:post, fn %{topic: _topic, post_tree: post_tree} ->
       Ecto.Changeset.change(post_cs, %{post_tree_id: post_tree.id})
     end)
     |> Macs.Repo.transaction
@@ -455,29 +458,11 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
 
   def get_post_for_show!(id) do
     Repo.get!((from p in Post, preload: [
-          post_tree: [topic: [:topic_category]],
+          post_tree: [
+            :event,
+            topic: [:topic_category]],
           user: ^(from u in User, select: [:id, :username])]), id)
     |> Post.render_text_to_markdown
-  end
-
-  @doc """
-  Creates a post.
-
-  ## Examples
-
-      iex> create_post(%{field: value})
-      {:ok, %Post{}}
-
-      iex> create_post(%{field: bad_value})
-      {:error, %Ecto.Changeset{}}
-
-  """
-  def create_post(attrs \\ %{}) do
-    %Post{}
-    |> Post.changeset(attrs)
-    |> Repo.insert()
-    |> after_post_inserted_actions
-    |> after_post_change_actions
   end
 
   def create_root_post(attrs \\ %{}) do
@@ -489,15 +474,7 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
     |> after_post_change_actions
   end
 
-  # TODO not used? we use update_post instead?
-  # def edit_post(attrs \\ %{}) do
-  #   %Post{}
-  #   |> Post.edit_changeset(attrs)
-  #   |> Repo.update()
-  #   |> after_post_change_actions
-  # end
-
-    def create_reply(attrs \\ %{}) do
+  def create_reply(attrs \\ %{}) do
     %Post{}
     |> Post.changeset(attrs)
     |> Repo.insert()
@@ -508,9 +485,16 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
   defp after_post_inserted_actions(create_post_res) do
     case create_post_res do # TODO could handle case in function signature
       {:ok, post} ->
-        if topic_id = get_topic_id_for_post(post) do
-          topic_inc_post_count(topic_id)
-          topic_set_last_post(post.id, topic_id) 
+        post = post
+        |> Repo.preload([post_tree: [:topic, :event]])
+        
+        cond do
+          topic = post.post_tree.topic ->
+            topic_id = topic.id
+            topic_inc_post_count(topic_id)
+            topic_set_last_post(post.id, topic_id)
+          event = post.post_tree.event ->
+            event_inc_post_count(event.id)
         end
         {:ok, post}
       {:error, changeset} ->
@@ -625,6 +609,13 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
       |> Repo.update_all(inc: [post_count: 1])
   end
 
+  def event_inc_post_count(event_id) do
+    {1, [%Event{post_count: _new_topic_post_count}]} =
+      from(e in Event, where: e.id == ^event_id, select: [:post_count])
+      |> Repo.update_all(inc: [post_count: 1])
+  end
+
+  
   def post_tree_inc_root_post_count(post_tree_id) do
     {1, [%PostTree{root_post_count: _new_post_tree_root_post_count}]} =
       from(pt in PostTree, where: pt.id == ^post_tree_id, select: [:root_post_count])
@@ -647,6 +638,7 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
 
   def get_user_profile_by_username(username) do
     user = Repo.get_by!(User, username: username)
+    user
   end
 
 
@@ -659,5 +651,6 @@ SELECT id FROM PostParent ORDER BY id ASC LIMIT 1)
       |> Repo.all()
       |> Enum.map(fn user -> Map.take(user, [:username]) end)
 
+    username_maps
   end
 end

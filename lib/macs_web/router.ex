@@ -123,6 +123,9 @@ defmodule MacsWeb.Router do
 
     post "/:event_slug/perform", EventController, :join_perform
     post "/:event_slug/unjoin", EventController, :unjoin_event
+
+    post "/:event_slug/create-root-post", EventController, :create_root_post
+
   end
 
   scope "/forum", MacsWeb do
@@ -154,7 +157,6 @@ defmodule MacsWeb.Router do
     post "/posts/:parent_post_id/new-reply", PostController, :create_reply
 
   end
-
 
   scope "/report", MacsWeb do
     pipe_through [:browser, :require_authenticated_user]

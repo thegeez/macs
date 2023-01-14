@@ -20,13 +20,17 @@ defmodule Macs.Forum.PostTree do
     timestamps()
   end
 
-  def allowed_to_post_reply(post_tree, user) do
-    if post_tree == nil || user == nil do
+  def allowed_to_post_reply_for_post(post, user) do
+    if post == nil || user == nil do
       false
     else
+      post_tree = Ecto.assoc_loaded?(post.post_tree) && post.post_tree
+      |> Macs.Repo.preload([:topic, :event])
       cond do
-        topic = Ecto.assoc_loaded?(post_tree.topic) && post_tree.topic ->
+        topic = post_tree.topic ->
           Macs.Forum.Topic.allowed_to_post_reply(topic, user)
+        event = post_tree.event ->
+          Macs.Calendar.Event.allowed_to_post_reply(event, user)
         true -> false
       end
     end

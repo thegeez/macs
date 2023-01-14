@@ -2,10 +2,10 @@ defmodule Macs.Calendar.Event do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias Macs.Forum.Topic
+  alias Macs.Forum.PostTree
   alias Macs.Accounts.User
   alias Macs.Calendar.{Calendar, CalendarEvent}
-  
+
   schema "events" do
     field :event_date, :naive_datetime
     field :start_time, :time
@@ -20,13 +20,15 @@ defmodule Macs.Calendar.Event do
     field :hidden, :boolean
     field :deleted_at, :naive_datetime
 
-    belongs_to :topic, Topic
+    field :post_count, :integer
 
     many_to_many :calendars, Calendar, join_through: CalendarEvent #"calendars_events"
     many_to_many :user_calendars, User, join_through: "calendars_events", join_keys: [event_id: :id, user_id: :id]
 
     has_many :user_joins, CalendarEvent, where: [user_id: {:not, nil}]
-    
+
+    has_one :post_tree, PostTree
+
     timestamps()
 
     # for event new/edit
@@ -35,7 +37,8 @@ defmodule Macs.Calendar.Event do
 
   @doc false
   def create_event_changeset(event, attrs) do
-    # event_date: %{year: "2022", month: "1", day: "22", hour: "0", minute: "0" }
+    # event_date: %{year: "2022", month: "1", day: "22", hour: "0", minute: "0" } if date_select
+    # event_date nil or "2023-02-26" if date_input
 
     attrs = Macs.Util.update_proper_date_struct(attrs, :event_date)
 
@@ -52,7 +55,27 @@ defmodule Macs.Calendar.Event do
   end
 
   def user_can_edit(user, event) do
-    (user && event && user.id == event.created_by_user_id) || user.is_master
+    if user == nil || event == nil do
+      false
+    else
+    (user.id == event.created_by_user_id) || user.is_master
+    end
+  end
+
+
+  def allowed_to_post_reply(event, user) do
+    cond do
+      user == nil -> false
+      event == nil -> false
+      #topic.hidden -> false
+      #topic.locked -> false
+      #topic.deleted -> false
+      allowed_to_view(event, user) -> true
+    end
+  end
+
+  def allowed_to_view(event, user) do
+    true
   end
 
 end

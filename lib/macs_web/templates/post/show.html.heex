@@ -8,6 +8,14 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.post_pa
 
 <% end # end of topic
    %>
+<%= if event = @post.post_tree.event do %>
+
+<h1><%= link event.title, to: Routes.event_path(@conn, :show, event.slug)  %></h1>
+<span>Viewing a single post for event: <%= link "back to event", to: Routes.post_path(@conn, :locate, @post.id) %></span>
+<% end # end of event
+   %>
+
+
 <%= if parent_post_id = @post.parent_post_id do %>
  - <%= link "Parent post", to: Routes.post_path(@conn, :show, parent_post_id) %>
 <% end %>
@@ -15,7 +23,7 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.post_pa
 <%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: @post) %>
 
 
-<%= if Macs.Forum.PostTree.allowed_to_post_reply(@post.post_tree, @conn.assigns.current_user) do %>
+<%= if Macs.Forum.PostTree.allowed_to_post_reply_for_post(@post, @conn.assigns.current_user) do %>
 <span><%= link "Reply to post", to: Routes.post_path(@conn, :new_reply, @post.id) %></span>
 <% end %>
 

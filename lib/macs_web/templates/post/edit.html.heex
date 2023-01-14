@@ -6,6 +6,13 @@
 Editing a single post thread: <span><%= link "Back to topic", to: Routes.post_path(@conn, :locate, @post.id) %></span>
 <% end # end of topic
    %>
+<%= if event = @post.post_tree.event do %>
+
+<h1><%= link event.title, to: Routes.event_path(@conn, :show, event.slug)  %></h1>
+<span>Editing a post for event: <%= link "back to event", to: Routes.post_path(@conn, :locate, @post.id) %></span>
+<% end # end of event
+   %>
+
 <%= render MacsWeb.PostView, "_post_form.html",
     conn: @conn,
     post_form_changeset: @edit_changeset,

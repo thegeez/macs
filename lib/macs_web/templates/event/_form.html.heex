@@ -10,8 +10,12 @@
   <%= error_tag f, :title %>
 
   <%= label f, :event_date %>
+  <%= if false do %>
   <% default_date = Date.utc_today()%>
   <%= date_select f, :event_date, year: [options: 2023..2033], default: {{default_date.year, default_date.month, default_date.day}, {0,0,0}} %>
+  <% end %>
+  <%= date_input f, :event_date, value: String.slice(NaiveDateTime.to_string(Ecto.Changeset.get_field(@changeset, :event_date, nil)  || NaiveDateTime.utc_now()), 0, 10) %>
+  <div id="event_event_date_full_date_str">Select a date</div>
   <%= error_tag f, :event_date %>
 
   <%= label f, :start_time %>

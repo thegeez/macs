@@ -7,6 +7,7 @@ defmodule Macs.Calendar do
   alias Macs.Repo
 
   alias Macs.Calendar.{CalendarEvent, Event}
+  alias Macs.Forum.PostTree
 
   @frontpage_calendar_id 1
 
@@ -174,13 +175,15 @@ defmodule Macs.Calendar do
     # check if post_on_frontpage_calendar CHANGED, not what the current value is!
     user_id = Ecto.Changeset.get_field(event_cs, :created_by_user_id)
 
-    
     trans_op_res = Ecto.Multi.new()
     |> Ecto.Multi.insert(:event, event_cs)
     |> Ecto.Multi.insert(:profile_event, fn %{event: event} ->
       Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
                                                                               user_id: user_id
                                                                              })
+    end)
+    |> Ecto.Multi.insert(:post_tree_event, fn %{event: event} ->
+      Ecto.Changeset.change(%PostTree{}, %{event_id: event.id})
     end)
     |> insert_multi_post_on_frontpage(event_cs)
     |> Macs.Repo.transaction
@@ -205,11 +208,21 @@ defmodule Macs.Calendar do
 
     trans_op_res = Ecto.Multi.new()
     |> Ecto.Multi.update(:event, event_cs)
+    |> then(fn multi ->
+      if changed_slug = Ecto.Changeset.get_change(event_cs, :slug) do
+        event_changed_cs = Ecto.Changeset.change(%Macs.Calendar.EventSlugChanged{slug_after: changed_slug, slug_before: event.slug})
+        multi
+        |> Ecto.Multi.insert(:event_slug_changed, event_changed_cs, on_conflict: :nothing)
+      else
+        multi
+      end
+    end)
     |> update_multi_post_on_frontpage(event_cs)
     |> Macs.Repo.transaction
 
     case trans_op_res do
-      {:ok, %{event: event}} -> {:ok, event}
+      {:ok, %{event: event_after}} ->
+        {:ok, event_after}
       {:error, :event, changeset, _all_changes} ->
         changeset = if changeset.errors[:slug] do
             Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")

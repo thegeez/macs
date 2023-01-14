@@ -33,8 +33,9 @@ Profile for <%= @profile.username %>
   <br/>
   <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: posts_pagination %>
   <%= for post <- @profile.posts do %>
-      in <%= link post.topic.title, to: Routes.post_path(@conn, :show, post.id) %>
-      <%= render MacsWeb.TopicView, "topic_post.html", conn: @conn, post: post %>
+      Post:  by <%= post.user.username %> <%= link time_ago_tag(post.inserted_at), to: Routes.post_path(@conn, :show, post.id) %><%= if post.edits_count > 0 do %>, <%= post.edits_count %> edits<% end %> in <%= post.post_tree.topic.title %>
+  <%= raw(post.markdown) %>
+      
       <% end %>
    <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: posts_pagination %>
 </div>

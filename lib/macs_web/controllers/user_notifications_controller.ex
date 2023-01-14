@@ -15,7 +15,8 @@ defmodule MacsWeb.UserNotificationsController do
     notifications_query = (from n in Notification,
       where: n.user_id == ^user.id,
       order_by: [desc: :id],
-      preload: [post: [:topic, user: ^user_query],
+      preload: [post: [post_tree: [:topic],
+                       user: ^user_query],
                 topic: [created_by_user: ^user_query]]
     )
 

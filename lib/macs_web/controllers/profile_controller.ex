@@ -31,9 +31,14 @@ defmodule MacsWeb.ProfileController do
     events = from(ce in Macs.Calendar.CalendarEvent)
     |> where([ce], ce.user_id == ^profile.id)
     |> join(:left, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
-    |> select([ce, e], {ce, e})
+    |> join(:left, [ce, e], u in Macs.Accounts.User, on: ce.user_id == u.id)
+    |> select([ce, e, u], {ce, e, u.username})
     |> Macs.Repo.all()
-    |> Enum.map(fn {ce, e} -> Map.put(e, :calendar_event, ce) end)
+    |> Enum.map(fn {ce, e, username} ->
+      ce = if ce && username do Map.put(ce, :user, %Macs.Accounts.User{username: username}) else ce end
+      Map.put(e, :calendar_event, ce)
+
+    end)
 
     
     render(conn, "index.html",
@@ -50,7 +55,7 @@ defmodule MacsWeb.ProfileController do
 
     {topics, topics_pagination} = Repo.scoped_paginate(topics_query, query_params, "topic")
 
-    posts_query = (from p in Post, where: p.user_id == ^profile.id, preload: [:topic])
+    posts_query = (from p in Post, where: p.user_id == ^profile.id, preload: [post_tree: [:topic]])
     {posts, posts_pagination} = Repo.scoped_paginate(posts_query, query_params, "posts")
 
     posts = Enum.map(posts, fn post ->
