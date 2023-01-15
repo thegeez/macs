@@ -15,7 +15,7 @@ defmodule MacsWeb.ForumController do
     redirect(conn, to: Routes.forum_path(conn, :show, category_id, category.slug))
   end
 
-  def show(conn, %{"category_id" => category_id, "category_slug" => category_slug} = params) do
+  def show(conn, %{"category_id" => category_id, "category_slug" => _category_slug} = params) do
     category = Forum.get_topic_category!(category_id)
 
     new_topic_action = if Macs.Forum.TopicCategory.allowed_to_create_topic(category, conn.assigns.current_user) do
@@ -83,10 +83,10 @@ defmodule MacsWeb.ForumController do
     end
   end
 
-  def markdown_preview(conn, params) do
+  def markdown_preview(conn, _params) do
     # TODO might return {:more, ... , .. }
     {:ok, data, conn} = Plug.Conn.read_body(conn)
-    %{markdown: rendered_markdown} = Macs.Forum.Post.render_text_to_markdown(%{text: data})
+    %{markdown: rendered_markdown} = Macs.Postings.Post.render_text_to_markdown(%{text: data})
     
     text(conn, rendered_markdown)
   end

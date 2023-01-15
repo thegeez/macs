@@ -5,11 +5,13 @@ defmodule MacsWeb.ProfileController do
   alias Macs.Repo
 
   alias Macs.Forum
-  alias Macs.Forum.{Topic, Post}
+  alias Macs.Forum.Topic
+
+  alias Macs.Postings.Post
+
   alias Macs.Accounts
   alias Macs.Accounts.User
 
-  alias Macs.Calendar.Event
 
   def show(conn, %{"username" => username}) do
     profile = Forum.get_user_profile_by_username(username)

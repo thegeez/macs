@@ -1,5 +1,5 @@
 <% prefix = Map.get(@pagination,:prefix,nil)
-   per_page_key = if prefix do prefix <> "_per_page" else "per_page" end
+   _per_page_key = if prefix do prefix <> "_per_page" else "per_page" end
    page_key = if prefix do prefix <> "_page" else "page" end %>
 <%= if @pagination.total_pages == 0 do %>
   <nav class="pagination" role="navigation" aria-label="pagination">
@@ -42,7 +42,7 @@
       <li class="first">Prev</li>
       <% end %>
 
-      <%= if {first_pagenum, _, active} = List.first(p.page_items) do
+      <%= if {first_pagenum, _, _active} = List.first(p.page_items) do
             %>
       <%= lowest_pagenum = 1
           if first_pagenum != lowest_pagenum do %>

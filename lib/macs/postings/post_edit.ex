@@ -1,9 +1,9 @@
-defmodule Macs.Forum.PostEdit do
+defmodule Macs.Postings.PostEdit do
   use Ecto.Schema
-  import Ecto.Changeset
+  # import Ecto.Changeset
 
   alias Macs.Accounts.User
-  alias Macs.Forum.Post
+  alias Macs.Postings.Post
   
   schema "post_edits" do
     field :text_before, :string

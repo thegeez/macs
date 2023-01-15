@@ -1,10 +1,10 @@
-defmodule Macs.Forum.Post do
+defmodule Macs.Postings.Post do
   use Ecto.Schema
   import Ecto.Changeset
 
   alias Macs.Accounts.User
-  alias Macs.Forum.PostTree
-  alias Macs.Forum.PostEdit
+  alias Macs.Postings.PostTree
+  alias Macs.Postings.PostEdit
 
   schema "posts" do
     field :text, :string
@@ -16,7 +16,7 @@ defmodule Macs.Forum.Post do
 
     belongs_to :user, User
     belongs_to :post_tree, PostTree
-    belongs_to :parent_post, Macs.Forum.Post
+    belongs_to :parent_post, Macs.Postings.Post
 
     has_many :post_edit, PostEdit
 
@@ -79,13 +79,13 @@ defmodule Macs.Forum.Post do
     |> validate_text()
   end
 
-  def md_postprocessor({"a", attrs, contents, meta}) do
+  def md_postprocessor({"a", attrs, contents, _meta}) do
     {"a", attrs ++ [{"rel","nofollow"}], contents, %{}}
   end
   def md_postprocessor({"img", attrs, _contents, meta}) do
     url = Enum.find_value(attrs,
       fn {"src", src} -> src
-        attr -> nil end)
+         _attr -> nil end)
     img_elem = {"img", attrs ++ [{"class", "md_image"}], nil, meta}
 
     if url do

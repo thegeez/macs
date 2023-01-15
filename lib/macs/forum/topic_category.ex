@@ -32,7 +32,7 @@ defmodule Macs.Forum.TopicCategory do
     |> unique_constraint(:slug)
   end
 
-  def allowed_to_create_topic(topic_category, user) do
+  def allowed_to_create_topic(_topic_category, user) do
     if user do
       true
     else

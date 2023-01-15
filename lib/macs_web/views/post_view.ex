@@ -8,7 +8,7 @@ defmodule MacsWeb.PostView do
     post = Macs.Repo.preload(post, [post_edit: [user: user_q]])
     Enum.reverse(post.post_edit)
     |> Enum.map(fn post_edit ->
-      %{markdown: markdown_before} = Macs.Forum.Post.render_text_to_markdown(%{text: post_edit.text_before})
+      %{markdown: markdown_before} = Macs.Postings.Post.render_text_to_markdown(%{text: post_edit.text_before})
       Map.put(post_edit, :markdown_before, markdown_before)
     end)
   end

@@ -74,7 +74,7 @@ defmodule Macs.Calendar.Event do
     end
   end
 
-  def allowed_to_view(event, user) do
+  def allowed_to_view(_event, _user) do
     true
   end
 

@@ -1,4 +1,4 @@
-defmodule Macs.PostTree do
+defmodule Macs.Postings do
   @moduledoc """
   The Forum context.
   """
@@ -6,12 +6,11 @@ defmodule Macs.PostTree do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Forum
-
   alias Macs.Forum.Topic
-  alias Macs.Forum.PostTree
-  alias Macs.Forum.Post
-  alias Macs.Forum.PostEdit
+
+  alias Macs.Postings.PostTree
+  alias Macs.Postings.Post
+  alias Macs.Postings.PostEdit
 
   alias Macs.Calendar.Event
 

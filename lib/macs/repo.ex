@@ -9,7 +9,7 @@ defmodule Macs.Repo do
   def scoped_paginate(query, params, prefix, opts \\ []) do
     scoped_params = %{"page" => params[prefix <> "_page"],
                       "per_page" => params[prefix <> "_per_page"]}
-    opts = [] ++ [window: 100]
+    opts = opts ++ [window: 100]
     {results, pagination} = paginate(query, scoped_params, opts)
 
     pagination = Map.put(pagination, :prefix, prefix)

@@ -23,12 +23,12 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.post_pa
 <%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: @post) %>
 
 
-<%= if Macs.Forum.PostTree.allowed_to_post_reply_for_post(@post, @conn.assigns.current_user) do %>
+<%= if Macs.Postings.PostTree.allowed_to_post_reply_for_post(@post, @conn.assigns.current_user) do %>
 <span><%= link "Reply to post", to: Routes.post_path(@conn, :new_reply, @post.id) %></span>
 <% end %>
 
 <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
-     if allowed_to_edit = Macs.Forum.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
+     if _allowed_to_edit = Macs.Postings.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
 
 <% post_edits = load_post_edits(@post) %>
   <%= if length(post_edits) > 0 do %>

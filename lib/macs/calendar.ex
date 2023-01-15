@@ -6,8 +6,10 @@ defmodule Macs.Calendar do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Calendar.{CalendarEvent, Event}
-  alias Macs.Forum.PostTree
+  alias Macs.Calendar.CalendarEvent
+  alias Macs.Calendar.Event
+  
+  alias Macs.Postings.PostTree
 
   @frontpage_calendar_id 1
 
@@ -26,19 +28,13 @@ defmodule Macs.Calendar do
     week_day = Timex.weekday(start_time, :sunday) # 1 = Sunday, 7 = Saturday
     year = start_date.year
 
-    time_fields = %{time_now: start_time,
-                    month: month, 
-                    month_day: month_day,
-                    week_day: week_day,
-                    year: year }
-
     date_str_maker = fn year, month, month_day ->
       Enum.join([year,
                  String.pad_leading("#{month}", 2, "0"),
                  String.pad_leading("#{month_day}", 2, "0")],
         "-")
     end
-    start_date_str = date_str_maker.(year, month, month_day)
+
     prev_start_date_str = case month do
                             1 -> date_str_maker.((year - 1), 12, month_day)
                             _ -> date_str_maker.(year, (month - 1), month_day)
@@ -55,10 +51,10 @@ defmodule Macs.Calendar do
 
     first_monday_n = month_day - (if week_day == 1 do 6 else week_day - 2 end)
 
-    {month, prev_year} = if first_monday_n < 1 do # calendar starts with the tail end of a month
-      {month - 1, year}
+    month = if first_monday_n < 1 do # calendar starts with the tail end of a month
+      month - 1
     else
-      {month, year}
+      month
     end
     {month, prev_year} = if month == 0 do # first month is last year
       {12, year - 1}
@@ -85,7 +81,7 @@ defmodule Macs.Calendar do
              day_blocks: []
             }
 
-    day_blocks = Enum.reduce(1..6, vars, fn row, vars ->
+    day_blocks = Enum.reduce(1..6, vars, fn _row_n, vars ->
       vars = Map.put(vars, :row_blocks, [])
       vars = Enum.reduce(1..7, vars, fn col, vars ->
         # left column
@@ -204,8 +200,6 @@ defmodule Macs.Calendar do
   def update_event(event, event_params) do
     event_cs = Event.create_event_changeset(event, event_params)
 
-    post_on_frontpage_calendar = Ecto.Changeset.get_change(event_cs, :post_on_frontpage_calendar)
-
     trans_op_res = Ecto.Multi.new()
     |> Ecto.Multi.update(:event, event_cs)
     |> then(fn multi ->
@@ -273,6 +267,9 @@ defmodule Macs.Calendar do
 
 
   def events_for_frontpage(current_start_date_str) do
+
+    # TODO user current_start_date_str!!!
+    
     calendar_id = @frontpage_calendar_id
     cals = from(c in Macs.Calendar.Calendar)
     |> where([c], c.id == ^calendar_id)

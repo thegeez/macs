@@ -4,6 +4,8 @@ defmodule MacsWeb.TopicController do
   alias Macs.Forum
   alias Macs.Forum.Topic
 
+  alias Macs.Postings
+
   def show_redirect_slug(conn, %{"topic_id" => topic_id} = params) do
     topic = Forum.get_topic!(topic_id)
 
@@ -15,7 +17,7 @@ defmodule MacsWeb.TopicController do
 
     %{post_tree: %{id: post_tree_id} = post_tree} = topic
 
-    root_posts = Macs.PostTree.root_posts_for_post_tree(post_tree_id, params)
+    root_posts = Postings.root_posts_for_post_tree(post_tree_id, params)
 
 
     if topic.hidden do

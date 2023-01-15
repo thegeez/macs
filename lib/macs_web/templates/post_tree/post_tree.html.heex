@@ -1,5 +1,5 @@
 <% # includes of post_tree.html should only explicitly pass in a changeset from an {:error, root_post_changeset} tuple
-   post_form_changeset = Map.get(@conn.assigns, :root_post_changeset, Ecto.Changeset.change(%Macs.Forum.Post{}, %{}))
+   post_form_changeset = Map.get(@conn.assigns, :root_post_changeset, Ecto.Changeset.change(%Macs.Postings.Post{}, %{}))
    allowed_to_post =
    cond do
      event = Map.get(@conn.assigns, :event) -> Macs.Calendar.Event.allowed_to_post_reply(event, @conn.assigns.current_user)

@@ -8,8 +8,12 @@ defmodule Macs.Forum do
 
   alias Macs.Forum.Topic
   alias Macs.Forum.TopicCategory
-  alias Macs.Forum.PostTree
-  alias Macs.Forum.Post
+
+  alias Macs.Postings
+
+  alias Macs.Postings.PostTree
+  alias Macs.Postings.Post
+
   alias Macs.Accounts.User
 
   def list_topics_for_category_paginate(category_id, params) do
@@ -110,9 +114,9 @@ defmodule Macs.Forum do
         category_refresh_stats(topic.topic_category_id)
 
         {:ok, post}
-        |> Macs.PostTree.after_root_post_inserted_actions
-        |> Macs.PostTree.after_post_inserted_actions
-        |> Macs.PostTree.after_post_change_actions
+        |> Postings.after_root_post_inserted_actions
+        |> Postings.after_post_inserted_actions
+        |> Postings.after_post_change_actions
         
         {:ok, topic}
       {:error, :topic, topic_changeset, _changes_so_far} ->

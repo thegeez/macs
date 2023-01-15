@@ -62,7 +62,7 @@ defmodule Macs.Forum.Topic do
     end
   end
 
-  def allowed_to_view(topic, user) do
+  def allowed_to_view(_topic, _user) do
     true
   end
 

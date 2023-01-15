@@ -29,7 +29,7 @@ defmodule MacsWeb.UserNotificationsController do
     {notifications, pagination} = Repo.paginate(notifications_query, params)
     notifications = Enum.map(notifications, fn notification ->
       if %{post: post} = notification do
-        Map.put(notification, :post, Macs.Forum.Post.render_text_to_markdown(post))
+        Map.put(notification, :post, Macs.Postings.Post.render_text_to_markdown(post))
       else
         notification
       end

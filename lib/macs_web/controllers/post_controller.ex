@@ -2,8 +2,11 @@ defmodule MacsWeb.PostController do
   use MacsWeb, :controller
 
   alias Macs.Forum.Topic
-  alias Macs.Forum.Post
-  alias Macs.Forum.PostTree
+
+  alias Macs.Postings
+
+  alias Macs.Postings.Post
+  alias Macs.Postings.PostTree
 
   alias Macs.Calendar.Event
 
@@ -39,10 +42,10 @@ defmodule MacsWeb.PostController do
 
   def locate(conn, %{"post_id" => post_id}) do
     # find the post in its context
-    post = Macs.PostTree.get_post_for_show!(post_id)
+    post = Postings.get_post_for_show!(post_id)
 
-    per_page = Macs.PostTree.post_tree_posts_per_page() # todo from params
-    page_n = Macs.PostTree.page_index_in_post_tree_for_post(post.post_tree_id, post.id, per_page)
+    per_page = Postings.post_tree_posts_per_page() # todo from params
+    page_n = Postings.page_index_in_post_tree_for_post(post.post_tree_id, post.id, per_page)
 
     page_params = if page_n == nil || page_n == 1 do [] else [page: page_n] end
 
@@ -53,7 +56,7 @@ defmodule MacsWeb.PostController do
 
 
   def show(conn, %{"post_id" => post_id}) do
-    post = Macs.PostTree.get_post_for_show!(post_id)
+    post = Postings.get_post_for_show!(post_id)
 
     # TODO make post is_hidden virtual field filled in get_post_for_show
     topic = post.post_tree.topic
@@ -90,7 +93,7 @@ defmodule MacsWeb.PostController do
                     "parent_post_id" => parent_post && parent_post.id,
                     "user" => user}
 
-    case Macs.PostTree.create_reply(post_params) do
+    case Postings.create_reply(post_params) do
       {:ok, post} ->
         conn
         |> put_flash(:info, "Comment created successfully")
@@ -108,7 +111,7 @@ defmodule MacsWeb.PostController do
   def allowed_to_post_reply(conn, _) do
     %{"parent_post_id" => parent_post_id} = conn.params
     user = conn.assigns.current_user
-    parent_post = Macs.PostTree.get_post_for_show!(parent_post_id)
+    parent_post = Postings.get_post_for_show!(parent_post_id)
 
     if !PostTree.allowed_to_post_reply_for_post(parent_post, user) do
       conn
@@ -137,7 +140,7 @@ defmodule MacsWeb.PostController do
 
     post_params = params["post"]
 
-    case Macs.PostTree.update_post(post, post_params) do
+    case Postings.update_post(post, post_params) do
       {:ok, post} ->
         to_url = Routes.post_path(conn, :show, post.id)
         conn
@@ -152,7 +155,7 @@ defmodule MacsWeb.PostController do
   def delete(conn, _params) do
     post = conn.assigns.post
 
-    {:ok, _post} = Macs.PostTree.delete_post(post)
+    {:ok, _post} = Postings.delete_post(post)
 
     conn
     |> put_flash(:info, "Comment deleted successfully")
@@ -162,7 +165,7 @@ defmodule MacsWeb.PostController do
 
   def allowed_to_edit_post(conn, _) do
     %{"post_id" => post_id} = conn.params
-    post = Macs.PostTree.get_post_for_show!(post_id)
+    post = Postings.get_post_for_show!(post_id)
 
     topic = post.post_tree.topic
     
@@ -191,10 +194,10 @@ defmodule MacsWeb.PostController do
                              "post_tree_id" => post_tree_id,
                              "user" => conn.assigns.current_user}
 
-    case Macs.PostTree.create_root_post(new_root_post_params, post_tree) do
+    case Postings.create_root_post(new_root_post_params, post_tree) do
       {:ok, post} ->
 
-        {page_n, per_page_n} = Macs.PostTree.last_page_for_post_tree_after_new_root_post(post_tree)
+        {page_n, per_page_n} = Postings.last_page_for_post_tree_after_new_root_post(post_tree)
         page_params = %{page: page_n, per_page: per_page_n}
 
         post = Map.put_new(post, :post_tree, post_tree)

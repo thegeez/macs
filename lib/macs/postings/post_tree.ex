@@ -1,18 +1,20 @@
-defmodule Macs.Forum.PostTree do
+defmodule Macs.Postings.PostTree do
   use Ecto.Schema
-  import Ecto.Changeset
+  # import Ecto.Changeset
 
-  alias Macs.Forum.{Topic, TopicCategory, Post}
-  alias Macs.Accounts.User
+  alias Macs.Forum.Topic
+  alias Macs.Postings.Post
 
-  alias Macs.Calendar.{Calendar, Event, CalendarEvent}
-  
+  alias Macs.Calendar.Calendar
+  alias Macs.Calendar.Event
+  #alias Macs.Calendar.CalendarEvent
+
   schema "post_trees" do
     field :root_post_count, :integer
 
     belongs_to :topic, Topic
     belongs_to :calendar, Calendar
-    belongs_to :calendar_event, CalendarEvent
+    # belongs_to :calendar_event, CalendarEvent # TODO
     belongs_to :event, Event
 
     has_many :posts, Post # could be done with :through post_trees

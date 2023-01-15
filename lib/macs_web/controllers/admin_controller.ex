@@ -5,6 +5,8 @@ defmodule MacsWeb.AdminController do
 
   alias Macs.Repo
 
+  alias Macs.Postings
+  
   import Ecto.Query
 
   def show(conn, _params) do
@@ -32,7 +34,7 @@ defmodule MacsWeb.AdminController do
     {reports, pagination} = Repo.paginate(reports_query, params, opts)
     reports = Enum.map(reports, fn report ->
       case report do
-        %{post: post} -> Map.put(report, :post, Macs.Forum.Post.render_text_to_markdown(post))
+        %{post: post} -> Map.put(report, :post, Macs.Postings.Post.render_text_to_markdown(post))
         _ -> report
       end
     end)
@@ -82,7 +84,7 @@ defmodule MacsWeb.AdminController do
     report = conn.assigns.report
     post = Repo.get!(Macs.Forum.Post, report.post_id)
 
-    {:ok, _post} = Macs.PostTree.delete_post(post)
+    {:ok, _post} = Postings.delete_post(post)
 
     conn = put_flash(conn, :info, "Deleted post #{post.id}")
     mark_handled(conn, params)
@@ -92,7 +94,7 @@ defmodule MacsWeb.AdminController do
     report = conn.assigns.report
     post = Repo.get!(Macs.Forum.Post, report.post_id)
 
-    {:ok, _post} = Macs.PostTree.undelete_post(post)
+    {:ok, _post} = Postings.undelete_post(post)
 
     conn
     |> put_flash(:info, "UnDeleted post #{post.id}")

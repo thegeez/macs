@@ -6,7 +6,6 @@ defmodule Macs.Notifications do
   import Ecto.Query, warn: false
   alias Macs.Repo
 
-  alias Macs.Forum.{Topic, Post}
   alias Macs.Accounts.User
 
   alias Macs.Util.Notification
@@ -27,7 +26,7 @@ defmodule Macs.Notifications do
 
       inserted_at = Macs.Util.naive_now()
 
-      notifications = Enum.map(Map.to_list(existing_username_user_id), fn {username, user_id} ->
+      notifications = Enum.map(Map.to_list(existing_username_user_id), fn {_username, user_id} ->
         Notification.changeset(%Notification{}, %{user_id: user_id,
                                                   post_id: post.id,
                                                   notification_type: "POST_MENTION"})

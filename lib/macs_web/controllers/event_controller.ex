@@ -5,8 +5,8 @@ defmodule MacsWeb.EventController do
   alias Macs.Calendar.Event
   alias Macs.Calendar.EventSlugChanged
 
-  alias Macs.Forum
-
+  alias Macs.Postings
+  
   plug :allowed_to_create_event when action in [:new_event, :create_event]
 
   plug :allowed_to_edit_event when action in [:edit,
@@ -24,7 +24,7 @@ defmodule MacsWeb.EventController do
 
       %{post_tree: %{id: post_tree_id} = post_tree} = event
 
-      root_posts = Macs.PostTree.root_posts_for_post_tree(post_tree_id, params)
+      root_posts = Postings.root_posts_for_post_tree(post_tree_id, params)
 
       render(conn, "show.html",
         event: event,
@@ -54,7 +54,7 @@ defmodule MacsWeb.EventController do
   end
 
   
-  def new_event(conn, params) do
+  def new_event(conn, _params) do
     changeset = Event.create_event_changeset(%Event{}, %{})
     |> Ecto.Changeset.change(%{post_on_frontpage_calendar: true})
     
@@ -69,8 +69,7 @@ defmodule MacsWeb.EventController do
     event_params = Map.put(event_params, "created_by_user_id", conn.assigns.current_user.id)
 
     case Calendar.create_event(event_params) do
-      {:ok, event} ->
-        #text(conn, "TODO post ok #{inspect(event)}")
+      {:ok, _event} ->
         redirect(conn, to: Routes.profile_path(conn, :show, conn.assigns.current_user.username))
       {:error, changeset} ->
         render(conn, "new.html",
@@ -103,7 +102,7 @@ defmodule MacsWeb.EventController do
 
 
 
-  def edit(conn, %{"event_slug" => _event_slug} = params) do
+  def edit(conn, %{"event_slug" => _event_slug}) do
     event = conn.assigns.event
 
     changeset = Ecto.Changeset.change(event)
@@ -133,32 +132,34 @@ defmodule MacsWeb.EventController do
     end
   end
 
-  def join_perform(conn, %{"event_slug" => event_slug} = params) do
+  def join_perform(conn, %{"event_slug" => event_slug}) do
     event = Macs.Repo.get_by!(Event, slug: event_slug)
 
-    %{id: user_id} = user = conn.assigns.current_user
+    %{id: _user} = user = conn.assigns.current_user
+
+    if is_nil(user) do raise "Not allowed" end
 
     redirect_url = Routes.event_path(conn, :show, event.slug)
-    
+
     case Calendar.join_perform_event(event, user) do
-      {:ok, event} ->
+      {:ok, _event} ->
         conn
         |> put_flash(:info, "Added the event to your calendar as a performer")
         |> redirect(to: redirect_url)
-      {:error, %Ecto.Changeset{} = changeset} ->
+      {:error, %Ecto.Changeset{} = _changeset} ->
         conn
         |> put_flash(:error, "Could not add the event to your calendar as a performer")
         |> redirect(to: redirect_url)
     end
   end
 
-  def unjoin_event(conn, %{"event_slug" => event_slug} = params) do
+  def unjoin_event(conn, %{"event_slug" => event_slug}) do
     event = Macs.Repo.get_by!(Event, slug: event_slug)
 
-    %{id: user_id} = user = conn.assigns.current_user
+    %{id: _user} = user = conn.assigns.current_user
 
     redirect_url = Routes.event_path(conn, :show, event.slug)
-    
+
     case Calendar.unjoin_event(event, user) do
       {1, _} ->
         conn
