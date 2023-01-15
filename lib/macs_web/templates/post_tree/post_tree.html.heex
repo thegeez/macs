@@ -1,16 +1,17 @@
-<% post_form_changeset = Map.get(@conn.assigns,:root_post_changeset, Ecto.Changeset.change(%Macs.Forum.Post{}, %{}))
+<% # includes of post_tree.html should only explicitly pass in a changeset from an {:error, root_post_changeset} tuple
+   post_form_changeset = Map.get(@conn.assigns, :root_post_changeset, Ecto.Changeset.change(%Macs.Forum.Post{}, %{}))
    allowed_to_post =
-   # todo also topic etc.
-   if event = Map.get(@conn.assigns, :event) do
-   Macs.Calendar.Event.allowed_to_post_reply(event, @conn.assigns.current_user)
-   else
-   false
-   end%>
+   cond do
+     event = Map.get(@conn.assigns, :event) -> Macs.Calendar.Event.allowed_to_post_reply(event, @conn.assigns.current_user)
+     topic = Map.get(@conn.assigns, :topic) -> Macs.Forum.Topic.allowed_to_post_reply(topic, @conn.assigns.current_user)
+     true -> false
+   end
+   %>
 <%= if allowed_to_post do %>
 <%= render MacsWeb.PostView, "_post_form.html",
     conn: @conn,
     post_form_changeset: post_form_changeset,
-    post_form_action: @post_form_action %>
+    post_form_action: Routes.post_path(@conn, :create_root_post, @post_tree.id) %>
 
 <% else %>
 <textarea disabled="disabled">Login or register to post</textarea>

@@ -124,8 +124,6 @@ defmodule MacsWeb.Router do
     post "/:event_slug/perform", EventController, :join_perform
     post "/:event_slug/unjoin", EventController, :unjoin_event
 
-    post "/:event_slug/create-root-post", EventController, :create_root_post
-
   end
 
   scope "/forum", MacsWeb do
@@ -145,7 +143,6 @@ defmodule MacsWeb.Router do
     put "/topics/:topic_id/edit", TopicController, :update
 
     get "/topics/:topic_id/:topic_slug", TopicController, :show
-    post "/topics/:topic_id/:topic_slug", TopicController, :create_root_post
 
     get "/posts/:post_id", PostController, :show
     delete "/posts/:post_id", PostController, :delete
@@ -156,6 +153,8 @@ defmodule MacsWeb.Router do
     get "/posts/:parent_post_id/new-reply", PostController, :new_reply
     post "/posts/:parent_post_id/new-reply", PostController, :create_reply
 
+    post "/post_tree/:post_tree_id/create-root-post", PostController, :create_root_post
+    
   end
 
   scope "/report", MacsWeb do

@@ -151,7 +151,7 @@ defmodule Macs.Util do
     try do
       String.to_integer(params["per_page"])
     rescue
-      _ -> Macs.Forum.post_tree_posts_per_page()
+      _ -> Macs.PostTree.post_tree_posts_per_page()
     end
   end
 

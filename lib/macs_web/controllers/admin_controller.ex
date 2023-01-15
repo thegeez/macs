@@ -21,7 +21,7 @@ defmodule MacsWeb.AdminController do
                                                                                   reporting_user: ^user_query])
 
     reports_query = case params do
-                      %{"unhandled" => unhandled} -> where(reports_query, [r], is_nil(r.handled_user_id))
+                      %{"unhandled" => _unhandled} -> where(reports_query, [r], is_nil(r.handled_user_id))
                       _ -> reports_query
                     end
 
@@ -52,25 +52,25 @@ defmodule MacsWeb.AdminController do
     assign(conn, :report, report)
   end
 
-  def mark_handled(conn, %{"report_id" => report_id} = params) do
+  def mark_handled(conn, %{"report_id" => _report_id}) do
     report = conn.assigns.report
-    
+
     %{id: current_user_id} = conn.assigns.current_user
 
     changeset = Ecto.Changeset.change(report, %{handled_user_id: current_user_id})
-    {:ok, report} = Repo.update(changeset)
-    
+    {:ok, _report} = Repo.update(changeset)
+
     #text(conn, "Hello report #{inspect(report)} and params: #{inspect(params)}")
     conn
     |> put_flash(:info, "Report marked as handled")
     |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
   end
 
-  def mark_unhandled(conn, %{"report_id" => report_id} = params) do
+  def mark_unhandled(conn, %{"report_id" => _report_id}) do
     report = conn.assigns.report
 
     changeset = Ecto.Changeset.change(report, %{handled_user_id: nil})
-    {:ok, report} = Repo.update(changeset)
+    {:ok, _report} = Repo.update(changeset)
 
     conn
     |> put_flash(:info, "Report unmarked as handled")
@@ -78,28 +78,28 @@ defmodule MacsWeb.AdminController do
   end
 
 
-  def delete_post_mark_handled(conn, %{"report_id" => report_id} = params) do
+  def delete_post_mark_handled(conn, %{"report_id" => _report_id} = params) do
     report = conn.assigns.report
     post = Repo.get!(Macs.Forum.Post, report.post_id)
 
-    {:ok, _post} = Macs.Forum.delete_post(post)
+    {:ok, _post} = Macs.PostTree.delete_post(post)
 
     conn = put_flash(conn, :info, "Deleted post #{post.id}")
     mark_handled(conn, params)
   end
 
-  def undelete_post(conn, %{"report_id" => report_id} = params) do
+  def undelete_post(conn, %{"report_id" => _report_id}) do
     report = conn.assigns.report
     post = Repo.get!(Macs.Forum.Post, report.post_id)
 
-    {:ok, _post} = Macs.Forum.undelete_post(post)
+    {:ok, _post} = Macs.PostTree.undelete_post(post)
 
     conn
     |> put_flash(:info, "UnDeleted post #{post.id}")
     |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
   end
 
-  def block_user_mark_handled(conn, %{"report_id" => report_id} = params) do
+  def block_user_mark_handled(conn, %{"report_id" => _report_id} = params) do
     report = conn.assigns.report
     user = Repo.get!(Macs.Accounts.User, report.user_id)
 
@@ -108,7 +108,7 @@ defmodule MacsWeb.AdminController do
     mark_handled(conn, params)
   end
 
-  def unblock_user(conn, %{"report_id" => report_id} = params) do
+  def unblock_user(conn, %{"report_id" => _report_id}) do
     report = conn.assigns.report
     user = Repo.get!(Macs.Accounts.User, report.user_id)
 
