@@ -6,12 +6,22 @@ defmodule Macs.Calendar.CalendarEvent do
   alias Macs.Calendar.{Calendar, Event}
 
   @ref_types %{root: "ROOT",
-               join_perform: "JOIN_PERFORM"} # maybe later "EMBED | SHARE etc"
+               attend_perform: "ATTEND_PERFORM"} # maybe later "EMBED | SHARE etc"
+
+  @ref_type_str_to_kw Map.new(@ref_types, fn {k,v} -> {v, k} end)
+
+  #higher is prefered
+  @ref_type_order %{attend_perform: 50,
+                    root: 0}
 
   def ref_types do
     @ref_types
   end
-  
+
+  def ref_type_score(calendar_event) do
+    @ref_type_order[@ref_type_str_to_kw[calendar_event.ref_type]] || 0
+  end
+
   @primary_key false
   schema "calendars_events" do
     belongs_to :calendar, Calendar
@@ -26,8 +36,6 @@ defmodule Macs.Calendar.CalendarEvent do
   def changeset(struct, params \\ %{}) do
     params = Map.put_new(params, if params[:event_id] do :ref_type else "ref_type" end, @ref_types.root)
 
-    # TODODODOD replace ROOT
-    
     struct
     |> cast(params, [:calendar_id, :user_id, :event_id, :ref_type])
     |> validate_inclusion(:ref_type, Map.values(@ref_types))

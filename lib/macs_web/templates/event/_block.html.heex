@@ -1,11 +1,14 @@
 <div class="event_block">
+  <%= if anchor = Map.get(@event, :first_in_day_anchor, nil) do %>
+  <a name={anchor}></a>
+  <% end %>
   <%= calendar_event = Map.get(@event, :calendar_event) && @event.calendar_event
       if calendar_event do %>
-  <div class="event_join_bar">
-  <%= if calendar_event.ref_type == "JOIN_PERFORM" do %>
+  <div class="event_attend_bar">
+  <%= if calendar_event.ref_type == Macs.Calendar.CalendarEvent.ref_types[:attend_perform] do %>
   <%= calendar_event.user.username %> is performing at:
   <%= if calendar_event.user.username == (@conn.assigns.current_user && @conn.assigns.current_user.username) do %>
-  <%= button "Unjoin", to: Routes.event_path(@conn, :unjoin_event, @event.slug), method: :post, style: "float: right" %>
+  <%= button "Unjoin", to: Routes.event_path(@conn, :unattend_event, @event.slug), method: :post, style: "float: right" %>
   <% end %>
   <% end %>
   </div>
@@ -34,7 +37,7 @@
   <div class="event_toolbar">
     <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
         if current_user_id do %>
-        <%= button "Share event as performer", to: Routes.event_path(@conn, :join_perform, @event.slug), method: :post %>
+        <%= button "Share event as performer", to: Routes.event_path(@conn, :attend_perform, @event.slug), method: :post %>
     <% end %>
     <%= button "One", to: "/" %>
     Performing!

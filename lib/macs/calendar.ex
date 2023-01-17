@@ -28,22 +28,16 @@ defmodule Macs.Calendar do
     week_day = Timex.weekday(start_time, :sunday) # 1 = Sunday, 7 = Saturday
     year = start_date.year
 
-    date_str_maker = fn year, month, month_day ->
-      Enum.join([year,
-                 String.pad_leading("#{month}", 2, "0"),
-                 String.pad_leading("#{month_day}", 2, "0")],
+    date_str_maker = fn date_t ->
+      Enum.join([date_t.year,
+                 String.pad_leading("#{date_t.month}", 2, "0"),
+                 String.pad_leading("#{date_t.day}", 2, "0")],
         "-")
     end
 
-    prev_start_date_str = case month do
-                            1 -> date_str_maker.((year - 1), 12, month_day)
-                            _ -> date_str_maker.(year, (month - 1), month_day)
-                          end
+    prev_start_date_str = date_str_maker.(Timex.shift(start_date, months: -1))
 
-    next_start_date_str = case month do
-                            12 -> date_str_maker.((year + 1), 1, month_day)
-                            _ -> date_str_maker.(year, (month + 1), month_day)
-                          end
+    next_start_date_str = date_str_maker.(Timex.shift(start_date, months: 1))
 
     today_time = Timex.now(default_tz) |> Timex.to_date
     today_month = today_time.month
@@ -160,6 +154,14 @@ defmodule Macs.Calendar do
       }
   end
 
+  def event_links(events) do
+    # event.event_date
+    # %{"MM-DD" => event.slug}
+    Enum.reduce(events, %{}, fn event, acc ->
+      event_date_key = String.pad_leading("#{event.event_date.month}", 2, "0") <> "-" <> String.pad_leading("#{event.event_date.day}", 2, "0")
+      Map.put(acc, event_date_key, event_date_key)
+    end)
+  end
 
 
   def create_event(event_params) do
@@ -265,28 +267,83 @@ defmodule Macs.Calendar do
     end
   end
 
+  defp calendar_start_end_date(current_start_date_str) do
+    current_start_date = if current_start_date_str do
+      current_start_date_str_iso = "#{current_start_date_str}T00:00:00.000Z"
+
+      {:ok, current_start_date} = NaiveDateTime.from_iso8601(current_start_date_str_iso)
+      current_start_date
+    else
+      NaiveDateTime.utc_now()
+    end
+    monday_start = Timex.beginning_of_week(current_start_date, :mon)
+    |> Timex.beginning_of_day
+
+    end_date = Timex.shift(monday_start, weeks: 6) # the monday after the six weeks on the calendar
+
+    {monday_start, end_date}
+  end
+
+  defp add_first_event_of_day(events) do
+    # events are ordered by date & time already
+    events
+    |> Enum.chunk_by(fn event ->
+      event.event_date
+    end)
+    |> Enum.flat_map(fn events_by_datetime ->
+      [he | tles] = events_by_datetime
+      anchor = Enum.map_join([he.event_date.month, he.event_date.day], "-", fn i -> String.pad_leading("#{i}", 2, "0") end)
+      he = Map.put(he, :first_in_day_anchor, anchor)
+      [he | tles]
+    end)
+  end
 
   def events_for_frontpage(current_start_date_str) do
+    {monday_start, end_date} = calendar_start_end_date(current_start_date_str)
 
-    # TODO user current_start_date_str!!!
-    
     calendar_id = @frontpage_calendar_id
-    cals = from(c in Macs.Calendar.Calendar)
+    events = from(c in Macs.Calendar.Calendar)
     |> where([c], c.id == ^calendar_id)
-    |> join(:left, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
-    |> join(:left, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
+    |> join(:inner, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
+    |> join(:inner, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
+    |> where([c, ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date)
+    |> order_by([c, ce, e], [asc: e.event_date, asc: e.start_time])
     |> select([c, ce, e], {e, ce.ref_type, c.id})
     |> Macs.Repo.all()
     |> Enum.map(fn {ev, _ce_ref_type, cid} -> if ev do
       Map.put(ev, :temp_calendar_id, cid)
     end
     end)
-    |> Enum.filter(fn e -> e end)
+    |> add_first_event_of_day
 
-    require Logger
-    Logger.warn("cals #{inspect(cals)} #{calendar_id}")
+    events
+  end
 
-    cals
+
+  def events_for_profile(current_start_date_str, user_id) do
+
+    {monday_start, end_date} = calendar_start_end_date(current_start_date_str)
+
+    events = from(ce in Macs.Calendar.CalendarEvent)
+    |> where([ce], ce.user_id == ^user_id)
+    |> join(:inner, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
+    |> where([ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date)
+    |> join(:inner, [ce, e], u in Macs.Accounts.User, on: ce.user_id == u.id)
+    |> select([ce, e, u], {ce, e, u.username})
+    # also order on id to keep e1 ROOT, e1 ATTEND_PERFORM, e2 ROOT in order by e.id when all at same date&time
+    |> order_by([ce, e, u], [asc: e.event_date, asc: e.start_time, asc: e.id])
+    |> Macs.Repo.all()
+    # can't get this to work with a distinct on clause, therefore server side in code
+    # when user has multiple calendar event, keep only the most interesting one (user performing more interesting than attending etc.)
+    |> Enum.chunk_by(fn {ce, e, u} -> e.id end)
+    |> Enum.map(fn by_e ->
+      Enum.max_by(by_e, fn {ce, e, u} -> Macs.Calendar.CalendarEvent.ref_type_score(ce) end)
+    end)
+    |> Enum.map(fn {ce, e, username} ->
+      ce = if ce && username do Map.put(ce, :user, %Macs.Accounts.User{username: username}) else ce end
+      Map.put(e, :calendar_event, ce)
+    end)
+    |> add_first_event_of_day
   end
 
   def event_fill_post_on_frontpage_calendar(event) do
@@ -298,15 +355,15 @@ defmodule Macs.Calendar do
     Map.put(event, :post_on_frontpage_calendar, post_on_frontpage_calendar)
   end
 
-  def join_perform_event(event, user) do
+  def attend_perform_event(event, user) do
     calendar_event_cs = CalendarEvent.changeset(%CalendarEvent{}, %{event_id: event.id,
                                                                     user_id: user.id,
-                                                                    ref_type: CalendarEvent.ref_types.join_perform
+                                                                    ref_type: CalendarEvent.ref_types.attend_perform
                                                                    })
     Repo.insert(calendar_event_cs, on_conflict: :nothing)
   end
 
-  def unjoin_event(event, user) do
+  def unattend_event(event, user) do
     event_id = event.id
     user_id = user.id
     calendar_event_q = (from ce in CalendarEvent, where: ce.event_id == ^event_id and ce.user_id == ^user_id)

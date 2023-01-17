@@ -4,7 +4,7 @@ defmodule Macs.Util.Notification do
 
   alias Macs.Accounts.User
   alias Macs.Forum.Topic
-  alias Macs.Forum.Post
+  alias Macs.Postings.Post
 
   @notification_types ["POST_MENTION"]
   

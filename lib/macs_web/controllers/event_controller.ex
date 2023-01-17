@@ -132,7 +132,7 @@ defmodule MacsWeb.EventController do
     end
   end
 
-  def join_perform(conn, %{"event_slug" => event_slug}) do
+  def attend_perform(conn, %{"event_slug" => event_slug}) do
     event = Macs.Repo.get_by!(Event, slug: event_slug)
 
     %{id: _user} = user = conn.assigns.current_user
@@ -141,7 +141,7 @@ defmodule MacsWeb.EventController do
 
     redirect_url = Routes.event_path(conn, :show, event.slug)
 
-    case Calendar.join_perform_event(event, user) do
+    case Calendar.attend_perform_event(event, user) do
       {:ok, _event} ->
         conn
         |> put_flash(:info, "Added the event to your calendar as a performer")
@@ -153,14 +153,14 @@ defmodule MacsWeb.EventController do
     end
   end
 
-  def unjoin_event(conn, %{"event_slug" => event_slug}) do
+  def unattend_event(conn, %{"event_slug" => event_slug}) do
     event = Macs.Repo.get_by!(Event, slug: event_slug)
 
     %{id: _user} = user = conn.assigns.current_user
 
     redirect_url = Routes.event_path(conn, :show, event.slug)
 
-    case Calendar.unjoin_event(event, user) do
+    case Calendar.unattend_event(event, user) do
       {1, _} ->
         conn
         |> put_flash(:info, "Removed you from the event")

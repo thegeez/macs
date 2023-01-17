@@ -4,7 +4,7 @@ defmodule Macs.Util.Report do
 
   alias Macs.Accounts.User
   alias Macs.Forum.Topic
-  alias Macs.Forum.Post
+  alias Macs.Postings.Post
 
   schema "reports" do
     belongs_to :reporting_user, User

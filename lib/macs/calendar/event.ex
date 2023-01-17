@@ -2,7 +2,7 @@ defmodule Macs.Calendar.Event do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias Macs.Forum.PostTree
+  alias Macs.Postings.PostTree
   alias Macs.Accounts.User
   alias Macs.Calendar.{Calendar, CalendarEvent}
 

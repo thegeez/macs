@@ -15,7 +15,7 @@ defmodule Macs.Repo.Migrations.CreateEvents do
       add :title, :string, size: 160, null: false
       add :slug, :string, size: 160, null: false
 
-      add :body, :string
+      add :body, :text
 
       add :location, :string
 

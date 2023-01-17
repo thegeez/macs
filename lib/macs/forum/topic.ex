@@ -2,7 +2,9 @@ defmodule Macs.Forum.Topic do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias Macs.Forum.{TopicCategory, Post, PostTree}
+  alias Macs.Forum.TopicCategory
+  alias Macs.Postings.Post
+  alias Macs.Postings.PostTree
   alias Macs.Accounts.User
   
   schema "topics" do

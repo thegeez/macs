@@ -13,6 +13,12 @@ Calendar
 <%= link "Create an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
 <% end %>
 
+  <%= render MacsWeb.CalendarView, "calendar.html",
+      conn: @conn,
+      calendar: @calendar
+      %>
+
+
 <%= for event <- @events do %>
     <%= render MacsWeb.EventView, "_block.html", conn: @conn, event: event %>
     <%= event.calendar_event.ref_type %>
