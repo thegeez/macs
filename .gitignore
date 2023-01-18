@@ -26,7 +26,7 @@ macs-*.tar
 /priv/static/assets/*
 /priv/static/assets/**
 !/priv/static/assets/macs.js
-
+!/priv/static/assets/htmx.min.js
 
 # Ignore digested assets cache.
 /priv/static/cache_manifest.json

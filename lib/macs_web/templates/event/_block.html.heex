@@ -51,7 +51,18 @@
   </div>
   <%= if calendar_event && (calendar_event.ref_type == Macs.Calendar.CalendarEvent.ref_types[:attend_perform]) do %>
   <div>
-    <%= link "#{calendar_event.post_count} comments for attending", to: Routes.post_path(@conn, :show_post_tree, calendar_event.post_tree.id)   %>
+    <div id="inline_comments_wrap">
+      <a href=""
+         onclick="htmx.removeClass(event.srcElement.parentNode.children[1], 'link_hide'); htmx.addClass(event.srcElement, 'link_hide'); htmx.remove(event.srcElement.parentNode.children[2]); event.stopPropagation(); event.preventDefault();"
+         class="link_hide">Hide <%= calendar_event.post_count %> comments</a>
+    <%= link "Show #{calendar_event.post_count} comments", to: Routes.post_path(@conn, :show_post_tree, calendar_event.post_tree.id),
+        id: "comment_toggle",
+        onclick: "htmx.addClass(event.srcElement,'link_hide'); htmx.removeClass(event.srcElement.parentNode.children[0], 'link_hide')",
+        data: ["hx-swap": "afterend",
+        "hx-indicator": "closest div",
+        "hx-get": Routes.post_path(@conn, :show_post_tree, calendar_event.post_tree.id)] %>
+    <div class="spinner">Loading...</div>
+    </div>
   </div>
   <% end %>
 

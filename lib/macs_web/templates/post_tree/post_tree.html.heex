@@ -1,3 +1,4 @@
+<div id="post_tree">
 <% # includes of post_tree.html should only explicitly pass in a changeset from an {:error, root_post_changeset} tuple
    post_form_changeset = Map.get(@conn.assigns, :root_post_changeset, Ecto.Changeset.change(%Macs.Postings.Post{}, %{}))
    allowed_to_post =
@@ -36,3 +37,4 @@
 <script>
   window.onload = runEnhance();
 </script>
+</div>

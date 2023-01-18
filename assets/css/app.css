@@ -401,3 +401,14 @@ table.calendar td {
 .event_block .event_toolbar button {
     margin-bottom: 0;
 }
+
+a.link_hide {
+    display: none;
+}
+
+#inline_comments_wrap .spinner {
+    display: none;
+}
+#inline_comments_wrap.htmx-request .spinner {
+    display: block;
+}

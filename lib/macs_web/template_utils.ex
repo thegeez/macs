@@ -16,4 +16,21 @@ defmodule MacsWeb.TemplateUtils do
       content
     end
   end
+
+  def link_hx(name, attrs) do
+    {:data, data} = List.keyfind(attrs, :data, 0, {:data, []})
+
+    hx_target = List.keyfind(data, :"hx-target", 0)
+
+    if hx_target do
+      {:to, to} = List.keyfind(attrs, :to, 0)
+
+      data = data ++ ["hx-get": to]
+
+      link name, attrs ++ [data: data]
+    else
+      link name, attrs
+    end
+
+  end
 end

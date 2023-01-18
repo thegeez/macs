@@ -199,11 +199,23 @@ defmodule MacsWeb.PostController do
                              "post_tree_id" => post_tree_id,
                              "user" => conn.assigns.current_user}
 
+
+    
     case Postings.create_root_post(new_root_post_params, post_tree) do
       {:ok, post, page_params} ->
-        conn
+
+        hx_request = List.keyfind(conn.req_headers, "hx-request", 0)
+
+        conn = conn
         |> put_flash(:info, "Comment added successfully.")
-        |> redirect(to: Routes.post_path(conn, :show, post_tree.id, page_params))
+
+        to_url = if hx_request do
+          conn
+          |> redirect(to: Routes.post_path(conn, :show_post_tree, post_tree.id, page_params))
+        else
+          conn
+          |> redirect(to: Routes.post_path(conn, :show, post_tree.id, page_params))
+        end
 
       {:error, root_post_changeset} ->
 
@@ -243,15 +255,30 @@ defmodule MacsWeb.PostController do
   end
 
   def show_post_tree(conn, %{"post_tree_id" => post_tree_id} = params) do
+    hx_request = List.keyfind(conn.req_headers, "hx-request", 0)
+
     post_tree = Macs.Repo.get!(Macs.Postings.PostTree, post_tree_id)
 
     %{id: post_tree_id} = post_tree
-    
+
     root_posts = Postings.root_posts_for_post_tree(post_tree_id, params)
-    
+
+    require Logger
+    Logger.warn("conn keys #{inspect(conn.req_headers)}")
+
+    conn = if hx_request do
+      conn
+      |> put_layout(false)
+      |> put_root_layout(false)
+
+    else
+      conn
+    end
+
     conn
     |> put_view(MacsWeb.PostTreeView)
     |> render("post_tree.html",
+    hx_request: hx_request,
     post_tree: post_tree,
     root_posts: root_posts,
     post_form_action: Routes.post_path(conn, :create_root_post, post_tree_id, Map.take(conn.query_params, ["page", "per_page"]))
