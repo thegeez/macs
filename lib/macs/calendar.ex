@@ -35,9 +35,9 @@ defmodule Macs.Calendar do
         "-")
     end
 
-    prev_start_date_str = date_str_maker.(Timex.shift(start_date, months: -1))
+    prev_start_date_str = date_str_maker.(Timex.shift(start_date, weeks: -4))
 
-    next_start_date_str = date_str_maker.(Timex.shift(start_date, months: 1))
+    next_start_date_str = date_str_maker.(Timex.shift(start_date, weeks: 4))
 
     today_time = Timex.now(default_tz) |> Timex.to_date
     today_month = today_time.month
@@ -329,18 +329,20 @@ defmodule Macs.Calendar do
     |> join(:inner, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
     |> where([ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date)
     |> join(:inner, [ce, e], u in Macs.Accounts.User, on: ce.user_id == u.id)
-    |> select([ce, e, u], {ce, e, u.username})
+    |> join(:left, [ce, e, u], pt in Macs.Postings.PostTree, on: pt.calendar_event_id == ce.id)
+    |> select([ce, e, u, pt], {ce, e, u.username, pt})
     # also order on id to keep e1 ROOT, e1 ATTEND_PERFORM, e2 ROOT in order by e.id when all at same date&time
-    |> order_by([ce, e, u], [asc: e.event_date, asc: e.start_time, asc: e.id])
+    |> order_by([ce, e, u, pt], [asc: e.event_date, asc: e.start_time, asc: e.id])
     |> Macs.Repo.all()
     # can't get this to work with a distinct on clause, therefore server side in code
     # when user has multiple calendar event, keep only the most interesting one (user performing more interesting than attending etc.)
-    |> Enum.chunk_by(fn {ce, e, u} -> e.id end)
+    |> Enum.chunk_by(fn {ce, e, u, pt} -> e.id end)
     |> Enum.map(fn by_e ->
-      Enum.max_by(by_e, fn {ce, e, u} -> Macs.Calendar.CalendarEvent.ref_type_score(ce) end)
+      Enum.max_by(by_e, fn {ce, e, u, pt} -> Macs.Calendar.CalendarEvent.ref_type_score(ce) end)
     end)
-    |> Enum.map(fn {ce, e, username} ->
+    |> Enum.map(fn {ce, e, username, pt} ->
       ce = if ce && username do Map.put(ce, :user, %Macs.Accounts.User{username: username}) else ce end
+      ce = if ce && pt do Map.put(ce, :post_tree, pt) else ce end
       Map.put(e, :calendar_event, ce)
     end)
     |> add_first_event_of_day
@@ -360,7 +362,13 @@ defmodule Macs.Calendar do
                                                                     user_id: user.id,
                                                                     ref_type: CalendarEvent.ref_types.attend_perform
                                                                    })
-    Repo.insert(calendar_event_cs, on_conflict: :nothing)
+
+    Ecto.Multi.new()
+    |> Ecto.Multi.insert(:calendar_event, calendar_event_cs, on_conflict: :nothing)
+    |> Ecto.Multi.insert(:post_tree_calendar_event, fn %{calendar_event: calendar_event} ->
+      Ecto.Changeset.change(%PostTree{}, %{calendar_event_id: calendar_event.id})
+    end, on_conflict: :nothing)
+    |> Repo.transaction()
   end
 
   def unattend_event(event, user) do

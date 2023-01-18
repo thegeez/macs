@@ -20,7 +20,8 @@ words_get = fn -> Agent.get(words_pid, fn w -> w end) end
 
 File.open(dict_file, [:read], fn file ->
   IO.stream(file, :line)
-  # |> Enum.take(100)
+  |> Enum.drop(500)
+  |> Enum.take(100)
   |> Enum.map(fn word ->
     counter_inc.()
     words_add.(word)
@@ -87,16 +88,18 @@ defmodule FS do
 
     for i <- 0..num_posts do
       poster = Enum.random(users)
+
+      IO.puts("poster: #{inspect(poster)}")
+      
       post = if post_depth == 0 do
-        {:ok, post} = Macs.Forum.create_root_post(
+        {:ok, post} = Macs.Postings.create_root_post(
           %{"post_tree_id" => post_tree.id,
             "text" => make_sentence(words, 7 + :rand.uniform(6)),
             "user" => poster
-          }
-        )
+          }, post_tree)
         post
       else
-        {:ok, post} = Macs.Forum.create_reply(
+        {:ok, post} = Macs.Postings.create_reply(
           %{"post_tree_id" => post_tree.id,
             "text" => make_sentence(words, 7 + :rand.uniform(6)),
             "parent_post_id" => parent_post && parent_post.id,
@@ -120,9 +123,16 @@ defmodule FS do
 end
 
 # http://localhost:4000/forum/topics/10/the_sixth_topic
-topic_id = 36 # 10
-topic = Macs.Forum.get_topic_for_show!(topic_id)
-post_tree = topic.post_tree
+# topic_id = 36 # 10
+# topic = Macs.Forum.get_topic_for_show!(topic_id)
+# post_tree = topic.post_tree
+# calender_event = Macs.Repo.get(Macs.Calendar.CalendarEvent, 155)
+# |> Macs.Repo.preload([:post_tree])
+# post_tree = calender_event.post_tree
+
+event = Macs.Repo.get(Macs.Calendar.Event, 63)
+|> Macs.Repo.preload([:post_tree])
+post_tree = event.post_tree
 
 FS.add_posts(words, users, post_tree)
 

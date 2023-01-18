@@ -3,7 +3,10 @@ defmodule Macs.Calendar.CalendarEvent do
   import Ecto.Changeset
 
   alias Macs.Accounts.User
-  alias Macs.Calendar.{Calendar, Event}
+  alias Macs.Calendar.Calendar
+  alias Macs.Calendar.Event
+
+  alias Macs.Postings.PostTree
 
   @ref_types %{root: "ROOT",
                attend_perform: "ATTEND_PERFORM"} # maybe later "EMBED | SHARE etc"
@@ -22,13 +25,17 @@ defmodule Macs.Calendar.CalendarEvent do
     @ref_type_order[@ref_type_str_to_kw[calendar_event.ref_type]] || 0
   end
 
-  @primary_key false
   schema "calendars_events" do
     belongs_to :calendar, Calendar
     belongs_to :user, User
     belongs_to :event, Event
 
     field :ref_type, :string
+
+    # for attending events
+    field :post_count, :integer
+
+    has_one :post_tree, PostTree
 
     timestamps()
   end
@@ -44,4 +51,8 @@ defmodule Macs.Calendar.CalendarEvent do
     |> unique_constraint(:notification_unique, name: :calendar_event_unique)
   end
 
+
+  def allowed_to_post_reply(calendar_event, user) do
+    true
+  end
 end

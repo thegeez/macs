@@ -4,14 +4,15 @@
    cond do
      event = Map.get(@conn.assigns, :event) -> Macs.Calendar.Event.allowed_to_post_reply(event, @conn.assigns.current_user)
      topic = Map.get(@conn.assigns, :topic) -> Macs.Forum.Topic.allowed_to_post_reply(topic, @conn.assigns.current_user)
-     true -> false
+     calendar_event = Map.get(@conn.assigns, :calendar_event) -> Macs.Calendar.CalendarEvent.allowed_to_post_reply(calendar_event, @conn.assigns.current_user)
+     true -> Macs.Postings.PostTree.allowed_to_post_for_post_tree(@post_tree, @conn.assigns.current_user)
    end
    %>
 <%= if allowed_to_post do %>
 <%= render MacsWeb.PostView, "_post_form.html",
     conn: @conn,
     post_form_changeset: post_form_changeset,
-    post_form_action: Routes.post_path(@conn, :create_root_post, @post_tree.id) %>
+    post_form_action: @post_form_action  %>
 
 <% else %>
 <textarea disabled="disabled">Login or register to post</textarea>
@@ -22,7 +23,7 @@
 <%= render(MacsWeb.PostTreeView, "pagination.html", conn: @conn, post_tree: @post_tree)  %>
 
 <%= if length(@root_posts) == 0 do %>
-No posts
+<br/>No posts<br/>
 <% else %>
 <%= for post <- @root_posts do %>
     <%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: post, allowed_to_post: allowed_to_post)  %>

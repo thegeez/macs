@@ -15,10 +15,23 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.post_pa
 <% end # end of event
    %>
 
+<%= if calendar_event = @post.post_tree.calendar_event do %>
+<% profile_username = calendar_event.user.username
+   event = calendar_event.event %>
+Viewing a calendar event for user: <%= link profile_username, to: Routes.profile_path(@conn, :show, profile_username) %> on event: <%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %>
+
+in the <%= link "comment section", to: Routes.event_path(@conn, :show_calendar_event_post_tree, event.slug, calendar_event.id) %>
+
+<% end # end of calendar_event
+   %>
+
 
 <%= if parent_post_id = @post.parent_post_id do %>
  - <%= link "Parent post", to: Routes.post_path(@conn, :show, parent_post_id) %>
 <% end %>
+
+
+
 
 <%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: @post) %>
 

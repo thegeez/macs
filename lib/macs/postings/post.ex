@@ -36,8 +36,9 @@ defmodule Macs.Postings.Post do
    
   end
 
-  def topic_root_post_changeset(post,attrs) do
-    # any root post without an parent_post_id, but will have topic_id set because it is not the first post
+  def post_tree_root_post_changeset(post,attrs) do
+    # any root post without an parent_post_id, but will have post_tree_id set because it is not the first post
+
     post
     |> cast(attrs, [:text, :post_tree_id])
     |> validate_required([:text, :post_tree_id])

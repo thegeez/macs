@@ -95,6 +95,9 @@ defmodule Macs.Forum do
 
   """
   def create_topic(attrs \\ %{}) do
+
+    # TODO make transaction include all the post post-processing
+    
     topic_cs = Topic.create_topic_changeset(%Topic{}, attrs)
 
     post_cs = Post.topic_first_post_changeset(%Post{}, %{"text" => attrs["post"], "user" => attrs["created_by_user"]})

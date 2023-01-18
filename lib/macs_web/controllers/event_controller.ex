@@ -5,6 +5,8 @@ defmodule MacsWeb.EventController do
   alias Macs.Calendar.Event
   alias Macs.Calendar.EventSlugChanged
 
+  alias Macs.Calendar.CalendarEvent
+  
   alias Macs.Postings
   
   plug :allowed_to_create_event when action in [:new_event, :create_event]
@@ -172,4 +174,42 @@ defmodule MacsWeb.EventController do
     end
   end
 
+  def create_root_post(conn, %{"event_slug" => event_slug} = params) do
+    event = Macs.Repo.get_by!(Event, slug: event_slug)
+    |> Macs.Repo.preload([:post_tree])
+
+    user = conn.assigns.current_user
+
+    allowed = Macs.Calendar.Event.allowed_to_post_reply(event, user)
+    if !allowed do
+      conn
+      |> text("Not allowed")
+      |> halt()
+    else
+      post_tree = event.post_tree
+      post_tree_id = post_tree.id
+
+      new_root_post_params = %{"text" => params["post"]["text"],
+                               "post_tree_id" => post_tree_id,
+                               "user" => conn.assigns.current_user}
+
+      case Postings.create_root_post(new_root_post_params, post_tree) do
+        {:ok, post, page_params} ->
+
+          conn
+          |> put_flash(:info, "Comment added successfully.")
+          |> redirect(to: Routes.event_path(conn, :show, event.slug, page_params) <> "#P#{post.id}") 
+
+        {:error, root_post_changeset} ->
+
+          # pass root_post_changeset into post_tree.html
+          conn = Map.update(conn, :assigns, %{}, fn assigns -> Map.put(assigns, :root_post_changeset, root_post_changeset) end)
+
+          show(conn, Map.put(params, "event_slug", event.slug))
+      end
+
+    end
+
+ 
+  end
 end

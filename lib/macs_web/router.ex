@@ -124,6 +124,8 @@ defmodule MacsWeb.Router do
     post "/:event_slug/perform", EventController, :attend_perform
     post "/:event_slug/unjoin", EventController, :unattend_event
 
+    post "/:event_slug", EventController, :create_root_post
+    
   end
 
   scope "/forum", MacsWeb do
@@ -144,6 +146,12 @@ defmodule MacsWeb.Router do
 
     get "/topics/:topic_id/:topic_slug", TopicController, :show
 
+    post "/topics/:topic_id/:topic_slug", TopicController, :create_root_post
+  end
+
+  scope "/postings", MacsWeb do
+    pipe_through [:browser]
+
     get "/posts/:post_id", PostController, :show
     delete "/posts/:post_id", PostController, :delete
     get "/posts/:post_id/edit", PostController, :edit
@@ -153,8 +161,10 @@ defmodule MacsWeb.Router do
     get "/posts/:parent_post_id/new-reply", PostController, :new_reply
     post "/posts/:parent_post_id/new-reply", PostController, :create_reply
 
-    post "/post_tree/:post_tree_id/create-root-post", PostController, :create_root_post
-    
+    # renders errors on the same url, so need to be the same as :show_post_tree
+    post "/post_tree/:post_tree_id", PostController, :create_root_post
+
+    get "/post_tree/:post_tree_id", PostController, :show_post_tree
   end
 
   scope "/report", MacsWeb do

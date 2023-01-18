@@ -19,7 +19,7 @@ defmodule MacsWeb.PostController do
   defp to_url_post_context(conn, post, page_params) do
 
     post = post
-    |> Macs.Repo.preload([post_tree: [:topic, :event]])
+    |> Macs.Repo.preload([post_tree: [:topic, :event, :calendar_event]])
 
     post_tree = post.post_tree
 
@@ -33,7 +33,12 @@ defmodule MacsWeb.PostController do
       event = post_tree.event ->
         %{slug: event_slug} = event
         Routes.event_path(conn, :show, event_slug, page_params) <> "#P#{post_id}"
+        
+      calendar_event = post_tree.calendar_event ->
+        #Routes.profile_path(conn, :show, calendar_event.user.username, page_params) <> "#P#{post_id}"
+        Routes.post_path(conn, :show_post_tree, post_tree.id, page_params) <> "#P#{post_id}"
 
+        
       true -> Routes.post_path(conn, :show, post_id)
     end
 
@@ -195,17 +200,10 @@ defmodule MacsWeb.PostController do
                              "user" => conn.assigns.current_user}
 
     case Postings.create_root_post(new_root_post_params, post_tree) do
-      {:ok, post} ->
-
-        {page_n, per_page_n} = Postings.last_page_for_post_tree_after_new_root_post(post_tree)
-        page_params = %{page: page_n, per_page: per_page_n}
-
-        post = Map.put_new(post, :post_tree, post_tree)
-        to_url = to_url_post_context(conn, post, page_params)
-
+      {:ok, post, page_params} ->
         conn
         |> put_flash(:info, "Comment added successfully.")
-        |> redirect(to: to_url)
+        |> redirect(to: Routes.post_path(conn, :show, post_tree.id, page_params))
 
       {:error, root_post_changeset} ->
 
@@ -213,15 +211,12 @@ defmodule MacsWeb.PostController do
         conn = Map.update(conn, :assigns, %{}, fn assigns -> Map.put(assigns, :root_post_changeset, root_post_changeset) end)
 
         cond do
-          event = post_tree.event ->
-            conn
-            |> put_view(MacsWeb.EventView)
-            |> MacsWeb.EventController.show(Map.put(params, "event_slug", event.slug))
 
-          topic = post_tree.topic ->
+          calendar_event = post_tree.calendar_event ->
             conn
-            |> put_view(MacsWeb.TopicView)
-            |> MacsWeb.TopicController.show(Map.merge(params, %{"topic_id" => topic.id, "topic_slug" => topic.slug}))
+            |> put_view(MacsWeb.PostTreeView)
+            |> show_post_tree(Map.merge(params, %{
+                      "post_tree_id" => post_tree.id}))
 
           true -> raise "Extend create_root_post with render on error for this type"
         end
@@ -233,14 +228,9 @@ defmodule MacsWeb.PostController do
     user = conn.assigns.current_user
 
     post_tree = Macs.Repo.get!(PostTree, post_tree_id)
-    |> Macs.Repo.preload([:topic, :event])
+    |> Macs.Repo.preload([:topic, :event, calendar_event: [:event]])
 
-    allowed = cond do
-      event = post_tree.event -> Event.allowed_to_post_reply(event, user)
-      topic = post_tree.topic -> Topic.allowed_to_post_reply(topic, user)
-
-      true -> false
-    end
+    allowed = PostTree.allowed_to_post_for_post_tree(post_tree, user)
 
     if !allowed do
       conn
@@ -252,4 +242,20 @@ defmodule MacsWeb.PostController do
 
   end
 
+  def show_post_tree(conn, %{"post_tree_id" => post_tree_id} = params) do
+    post_tree = Macs.Repo.get!(Macs.Postings.PostTree, post_tree_id)
+
+    %{id: post_tree_id} = post_tree
+    
+    root_posts = Postings.root_posts_for_post_tree(post_tree_id, params)
+    
+    conn
+    |> put_view(MacsWeb.PostTreeView)
+    |> render("post_tree.html",
+    post_tree: post_tree,
+    root_posts: root_posts,
+    post_form_action: Routes.post_path(conn, :create_root_post, post_tree_id, Map.take(conn.query_params, ["page", "per_page"]))
+    )
+  end
+  
 end

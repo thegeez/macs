@@ -34,6 +34,9 @@
     </div>
 
   </div>
+  <div>
+    <%= link "#{@event.post_count} comments", to: Routes.event_path(@conn, :show, @event.slug) <> "#comments" %>
+  </div>
   <div class="event_toolbar">
     <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
         if current_user_id do %>
@@ -46,4 +49,10 @@
     <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
     <% end %>
   </div>
+  <%= if calendar_event && (calendar_event.ref_type == Macs.Calendar.CalendarEvent.ref_types[:attend_perform]) do %>
+  <div>
+    <%= link "#{calendar_event.post_count} comments for attending", to: Routes.post_path(@conn, :show_post_tree, calendar_event.post_tree.id)   %>
+  </div>
+  <% end %>
+
 </div>

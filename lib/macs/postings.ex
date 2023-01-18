@@ -13,7 +13,8 @@ defmodule Macs.Postings do
   alias Macs.Postings.PostEdit
 
   alias Macs.Calendar.Event
-
+  alias Macs.Calendar.CalendarEvent
+  
   alias Macs.Accounts.User
 
   import Macs.Util, only: [parse_page_n_param: 1, parse_per_page_n_param: 1]
@@ -151,28 +152,42 @@ defmodule Macs.Postings do
   end
 
   def get_post_for_show!(id) do
+    user_q = (from u in User, select: [:id, :username])
     Repo.get!((from p in Post, preload: [
           post_tree: [
             :event,
-            topic: [:topic_category]],
-          user: ^(from u in User, select: [:id, :username])]), id)
+            topic: [:topic_category],
+            calendar_event: [:event, user: ^user_q]
+          ],
+          user: ^user_q]), id)
     |> Post.render_text_to_markdown
   end
 
   def create_root_post(attrs \\ %{}, post_tree) do
-    %Post{}
-    |> Post.topic_root_post_changeset(attrs)
-    |> Repo.insert()
-    |> then(fn res ->
-      case res do
-        {:ok, post} ->
-          {:ok, Map.put(post, :post_tree, post_tree)}
-        _ -> res
-      end
+    trans_res = Repo.transaction(fn ->
+      %Post{}
+      |> Post.post_tree_root_post_changeset(attrs)
+      |> Repo.insert()
+      |> then(fn res ->
+        case res do
+          {:ok, post} ->
+            {:ok, Map.put(post, :post_tree, post_tree)}
+          _ -> res
+        end
+      end)
+      |> after_root_post_inserted_actions
+      |> after_post_inserted_actions
+      |> after_post_change_actions
     end)
-    |> after_root_post_inserted_actions
-    |> after_post_inserted_actions
-    |> after_post_change_actions
+    case trans_res do
+      {:ok, {:ok, post}} ->
+        {page_n, per_page_n} = last_page_for_post_tree_after_new_root_post(post_tree)
+        page_params = %{page: page_n, per_page: per_page_n}
+        
+        {:ok, post, page_params}
+      {:ok, {:error, changeset}} -> {:error, changeset}
+      {:error, {:error, changeset}} -> {:error, changeset}
+    end
   end
 
   def create_reply(attrs \\ %{}) do
@@ -187,8 +202,8 @@ defmodule Macs.Postings do
     case create_post_res do # TODO could handle case in function signature
       {:ok, post} ->
         post = post
-        |> Repo.preload([post_tree: [:topic, :event]])
-        
+        |> Repo.preload([post_tree: [:topic, :event, :calendar_event]])
+
         cond do
           topic = post.post_tree.topic ->
             topic_id = topic.id
@@ -196,6 +211,8 @@ defmodule Macs.Postings do
             topic_set_last_post(post.id, topic_id)
           event = post.post_tree.event ->
             event_inc_post_count(event.id)
+          calendar_event = post.post_tree.calendar_event ->
+            calendar_event_inc_post_count(calendar_event.id)
         end
         {:ok, post}
       {:error, changeset} ->
@@ -301,7 +318,12 @@ defmodule Macs.Postings do
       |> Repo.update_all(inc: [post_count: 1])
   end
 
-  
+  def calendar_event_inc_post_count(calendar_event_id) do
+    {1, [%CalendarEvent{post_count: _new_topic_post_count}]} =
+      from(ce in CalendarEvent, where: ce.id == ^calendar_event_id, select: [:post_count])
+      |> Repo.update_all(inc: [post_count: 1])
+  end
+ 
   def post_tree_inc_root_post_count(post_tree_id) do
     {1, [%PostTree{root_post_count: _new_post_tree_root_post_count}]} =
       from(pt in PostTree, where: pt.id == ^post_tree_id, select: [:root_post_count])

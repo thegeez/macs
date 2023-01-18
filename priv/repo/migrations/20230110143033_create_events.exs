@@ -44,12 +44,12 @@ defmodule Macs.Repo.Migrations.CreateEvents do
       add :post_count, :integer, default: 0, null: false
 
       add :custom_ticket_link, :string, size: 160
-      
+
       timestamps()
     end
-    
+
     create unique_index(:calendars_events, ["coalesce(calendar_id,-1)", "coalesce(user_id, -1)", :event_id], name: :calendar_event_unique) # changed to include ref_type in calendar_event_unique_per_type
-    
+
     create constraint(:calendars_events, :user_or_calendar, check: "
 (
     ( CASE WHEN calendar_id IS NULL THEN 0 ELSE 1 END
