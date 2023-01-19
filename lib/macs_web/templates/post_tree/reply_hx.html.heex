@@ -1,0 +1,17 @@
+<% # NOTE post textarea is also in forum/new_topic.html.heex & post_tree.reply.html.heex %>
+<.form let={f} for={@reply_changeset} action={@reply_action} class="reply_form" id={ "post_reply_#{ @parent_post.id }"}data-hx-post={@reply_action} data-hx-target={ "div.post_add_nested_children_#{ @parent_post.id }" } data-hx-swap="beforeend show:bottom">
+  <%= if @reply_changeset.action do %>
+    <div class="alert alert-danger">
+      <p>Oops, something went wrong! Please check the errors below.</p>
+    </div>
+  <% end %>
+
+  <%= textarea f, :text, data: ["wa-mention": true] %>
+  <%= error_tag f, :text %>
+  <div>
+    <%= submit "Reply" %>
+    <span class="reply_writing_tools"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a> - </span>
+
+    <a href="" hx-get={ Routes.post_path(@conn, :show, @parent_post.id) } hx-target={ "#post_#{ @parent_post.id }"} hx-swap="outerHTML">Cancel</a>
+  </div>
+</.form>

@@ -276,6 +276,7 @@ function cancelTextarea_onBlur() {
 
 
 function enhanceTextarea(el) {
+
     if (!el.getAttribute("wa-enhanced")) {
         el.addEventListener('focus', function(e) {
             el.parentNode.classList.add("form_active");
@@ -320,86 +321,6 @@ function runEnhance(){
         enhanceTextarea(el);
     });
 
-}
-
-
-
-function inline_reply() {
-    var us_el = event.srcElement;
-    var parent_post_id = us_el.getAttribute("data-parent-post-id");
-
-    var uniq_inline_reply_id = "reply_inline_" + parent_post_id;
-    var orig = us_el.cloneNode(true);
-
-    var form_el = document.getElementsByClassName("reply_form")[0];
-
-    var form_action = form_el.getAttribute("action");
-
-    // TODO not needed with hx
-    // find ?page=2 query param
-    var page_href = window.location.href;
-    var page_regex = new RegExp('[?&]page(=([^&#]*)|&|#|$)');
-    var page_results = page_regex.exec(page_href);
-    var page_part_str = "";
-    if (page_results && page_results[2]) {
-        page_part_str = "?page=" + page_results[2];
-    }
-
-    var form_action = "/postings/posts/"+ parent_post_id +"/new-reply"+ page_part_str;
-
-    var form_clone_el = form_el.cloneNode(true);
-
-    var alerts_in_clone_els = form_clone_el.getElementsByClassName("alert");
-    for (var i = alerts_in_clone_els.length - 1; i >= 0; i--) {
-        form_clone_el.removeChild(alerts_in_clone_els[i]);
-    }
-    var alerts_in_clone_els = form_clone_el.getElementsByClassName("invalid-feedback");
-    for (var i = alerts_in_clone_els.length - 1; i >= 0; i--) {
-        form_clone_el.removeChild(alerts_in_clone_els[i]);
-    }
-
-    form_clone_el.setAttribute("action", form_action);
-
-    var root_el = us_el.parentNode;
-
-    var new_text_area = form_clone_el.getElementsByTagName("textarea")[0];
-    new_text_area.value = "";
-    new_text_area.setAttribute("placeholder","Type to reply ..");
-
-    var hx_error_span = document.createElement("span");
-    hx_error_span.setAttribute("id", "post_text_hx_error");
-    hx_error_span.setAttribute("class", "invalid-feedback");
-    new_text_area.insertAdjacentElement("afterend", hx_error_span);
-    
-    var cancel_fn = function(ev){
-        var inline_form_el = document.getElementById(uniq_inline_reply_id);
-        root_el.replaceChild(us_el,inline_form_el);
-        ev.preventDefault();
-    }
-
-    var cn_el = document.createElement('a');
-    cn_el.setAttribute("href", "#");
-    cn_el.addEventListener("click", cancel_fn, {once: true});
-    var ab_el = document.createElement('b');
-    ab_el.appendChild(document.createTextNode("Cancel"));
-    cn_el.appendChild(ab_el);
-
-    var inline_form_el = document.createElement("div");
-    inline_form_el.setAttribute("id",uniq_inline_reply_id);
-    inline_form_el.appendChild(form_clone_el);
-    var submit_el = inline_form_el.getElementsByTagName("button")[0];
-    submit_el.parentNode.appendChild(cn_el);
-
-    form_clone_el.setAttribute("data-hx-target", "div#" + uniq_inline_reply_id);
-    form_clone_el.setAttribute("data-hx-post", form_action);
-
-    root_el.replaceChild(inline_form_el, us_el);
-
-    var text_area_el = root_el.getElementsByTagName("textarea")[0];
-    text_area_el.removeAttribute("wa-enhanced")
-    enhanceTextarea(text_area_el);
-
-    htmx.process(inline_form_el);
 }
 
 function help_insertLink(e) {
@@ -610,43 +531,6 @@ function hx_show_comments() {
     htmx.addClass(event.srcElement,"link_hide");
     htmx.removeClass(event.srcElement.parentNode.children[0], "link_hide");
 }
-
-document.body.addEventListener("restoreReplyButton", function(evt){
-    var parent_post_id = evt.detail.value;
-    var reply_inline_id = "reply_inline_" + parent_post_id;
-
-    var reply_inline_el = document.getElementById(reply_inline_id);
-
-    var new_button = document.createElement("button");
-    new_button.setAttribute("onclick", "inline_reply()");
-    new_button.setAttribute("data-parent-post-id", parent_post_id);
-    new_button.appendChild(document.createTextNode("Reply"));
-    reply_inline_el.parentNode.replaceChild(new_button, reply_inline_el);
-})
-
-document.body.addEventListener("hide_post_during_edit", function(evt){
-    var post_id = evt.detail.value;
-    var post_el_id = "post_" + post_id;
-
-    var post_el = document.getElementById(post_el_id);
-
-    htmx.addClass(post_el, "post_hide");
-})
-
-document.body.addEventListener("hide_post_edit", function(evt){
-    var post_id = evt.detail.value;
-    var post_el_id = "post_" + post_id;
-
-    var post_el = document.getElementById(post_el_id);
-
-    htmx.removeClass(post_el, "post_hide");
-
-    var post_edit_el_id = "post_edit_" + post_id;
-    
-    var post_edit_el = document.getElementById(post_edit_el_id);
-
-    htmx.remove(post_edit_el);
-})
 
 
 document.body.addEventListener("htmx:afterSettle", function(evt){

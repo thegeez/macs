@@ -1,0 +1,25 @@
+<% # NOTE post textarea is also in forum/new_topic.html.heex & post_tree.reply.html.heex %>
+<div class="post" id={ "post_edit_#{ @post.id }"}>
+  <div class="header">
+    <a name={ "P#{@post.id}"} >by</a> <%= if @post.deleted_at do %><span class="deleted">[deleted]</span><% else %><%= link @post.user.username, to: Routes.profile_path(@conn, :show, @post.user.username) %><% end %> <%= link time_ago_tag(@post.inserted_at), to: Routes.post_path(@conn, :show, @post.id) %><%= if @post.edits_count && @post.edits_count > 0 do %>, <%= @post.edits_count %> edits<% end %>
+  </div>
+  <div class="body">
+    <.form let={f} for={@edit_changeset} action={@edit_action} class="reply_form" data-hx-post={@edit_action} data-hx-target={ "#post_edit_#{ @post.id }"} data-hx-swap="outerHTML">
+      
+      <%= if @edit_changeset.action do %>
+      <div class="alert alert-danger">
+        <p>Oops, something went wrong! Please check the errors below.</p>
+      </div>
+      <% end %>
+      
+      <%= textarea f, :text, data: ["wa-mention": true] %>
+      <%= error_tag f, :text %>
+      <div class="tools">
+        <%= submit "Edit" %>
+        <span class="reply_writing_tools"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a> - </span>
+        
+        <a href="" hx-get={ Routes.post_path(@conn, :show, @post.id) } hx-target={ "#post_edit_#{ @post.id }"} hx-swap="outerHTML">Cancel</a>
+      </div>
+    </.form>
+  </div>
+</div>

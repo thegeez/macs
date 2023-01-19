@@ -33,12 +33,11 @@ defmodule MacsWeb.PostController do
       event = post_tree.event ->
         %{slug: event_slug} = event
         Routes.event_path(conn, :show, event_slug, page_params) <> "#P#{post_id}"
-        
+
       calendar_event = post_tree.calendar_event ->
         #Routes.profile_path(conn, :show, calendar_event.user.username, page_params) <> "#P#{post_id}"
         Routes.post_path(conn, :show_post_tree, post_tree.id, page_params) <> "#P#{post_id}"
 
-        
       true -> Routes.post_path(conn, :show, post_id)
     end
 
@@ -69,9 +68,22 @@ defmodule MacsWeb.PostController do
     if topic && topic.hidden do
       text(conn, "Not allowed")
     else
-      render(conn, "show.html",
-        post: post
-      )
+      if hx_request = List.keyfind(conn.req_headers, "hx-request", 0) do
+        conn
+        |> put_layout(false)
+        |> put_root_layout(false)
+        |> put_view(MacsWeb.PostTreeView)
+        |> render("post.html",
+        post: post,
+        allowed_to_post: true,
+        no_nested_children: true
+        )
+      else
+          render(conn, "show.html",
+            post: post,
+            allowed_to_post: Macs.Postings.PostTree.allowed_to_post_reply_for_post(post, conn.assigns.current_user)
+          )
+      end
     end
   end
 
@@ -82,13 +94,26 @@ defmodule MacsWeb.PostController do
 
     parent_post = conn.assigns.parent_post
 
-    render(conn, "reply.html",
+    if hx_request = List.keyfind(conn.req_headers, "hx-request", 0) do
+      conn
+      |> put_layout(false)
+      |> put_root_layout(false)
+      |> put_view(MacsWeb.PostTreeView)
+      |> render("reply_hx.html",
       reply_changeset: reply_changeset,
+      reply_action: Routes.post_path(conn, :create_reply, parent_post.id),
       parent_post: parent_post
-    )
+      )
+    else
+      raise "hx only"
+    end
   end
 
   def create_reply(conn, params) do
+    hx_request = List.keyfind(conn.req_headers, "hx-request", 0)
+
+    if !hx_request do raise "hx only" end
+    
     user = conn.assigns.current_user
 
     parent_post = conn.assigns.parent_post
@@ -100,47 +125,33 @@ defmodule MacsWeb.PostController do
 
     case Postings.create_reply(post_params) do
       {:ok, post} ->
-        hx_request = List.keyfind(conn.req_headers, "hx-request", 0)
+        post = Postings.get_post_for_show!(post.id)
 
-        if hx_request do
-          post = Postings.get_post_for_show!(post.id)
+        # the hx-target & hx-swap on the form are needed to make the scroll down for the newly appended leaf post to work, can't make hx-swap-oob and set_resp_header retarget/reswap work with those settings
+        conn
+        |> html(
+          Enum.join([Phoenix.View.render_to_string(MacsWeb.PostTreeView, "post.html", conn: conn, post: post, allowed_to_post: true),
+                     Phoenix.View.render_to_string(MacsWeb.PostTreeView, "post.html", conn: conn, post: parent_post, allowed_to_post: true, no_nested_children: true)
+                     |> String.replace_prefix("<div ", "<div hx-swap-oob=\"innerHTML\" ")
+                    ])
+        )
 
-          conn
-          |> put_resp_header("hx-retarget", "div.post_add_nested_children_#{ post.parent_post_id }")
-          |> put_resp_header("hx-reswap", "beforeend show:bottom")
-          |> put_resp_header("hx-trigger", "{\"restoreReplyButton\":#{ post.parent_post_id }}")
-          |> put_layout(false)
-          |> put_root_layout(false)
-          |> put_view(MacsWeb.PostTreeView)
-          |> render("post.html", conn: conn, post: post, allowed_to_post: true)
-
-        else
-          conn
-          |> put_flash(:info, "Comment created successfully")
-          |> locate(%{"post_id" => post.id})
-        end
       {:error, %Ecto.Changeset{} = reply_changeset} ->
-        hx_request = List.keyfind(conn.req_headers, "hx-request", 0)
 
-        if hx_request do
-          error_text = case List.keyfind(reply_changeset.errors, :text, 0) do
-                         {:text, {error_text, _}} -> error_text
-                         _ -> "Error!"
-                       end
-          
-          conn
-          |> put_layout(false)
-          |> put_root_layout(false)
-          |> put_resp_header("hx-reswap", "none")
-          |> html("<div id=\"ignored_main_element\"></div><div hx-swap-oob=\"innerHTML:span#post_text_hx_error\">#{error_text}</div>")
-        else
-            render(conn, "reply.html",
-              reply_changeset: reply_changeset,
-              parent_post: parent_post
-            )
-        end
+        conn
+        |> put_resp_header("hx-retarget", "#post_reply_#{ parent_post.id }")
+        |> put_resp_header("hx-reswap", "outerHTML")
+        |> put_layout(false)
+        |> put_root_layout(false)
+        |> put_view(MacsWeb.PostTreeView)
+        |> render("reply_hx.html",
+        reply_changeset: reply_changeset,
+        reply_action: Routes.post_path(conn, :create_reply, parent_post.id),
+        parent_post: parent_post
+        )
     end
   end
+
 
   # Also used for TopicController.create_root_post
   def allowed_to_post_reply(conn, _) do
@@ -169,48 +180,61 @@ defmodule MacsWeb.PostController do
       conn
       |> put_root_layout(false)
       |> put_layout(false)
-      |> put_resp_header("hx-trigger", "{\"hide_post_during_edit\": #{post.id}}")
-      |> render("edit.html",
-      hx_request: hx_request,
-      edit_changeset: edit_changeset
+      |> put_view(MacsWeb.PostTreeView)
+      |> render("edit_hx.html",
+      edit_changeset: edit_changeset,
+      edit_action: Routes.post_path(conn, :update, post.id),
+      post: post
       )
+
     else
-      conn
-      |> render("edit.html",
-          edit_changeset: edit_changeset
-        )
+      raise "hx support only"
     end
   end
 
   def update(conn, params) do
+    hx_request = List.keyfind(conn.req_headers, "hx-request", 0)
+
+    if !hx_request do raise "hx only" end
+    
     post = conn.assigns.post
 
     post_params = params["post"]
 
     case Postings.update_post(post, post_params) do
       {:ok, post} ->
-        if hx_request = List.keyfind(conn.req_headers, "hx-request", 0) do
+        {"hx-current-url", hx_current_url} = List.keyfind(conn.req_headers, "hx-current-url", 0)
 
-          post = Postings.get_post_for_show!(post.id)
+        # hx_current_url might be http://<host>/postings/post/<ID>
+        show_post_path = Routes.post_path(conn, :show, post.id) # "/postings/post/<ID>
 
+        if String.ends_with?(hx_current_url, show_post_path) do
+          # when editing inline on the single post page, reload to page to include the edit in the list of edits
           conn
-          |> put_resp_header("hx-retarget", "div#post_#{ post.id }")
-          |> put_resp_header("hx-trigger", "{\"hide_post_edit\":#{ post.id }}")
+          |> put_flash(:info, "Comment has been updated") # TODO figure out why flash msg is not shown :/
+          |> put_resp_header("HX-Refresh", "true")
+          #|> put_resp_header("HX-Redirect", show_post_path)
+          |> text("edit success")
+        else
+          post = Postings.get_post_for_show!(post.id) # need to set new text in markdown field!
+
+          
+          conn
           |> put_layout(false)
           |> put_root_layout(false)
           |> put_view(MacsWeb.PostTreeView)
           |> render("post.html", conn: conn, post: post, allowed_to_post: true, no_nested_children: true)
-
-        else
-
-          to_url = Routes.post_path(conn, :show, post.id)
-          conn
-          |> put_flash(:info, "Comment updated successfully")
-          |> redirect(to: to_url)
         end
       {:error, %Ecto.Changeset{} = edit_changeset} ->
-        render(conn, "edit.html",
-          edit_changeset: edit_changeset)
+        conn
+        |> put_root_layout(false)
+        |> put_layout(false)
+        |> put_view(MacsWeb.PostTreeView)
+        |> render("edit_hx.html",
+        edit_changeset: edit_changeset,
+        edit_action: Routes.post_path(conn, :update, post.id),
+        post: post
+        )
     end
   end
 
@@ -222,8 +246,6 @@ defmodule MacsWeb.PostController do
     if hx_request = List.keyfind(conn.req_headers, "hx-request", 0) do
 
       conn
-      |> put_resp_header("hx-retarget", "div#post_#{ post.id }")
-      |> put_resp_header("hx-trigger", "{\"hide_post_edit\":#{ post.id }}")
       |> put_layout(false)
       |> put_root_layout(false)
       |> put_view(MacsWeb.PostTreeView)

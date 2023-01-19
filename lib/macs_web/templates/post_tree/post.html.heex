@@ -21,31 +21,24 @@
   <div class="tools">
     <%= # allowed_to_post used in topic/show for inline forms, not on single post page
         # @allowed_to_post but no error if not set
-        if Map.get(assigns, :allowed_to_post, false) do %>
-    <button onclick="inline_reply()" data-parent-post-id={@post.id}>Reply</button>
+        if Map.get(@conn.assigns, :allowed_to_post, false) do %>
+
+
+    <a href="" hx-get={ Routes.post_path(@conn, :new_reply, @post.id) } hx-swap="outerHTML" class="button">Reply</a>
+    
     <% end  %>
     <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
          if _allowed_to_edit = Macs.Postings.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
-    <%= if Map.get(@conn.assigns, :hx_request) do %>
-    <%= link "Edit", to: Routes.post_path(@conn, :edit, @post.id),
-        data: ["hx-get": Routes.post_path(@conn, :edit, @post.id),
-        "hx-target": "div#post_#{ @post.id }",
-        "hx-swap": "afterend"] %>
-    <% else %>
-    <%= link "Edit", to: Routes.post_path(@conn, :edit, @post.id) %>
-    <% end %>
+    <a href="" hx-get={ Routes.post_path(@conn, :edit, @post.id) } hx-target={ "div#post_#{ @post.id }" } hx-swap="outerHTML">Edit</a>
     -
-    <%= if Map.get(@conn.assigns, :hx_request) do %>
+
     <% to_url = Routes.post_path(@conn, :delete, @post.id) %>
     <a href=""
        data-hx-delete={ to_url }
        data-hx-target={"div#post_#{ @post.id }"}
        data-hx-confirm="Are you sure?"
        data-hx-headers={ Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"} ) }>Delete</a>
-    <% else %>
-    <%= link "Delete", to: Routes.post_path(@conn, :delete, @post.id), method: :delete, data: [confirm: "Are you sure?"] %>
-    <% end %>
-    
+
     <% end %>
   </div>
   <% end %>

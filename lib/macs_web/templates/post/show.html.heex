@@ -36,10 +36,6 @@ in the <%= link "comment section", to: Routes.post_path(@conn, :locate, @post.id
 <%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: @post) %>
 
 
-<%= if Macs.Postings.PostTree.allowed_to_post_reply_for_post(@post, @conn.assigns.current_user) do %>
-<span><%= link "Reply to post", to: Routes.post_path(@conn, :new_reply, @post.id) %></span>
-<% end %>
-
 <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
      if _allowed_to_edit = Macs.Postings.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
 
@@ -60,7 +56,8 @@ in the <%= link "comment section", to: Routes.post_path(@conn, :locate, @post.id
             edits_count: 0 # no need to show in edit
             })
 
-            render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: post)
+            conn = Map.update(@conn, :assigns, %{}, fn assigns -> Map.put(assigns, :allowed_to_post, false) end)
+            render(MacsWeb.PostTreeView, "post.html", conn: conn, post: post)
             %>
         <% end %>
 </div>
