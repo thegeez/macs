@@ -412,3 +412,11 @@ a.link_hide {
 #inline_comments_wrap.htmx-request .spinner {
     display: block;
 }
+div.post {
+    display: block;
+}
+
+div.post.post_hide {
+    display: none;
+    border: 2px solid red;
+}

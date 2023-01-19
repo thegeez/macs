@@ -1,4 +1,4 @@
-<div class="post" style="display: block;">
+<div class="post" id={ "post_#{@post.id}" } >
   <%= if false do %>
   <%= @post.id %>
   [<%= @post.parent_post_id %>]
@@ -26,16 +26,35 @@
     <% end  %>
     <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
          if _allowed_to_edit = Macs.Postings.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
+    <%= if Map.get(@conn.assigns, :hx_request) do %>
+    <%= link "Edit", to: Routes.post_path(@conn, :edit, @post.id),
+        data: ["hx-get": Routes.post_path(@conn, :edit, @post.id),
+        "hx-target": "div#post_#{ @post.id }",
+        "hx-swap": "afterend"] %>
+    <% else %>
     <%= link "Edit", to: Routes.post_path(@conn, :edit, @post.id) %>
+    <% end %>
     -
+    <%= if Map.get(@conn.assigns, :hx_request) do %>
+    <% to_url = Routes.post_path(@conn, :delete, @post.id) %>
+    <a href=""
+       data-hx-delete={ to_url }
+       data-hx-target={"div#post_#{ @post.id }"}
+       data-hx-confirm="Are you sure?"
+       data-hx-headers={ Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"} ) }>Delete</a>
+    <% else %>
     <%= link "Delete", to: Routes.post_path(@conn, :delete, @post.id), method: :delete, data: [confirm: "Are you sure?"] %>
+    <% end %>
+    
     <% end %>
   </div>
   <% end %>
 </div>
-
-<div class="post_nested">
+<% # when restoring post after edit through hx we should not insert another post_nested %>
+<%= if !Map.get(@conn.assigns, :no_nested_children) do %>
+<div class={"post_nested post_add_nested_children_#{ @post.id }"}>
 <%= for post <- Map.get(@post,:children, []) do %>
     <%= render("post.html", conn: @conn, post: post, allowed_to_post: @allowed_to_post)  %>
 <% end %>
 </div>
+<% end %>

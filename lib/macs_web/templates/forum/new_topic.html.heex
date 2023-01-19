@@ -26,10 +26,3 @@
 
 
 <span><%= link "Back", to: Routes.forum_path(@conn, :show, @category.id, @category.slug) %></span>
-
-<script src="/assets/macs.js"></script>
-<script>
-  window.onload = runEnhance();
-</script>
-
-<%= "#{inspect(@changeset)}" %>

@@ -1,4 +1,13 @@
 <div id="post_tree">
+  <%= if !List.keyfind(@conn.req_headers, "hx-request", 0) do %>
+  <% post_tree = @post_tree |> Macs.Repo.preload([calendar_event: [:user, :event]]) %>
+  <%= if calendar_event = post_tree.calendar_event do %>
+  <% profile_username = calendar_event.user.username
+   event = calendar_event.event %>
+Viewing the comments for calendar event for user: <%= link profile_username, to: Routes.profile_path(@conn, :show, profile_username) %> on event: <%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %>
+
+     <% end %>
+  <% end %>
 <% # includes of post_tree.html should only explicitly pass in a changeset from an {:error, root_post_changeset} tuple
    post_form_changeset = Map.get(@conn.assigns, :root_post_changeset, Ecto.Changeset.change(%Macs.Postings.Post{}, %{}))
    allowed_to_post =
@@ -33,8 +42,4 @@
 <%= render(MacsWeb.PostTreeView, "pagination.html", conn: @conn, post_tree: @post_tree)  %>
 
 
-<script src="/assets/macs.js"></script>
-<script>
-  window.onload = runEnhance();
-</script>
 </div>

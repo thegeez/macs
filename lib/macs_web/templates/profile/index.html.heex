@@ -12,12 +12,10 @@ Calendar
 <%= if user_owns_profile do%>
 <%= link "Create an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
 <% end %>
-
-  <%= render MacsWeb.CalendarView, "calendar.html",
-      conn: @conn,
-      calendar: @calendar
-      %>
-
+<%= render MacsWeb.CalendarView, "calendar.html",
+    conn: @conn,
+    calendar: @calendar
+    %>
 
 <%= for event <- @events do %>
     <%= render MacsWeb.EventView, "_block.html", conn: @conn, event: event %>
@@ -42,8 +40,3 @@ Calendar
     </li>
 <% end %>
 </ul>
-<script src="/assets/macs.js"></script>
-<script>
-  window.onload = runEnhance();
-</script>
-<script src="/assets/htmx.min.js"></script>

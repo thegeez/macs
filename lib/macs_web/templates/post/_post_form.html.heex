@@ -1,5 +1,5 @@
 <% # NOTE post textarea is also in forum/new_topic.html.heex  %>
-<% hx_data = if Map.get(@conn.assigns, :hx_request) do ["hx-post": @post_form_action, "hx-target": "#post_tree", "hx-swap": "innerHTML show:bottom"] else [] end %>
+<% hx_data = if Map.get(@conn.assigns, :hx_request) do ["hx-post": @post_form_action, "hx-target": "#post_tree", "hx-swap": "innerHTML"] else [] end %>
 <.form let={f} for={@post_form_changeset} action={@post_form_action} class="reply_form"  data={hx_data}>
   <%= if @post_form_changeset.action do %>
     <div class="alert alert-danger">
@@ -9,7 +9,6 @@
 
   <%= textarea f, :text, data: ["wa-mention": true] %>
   <%= error_tag f, :text %>
-
   <div>
     <%= submit Map.get(assigns, :submit_button_text, "Reply") %>
     <span class="reply_writing_tools"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>

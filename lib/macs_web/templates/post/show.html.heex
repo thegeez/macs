@@ -20,7 +20,7 @@ Viewing a single post thread: <span><%= link "Back to topic", to: Routes.post_pa
    event = calendar_event.event %>
 Viewing a calendar event for user: <%= link profile_username, to: Routes.profile_path(@conn, :show, profile_username) %> on event: <%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %>
 
-in the <%= link "comment section", to: Routes.event_path(@conn, :show_calendar_event_post_tree, event.slug, calendar_event.id) %>
+in the <%= link "comment section", to: Routes.post_path(@conn, :locate, @post.id) %>
 
 <% end # end of calendar_event
    %>

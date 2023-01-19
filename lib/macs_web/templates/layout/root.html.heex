@@ -30,5 +30,14 @@
       </section>
     </header>
     <%= @inner_content %>
+    <%= if Map.get(@conn.assigns, :current_user) do %>
+    <script src="/assets/macs.js"></script>
+    <script src="/assets/htmx.min.js"></script>
+    <script>
+      window.onload = runEnhance();
+    </script>
+    
+    <% end %>
+
   </body>
 </html>

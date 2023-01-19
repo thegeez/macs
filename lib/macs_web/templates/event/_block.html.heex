@@ -51,17 +51,22 @@
   </div>
   <%= if calendar_event && (calendar_event.ref_type == Macs.Calendar.CalendarEvent.ref_types[:attend_perform]) do %>
   <div>
-    <div id="inline_comments_wrap">
+    <% post_tree_location_id = "post_tree_#{ calendar_event.post_tree.id }"%>
+    <div id="inline_comments_wrap" class={ post_tree_location_id }>
       <a href=""
-         onclick="htmx.removeClass(event.srcElement.parentNode.children[1], 'link_hide'); htmx.addClass(event.srcElement, 'link_hide'); htmx.remove(event.srcElement.parentNode.children[2]); event.stopPropagation(); event.preventDefault();"
+         data-post_tree_location_id={ post_tree_location_id }
+         onclick="hx_hide_comments()"
          class="link_hide">Hide <%= calendar_event.post_count %> comments</a>
     <%= link "Show #{calendar_event.post_count} comments", to: Routes.post_path(@conn, :show_post_tree, calendar_event.post_tree.id),
         id: "comment_toggle",
-        onclick: "htmx.addClass(event.srcElement,'link_hide'); htmx.removeClass(event.srcElement.parentNode.children[0], 'link_hide')",
-        data: ["hx-swap": "afterend",
-        "hx-indicator": "closest div",
+        onclick: "hx_show_comments()",
+        data: ["hx-swap": "innerHTML",
+        "hx-target": "div#post_tree_holder.#{ post_tree_location_id }",
+        "hx-indicator": "div#inline_comments_wrap.#{ post_tree_location_id }",
         "hx-get": Routes.post_path(@conn, :show_post_tree, calendar_event.post_tree.id)] %>
+    <div>LIKES & ETC...</div>
     <div class="spinner">Loading...</div>
+    <div id="post_tree_holder" class={ post_tree_location_id }></div>
     </div>
   </div>
   <% end %>

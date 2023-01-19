@@ -27,8 +27,10 @@
 <% end %>
 
 <%= if first_page_n != 1 do %>
-    <li class="first"><%= link_hx "1", to: Phoenix.Controller.current_path(@conn, default_query_params), class: "pagination-link", data: hx_data  %></li>
-    <li class="first">...</li>
+    <li class=""><%= link_hx "1", to: Phoenix.Controller.current_path(@conn, default_query_params), class: "pagination-link", data: hx_data  %></li>
+    <%= if first_page_n != 2 do %>
+        <li class="page_n_elided">...</li>
+    <% end %>
 <% end %>
 
 <%= for page_n <- first_page_n..last_page_n do %>
@@ -42,8 +44,10 @@
 <% end %>
 
 <%= if last_page_n != max_page_n do %>
-    <li class="last">...</li>
-    <li class="last"><%= link_hx max_page_n, to: Phoenix.Controller.current_path(@conn, default_query_params ++ [page: max_page_n]), class: "pagination-link", data: hx_data  %></li>
+    <%= if last_page_n != max_page_n - 1 do %>
+        <li class="page_n_elided">...</li>
+    <% end %>
+    <li class=""><%= link_hx max_page_n, to: Phoenix.Controller.current_path(@conn, default_query_params ++ [page: max_page_n]), class: "pagination-link", data: hx_data  %></li>
 <% end %>
 
 <%= if at_page_n == max_page_n do %>
