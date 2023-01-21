@@ -141,47 +141,6 @@ defmodule MacsWeb.EventController do
     end
   end
 
-  def attend_perform(conn, %{"event_slug" => event_slug}) do
-    event = Macs.Repo.get_by!(Event, slug: event_slug)
-
-    %{id: _user} = user = conn.assigns.current_user
-
-    if is_nil(user) do raise "Not allowed" end
-
-    redirect_url = Routes.event_path(conn, :show, event.slug)
-
-    case Calendar.attend_perform_event(event, user) do
-      {:ok, _event} ->
-        conn
-        |> put_flash(:info, "Added the event to your calendar as a performer")
-        |> redirect(to: redirect_url)
-      {:error, %Ecto.Changeset{} = _changeset} ->
-        conn
-        |> put_flash(:error, "Could not add the event to your calendar as a performer")
-        |> redirect(to: redirect_url)
-    end
-  end
-
-  def unattend_event(conn, %{"event_slug" => event_slug}) do
-    event = Macs.Repo.get_by!(Event, slug: event_slug)
-
-    %{id: _user} = user = conn.assigns.current_user
-
-    redirect_url = Routes.event_path(conn, :show, event.slug)
-
-    case Calendar.unattend_event(event, user) do
-      {1, _} ->
-        conn
-        |> put_flash(:info, "Removed you from the event")
-        |> redirect(to: redirect_url)
-      _ ->
-        conn
-        |> put_flash(:error, "Could not remove you from the event")
-        |> redirect(to: redirect_url)
-    end
-  end
-
-
   def hx_attend_event(conn, %{"event_slug" => event_slug} = params) do
     if !List.keyfind(conn.req_headers, "hx-request", 0) do raise "hx only" end
 

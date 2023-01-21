@@ -24,10 +24,9 @@
   </div>
 
   <div class="event_toolbar">
-    <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
-        if current_user_id do %>
-        <%= button "Share event as performer", to: Routes.event_path(@conn, :attend_perform, @event.slug), method: :post %>
-    <% end %>
+    <% current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id %>
+    TODO include ATTEND TOGGLE
+    
     <%= button "One", to: "/" %>
     Performing!
     - Attending

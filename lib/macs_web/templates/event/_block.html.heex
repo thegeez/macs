@@ -4,14 +4,6 @@
   <% end %>
   <%= calendar_event = Map.get(@event, :calendar_event) && @event.calendar_event
       if calendar_event do %>
-  <div class="event_attend_bar">
-  <%= if calendar_event.ref_type == Macs.Calendar.CalendarEvent.ref_types[:attend_perform] do %>
-  <%= link calendar_event.user.username, to: Routes.profile_path(@conn, :show, calendar_event.user.username) %> is performing at:
-  <%= if calendar_event.user.username == (@conn.assigns.current_user && @conn.assigns.current_user.username) do %>
-  <%= button "Unjoin", to: Routes.event_path(@conn, :unattend_event, @event.slug), method: :post, style: "float: right" %>
-  <% end %>
-  <% end %>
-  </div>
   <% end %>
   <div class="event_top">
     <div class="event_when">
@@ -41,7 +33,6 @@
   <div class="event_toolbar">
     <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
         if current_user_id do %>
-    <%= button "Share event as performer", to: Routes.event_path(@conn, :attend_perform, @event.slug), method: :post %>
     <%= if calendar_event do %>
     <%= calendar_event.ref_type %>
     <% else %>
