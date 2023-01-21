@@ -533,6 +533,15 @@ function hx_show_comments() {
 }
 
 
+function hx_toggle_show_more(id) {
+    var el = htmx.find(id);
+    htmx.toggleClass(el, 'closed')
+    event.preventDefault();
+    event.stopPropagation();
+}
+
+
+
 document.body.addEventListener("htmx:afterSettle", function(evt){
     runEnhance();
 })

@@ -1,5 +1,5 @@
 <% # NOTE post textarea is also in forum/new_topic.html.heex  %>
-<% hx_data = if Map.get(@conn.assigns, :hx_request) do ["hx-post": @post_form_action, "hx-target": "#post_tree", "hx-swap": "innerHTML"] else [] end %>
+<% hx_data = ["hx-post": @post_form_action, "hx-target": "#post_tree_#{ @post_tree.id }", "hx-swap": "innerHTML"] %>
 <.form let={f} for={@post_form_changeset} action={@post_form_action} class="reply_form"  data={hx_data}>
   <%= if @post_form_changeset.action do %>
     <div class="alert alert-danger">

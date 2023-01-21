@@ -124,8 +124,8 @@ defmodule MacsWeb.Router do
     post "/:event_slug/perform", EventController, :attend_perform
     post "/:event_slug/unjoin", EventController, :unattend_event
 
-    post "/:event_slug", EventController, :create_root_post
-    
+    post "/:event_slug/attend", EventController, :hx_attend_event
+
   end
 
   scope "/forum", MacsWeb do
@@ -146,7 +146,6 @@ defmodule MacsWeb.Router do
 
     get "/topics/:topic_id/:topic_slug", TopicController, :show
 
-    post "/topics/:topic_id/:topic_slug", TopicController, :create_root_post
   end
 
   scope "/postings", MacsWeb do
@@ -184,6 +183,8 @@ defmodule MacsWeb.Router do
     post "/reports/:report_id/undelete-post", AdminController, :undelete_post
     post "/reports/:report_id/block-user-mark-handled", AdminController, :block_user_mark_handled
     post "/reports/:report_id/unblock-user", AdminController, :unblock_user
+    post "/reports/:report_id/hide-event-mark-handled", AdminController, :hide_event_mark_handled
+    post "/reports/:report_id/unhide-event", AdminController, :unhide_event
   end
 
   scope "/api", MacsWeb do

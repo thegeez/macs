@@ -170,7 +170,6 @@ defmodule Macs.Calendar do
     require Logger
     Logger.warn("event_cs #{inspect(event_cs)}")
 
-    # check if post_on_frontpage_calendar CHANGED, not what the current value is!
     user_id = Ecto.Changeset.get_field(event_cs, :created_by_user_id)
 
     trans_op_res = Ecto.Multi.new()
@@ -298,7 +297,7 @@ defmodule Macs.Calendar do
     end)
   end
 
-  def events_for_frontpage(current_start_date_str) do
+  def events_for_frontpage(current_start_date_str, maybe_user) do
     {monday_start, end_date} = calendar_start_end_date(current_start_date_str)
 
     calendar_id = @frontpage_calendar_id
@@ -306,16 +305,40 @@ defmodule Macs.Calendar do
     |> where([c], c.id == ^calendar_id)
     |> join(:inner, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
     |> join(:inner, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
-    |> where([c, ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date)
-    |> order_by([c, ce, e], [asc: e.event_date, asc: e.start_time])
-    |> select([c, ce, e], {e, ce.ref_type, c.id})
+    |> where([c, ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
+    |> join(:inner, [c, ce, e], pt in Macs.Postings.PostTree, on: pt.event_id == e.id)
+    |> order_by([c, ce, e, pt], [asc: e.event_date, asc: e.start_time])
+    |> select([c, ce, e, pt], {e, ce.ref_type, c.id, pt.id})
     |> Macs.Repo.all()
-    |> Enum.map(fn {ev, _ce_ref_type, cid} -> if ev do
-      Map.put(ev, :temp_calendar_id, cid)
+    |> Enum.map(fn {ev, _ce_ref_type, cid, pt_id} -> if ev do
+      ev
+      |> Map.put(:post_tree, %{id: pt_id})
+      |> Map.put(:temp_calendar_id, cid)
+      |> Macs.Calendar.Event.render_text_to_markdown
     end
     end)
     |> add_first_event_of_day
 
+    # attach calendar events for user
+    events = if user = maybe_user do
+      event_ids = Enum.map(events, fn e -> e.id end)
+      calendar_events_by_event_id =
+        Macs.Calendar.CalendarEvent
+        |> where([ce], ce.user_id == ^user.id and ce.event_id in ^event_ids and ce.ref_type != ^CalendarEvent.ref_types.attend_none)
+      |> Macs.Repo.all()
+      |> Macs.Repo.preload([:post_tree])
+      |> Enum.into(%{}, fn ce -> {ce.event_id, ce} end)
+      events = Enum.map(events, fn e ->
+        if ce = Map.get(calendar_events_by_event_id, e.id) do
+          ce = Map.put(ce, :user, user)
+          Map.put(e, :calendar_event, ce)
+        else
+          e
+        end
+      end)
+    else
+      events
+    end
     events
   end
 
@@ -325,25 +348,22 @@ defmodule Macs.Calendar do
     {monday_start, end_date} = calendar_start_end_date(current_start_date_str)
 
     events = from(ce in Macs.Calendar.CalendarEvent)
-    |> where([ce], ce.user_id == ^user_id)
+    |> where([ce], ce.user_id == ^user_id and ce.ref_type != ^CalendarEvent.ref_types.attend_none)
     |> join(:inner, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
-    |> where([ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date)
+    |> where([ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
     |> join(:inner, [ce, e], u in Macs.Accounts.User, on: ce.user_id == u.id)
-    |> join(:left, [ce, e, u], pt in Macs.Postings.PostTree, on: pt.calendar_event_id == ce.id)
-    |> select([ce, e, u, pt], {ce, e, u.username, pt})
+    |> join(:left, [ce, e, u], pt_ce in Macs.Postings.PostTree, on: pt_ce.calendar_event_id == ce.id)
+    |> join(:left, [ce, e, u, pt_ce], pt_e in Macs.Postings.PostTree, on: pt_e.event_id == e.id)
+    |> select([ce, e, u, pt_ce, pt_e], {ce, e, u.username, pt_ce, pt_e})
     # also order on id to keep e1 ROOT, e1 ATTEND_PERFORM, e2 ROOT in order by e.id when all at same date&time
-    |> order_by([ce, e, u, pt], [asc: e.event_date, asc: e.start_time, asc: e.id])
+    |> order_by([ce, e, u, pt_ce, pt_e], [asc: e.event_date, asc: e.start_time, asc: e.id])
     |> Macs.Repo.all()
-    # can't get this to work with a distinct on clause, therefore server side in code
-    # when user has multiple calendar event, keep only the most interesting one (user performing more interesting than attending etc.)
-    |> Enum.chunk_by(fn {ce, e, u, pt} -> e.id end)
-    |> Enum.map(fn by_e ->
-      Enum.max_by(by_e, fn {ce, e, u, pt} -> Macs.Calendar.CalendarEvent.ref_type_score(ce) end)
-    end)
-    |> Enum.map(fn {ce, e, username, pt} ->
+    |> Enum.map(fn {ce, e, username, pt_ce, pt_e} ->
       ce = if ce && username do Map.put(ce, :user, %Macs.Accounts.User{username: username}) else ce end
-      ce = if ce && pt do Map.put(ce, :post_tree, pt) else ce end
-      Map.put(e, :calendar_event, ce)
+      ce = if ce && pt_ce do Map.put(ce, :post_tree, pt_ce) else ce end
+      e
+      |> Map.put(:calendar_event, ce)
+      |> Map.put(:post_tree, pt_e)
     end)
     |> add_first_event_of_day
   end
@@ -377,5 +397,81 @@ defmodule Macs.Calendar do
     calendar_event_q = (from ce in CalendarEvent, where: ce.event_id == ^event_id and ce.user_id == ^user_id)
     Repo.delete_all(calendar_event_q)
   end
+
+  def set_attend(event, user, to_attend_val) do
+
+    
+
+    trans_res = Repo.transaction(fn repo ->
+      existing_calendar_event = repo.one(from ce in CalendarEvent, where: ce.event_id == ^event.id and ce.user_id == ^user.id)
+
+      if !existing_calendar_event && to_attend_val == CalendarEvent.ref_types.attend_none do
+        {event, nil}
+      else
+        if calendar_event = existing_calendar_event do
+          calendar_event = existing_calendar_event || %CalendarEvent{}
+
+          before_attend_val = calendar_event.ref_type
+
+          calendar_event_cs = CalendarEvent.changeset(calendar_event, %{ref_type: to_attend_val})
+
+          {:ok, calendar_event_after} = repo.update(calendar_event_cs)
+
+          event = if dec_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(before_attend_val) do
+            {1, [event_with_new_val]} = Event
+            |> where([e], e.id == ^event.id)
+            |> select([e], struct(e, [dec_event_count_column_id]))
+            |> repo.update_all(inc: [{dec_event_count_column_id, -1}])
+
+            Map.put(event, dec_event_count_column_id, Map.get(event_with_new_val, dec_event_count_column_id))
+          else
+            event
+          end
+
+          event = if inc_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(to_attend_val) do
+            {1, [event_with_new_val]} = Event
+            |> where([e], e.id == ^event.id)
+            |> select([e], struct(e, [inc_event_count_column_id]))
+            |> repo.update_all(inc: [{inc_event_count_column_id, 1}])
+
+            Map.put(event, inc_event_count_column_id, Map.get(event_with_new_val, inc_event_count_column_id))
+          else
+            event
+          end
+
+          {event, calendar_event_after}
+        else
+          # no existing_calendar_event
+          calendar_event_cs = CalendarEvent.changeset(%CalendarEvent{}, %{event_id: event.id,
+                                                                          user_id: user.id,
+                                                                          ref_type: to_attend_val
+                                                                         })
+          {:ok, calendar_event} = repo.insert(calendar_event_cs)
+
+          post_tree_cs = Ecto.Changeset.change(%PostTree{}, %{calendar_event_id: calendar_event.id})
+
+          {:ok, _post_tree} = repo.insert(post_tree_cs)
+          
+          event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(to_attend_val)
+
+          {1, [event_with_new_val]} = Event
+          |> where([e], e.id == ^event.id)
+          |> select([e], struct(e, [event_count_column_id]))
+          |> repo.update_all(inc: [{event_count_column_id, 1}])
+
+          event = Map.put(event, event_count_column_id, Map.get(event_with_new_val, event_count_column_id))
+          
+          {event, calendar_event}
+        end
+      end
+
+    end)
+
+    # return {:ok,_} or {:error, _}
+    trans_res
+    
+
+  end
+
   
 end

@@ -29,10 +29,16 @@ defmodule Macs.Calendar.Event do
 
     has_one :post_tree, PostTree
 
+    field :attend_interested_count, :integer
+    field :attend_audience_count, :integer
+    field :attend_perform_count, :integer
+    field :attend_organise_count, :integer
+
     timestamps()
 
     # for event new/edit
     field :post_on_frontpage_calendar, :boolean, virtual: true
+
   end
 
   @doc false
@@ -67,7 +73,7 @@ defmodule Macs.Calendar.Event do
     cond do
       user == nil -> false
       event == nil -> false
-      #topic.hidden -> false
+      # event.hidden -> false
       #topic.locked -> false
       #topic.deleted -> false
       allowed_to_view(event, user) -> true
@@ -76,6 +82,16 @@ defmodule Macs.Calendar.Event do
 
   def allowed_to_view(_event, _user) do
     true
+  end
+
+
+  def render_text_to_markdown(nil) do
+    nil
+  end
+  def render_text_to_markdown(event) do
+    event_markdown = Macs.Util.to_markdown(event.body)
+
+    Map.put(event, :markdown, event_markdown)
   end
 
 end

@@ -1,4 +1,4 @@
-<div id="post_tree">
+<div id={ "post_tree_#{ @post_tree.id }" }>
   <%= if !List.keyfind(@conn.req_headers, "hx-request", 0) do %>
   <% post_tree = @post_tree |> Macs.Repo.preload([calendar_event: [:user, :event]]) %>
   <%= if calendar_event = post_tree.calendar_event do %>
@@ -22,7 +22,8 @@ Viewing the comments for calendar event for user: <%= link profile_username, to:
 <%= render MacsWeb.PostView, "_post_form.html",
     conn: @conn,
     post_form_changeset: post_form_changeset,
-    post_form_action: @post_form_action  %>
+    post_form_action: Routes.post_path(@conn, :create_root_post, @post_tree.id),
+    post_tree: @post_tree%>
 
 <% else %>
 <textarea disabled="disabled">Login or register to post</textarea>

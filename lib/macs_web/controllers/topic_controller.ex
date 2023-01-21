@@ -70,44 +70,4 @@ defmodule MacsWeb.TopicController do
         render(conn, "edit.html", topic: topic, changeset: changeset)
     end
   end
-
-  def create_root_post(conn, %{"topic_id" => topic_id} = params) do
-    topic = Macs.Repo.get!(Topic, topic_id)
-    |> Macs.Repo.preload([:post_tree])
-    
-    user = conn.assigns.current_user
-    
-    allowed = Macs.Forum.Topic.allowed_to_post_reply(topic, user)
-    if !allowed do
-      conn
-      |> text("Not allowed")
-      |> halt()
-    else
-      post_tree = topic.post_tree
-      post_tree_id = post_tree.id
-      
-      new_root_post_params = %{"text" => params["post"]["text"],
-                               "post_tree_id" => post_tree_id,
-                               "user" => conn.assigns.current_user}
-      
-      case Postings.create_root_post(new_root_post_params, post_tree) do
-        {:ok, post, page_params} ->
-          
-          conn
-          |> put_flash(:info, "Comment added successfully.")
-          |> redirect(to: Routes.topic_path(conn, :show, topic.id, topic.slug, page_params) <> "#P#{post.id}")
-          
-        {:error, root_post_changeset} ->
-          
-          # pass root_post_changeset into post_tree.html
-          conn = Map.update(conn, :assigns, %{}, fn assigns -> Map.put(assigns, :root_post_changeset, root_post_changeset) end)
-          
-          params = params
-          |> Map.put("topic_id", topic_id)
-          |> Map.put("topic_slug", topic.slug)
-          show(conn, params)
-      end
-    end
-  end
-
 end

@@ -24,10 +24,12 @@ defmodule MacsWeb.ProfileController do
 
     calendar = Macs.Calendar.calendar_data(event_links, current_start_date_str)
 
+
     render(conn, "index.html",
       profile: profile,
       calendar: calendar,
       events: events)
+
   end
 
   def show_activity(conn, %{"username" => username}) do

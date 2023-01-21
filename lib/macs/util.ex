@@ -155,4 +155,52 @@ defmodule Macs.Util do
     end
   end
 
+
+
+  def md_postprocessor({"a", attrs, contents, _meta}) do
+    {"a", attrs ++ [{"rel","nofollow"}], contents, %{}}
+  end
+  def md_postprocessor({"img", attrs, _contents, meta}) do
+    url = Enum.find_value(attrs,
+      fn {"src", src} -> src
+         _attr -> nil end)
+    img_elem = {"img", attrs ++ [{"class", "md_image"}], nil, meta}
+
+    if url do
+      {:replace, {"a", [{"href", url}, {"rel","nofollow"}, {"target", "_blank"}], [img_elem], %{}}}
+    else
+      img_elem
+    end
+  end
+  require Integer
+  def md_postprocessor(text) when is_binary(text) do
+    at_parts = Regex.split(~r/@(\w+)/, text, include_captures: true)
+
+    new_node = for {piece, i} <- Enum.with_index(at_parts), into: [] do
+      if Integer.is_odd(i) do
+        username = String.trim(piece, "@")
+        {"a", [{"href", "/profile/" <> username}], [username], %{}}
+      else
+        [piece]
+      end
+    end
+    {"span", [], new_node, %{}}
+  end
+  def md_postprocessor(node) do
+    node
+  end
+
+  
+  def to_markdown(text) do
+    earmark_options =  %Earmark.Options{smartypants: false, # do not user curly quotes
+                                        postprocessor: &md_postprocessor/1
+                                       }
+    
+    text_markdown = case Earmark.as_html(text, earmark_options) do
+                      {:ok, md, _msgs} -> md
+                      _ -> Phoenix.HTML.html_escape(text)
+                    end
+    text_markdown
+  end
+  
 end

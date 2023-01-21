@@ -27,6 +27,11 @@ defmodule Macs.Repo.Migrations.CreateEvents do
 
       add :post_count, :integer, default: 0
 
+      add :attend_interested_count, :integer, default: 0, null: false
+      add :attend_audience_count, :integer, default: 0, null: false
+      add :attend_perform_count, :integer, default: 0, null: false
+      add :attend_organise_count, :integer, default: 0, null: false
+
       timestamps()
     end
 
@@ -48,7 +53,7 @@ defmodule Macs.Repo.Migrations.CreateEvents do
       timestamps()
     end
 
-    create unique_index(:calendars_events, ["coalesce(calendar_id,-1)", "coalesce(user_id, -1)", :event_id], name: :calendar_event_unique) # changed to include ref_type in calendar_event_unique_per_type
+    create unique_index(:calendars_events, [:event_id, "coalesce(calendar_id,-1)", "coalesce(user_id, -1)"], name: :calendar_event_unique)
 
     create constraint(:calendars_events, :user_or_calendar, check: "
 (

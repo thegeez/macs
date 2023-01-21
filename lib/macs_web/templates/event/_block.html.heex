@@ -1,4 +1,4 @@
-<div class="event_block">
+<div class="event_block" id={"event_block_#{@event.id}"}>
   <%= if anchor = Map.get(@event, :first_in_day_anchor, nil) do %>
   <a name={anchor}></a>
   <% end %>
@@ -6,7 +6,7 @@
       if calendar_event do %>
   <div class="event_attend_bar">
   <%= if calendar_event.ref_type == Macs.Calendar.CalendarEvent.ref_types[:attend_perform] do %>
-  <%= calendar_event.user.username %> is performing at:
+  <%= link calendar_event.user.username, to: Routes.profile_path(@conn, :show, calendar_event.user.username) %> is performing at:
   <%= if calendar_event.user.username == (@conn.assigns.current_user && @conn.assigns.current_user.username) do %>
   <%= button "Unjoin", to: Routes.event_path(@conn, :unattend_event, @event.slug), method: :post, style: "float: right" %>
   <% end %>
@@ -22,11 +22,14 @@
       <%= @event.start_time.hour %>:<%= @event.start_time.minute %>
     </div>
     <div class="event_main">
-      <div class="event_title">
+      <div class="event_title header">
         <%= link @event.title, to: Routes.event_path(@conn, :show, @event.slug) %>
+
+        <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "event", report_object_id: @event.id) %>
+
       </div>
       <div class="event_description">
-        <%= @event.body %>
+        <%= max_length_markdown @event.body %>
       </div>
     </div>
     <div class="event_cta">
@@ -34,13 +37,30 @@
     </div>
 
   </div>
-  <div>
-    <%= link "#{@event.post_count} comments", to: Routes.event_path(@conn, :show, @event.slug) <> "#comments" %>
-  </div>
+
   <div class="event_toolbar">
     <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
         if current_user_id do %>
-        <%= button "Share event as performer", to: Routes.event_path(@conn, :attend_perform, @event.slug), method: :post %>
+    <%= button "Share event as performer", to: Routes.event_path(@conn, :attend_perform, @event.slug), method: :post %>
+    <%= if calendar_event do %>
+    <%= calendar_event.ref_type %>
+    <% else %>
+    NO CALENDAR EVENT
+    <% end %>
+    <%= to_url = Routes.event_path(@conn, :hx_attend_event, @event.slug)
+        select :attend_select, :attend_value,
+        [[value: "NONE", key: "I am not going"],
+        [value: "ATTEND_INTERESTED", key: "I am interested"],
+        [value: "ATTEND_AUDIENCE", key: "I am going"],
+        [value: "ATTEND_PERFORM", key: "I am performing"],
+        [value: "ATTEND_ORGANISE", key: "I am organising"]
+        ],
+        selected: (if calendar_event do calendar_event.ref_type else "NONE" end),
+        data: ["hx-post": to_url,
+        "hx-target": "#event_block_#{@event.id}",
+        "hx-swap": "outerHTML",
+        "hx-headers": Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"} )]%>
+    
     <% end %>
     <%= button "One", to: "/" %>
     Performing!
@@ -49,26 +69,15 @@
     <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
     <% end %>
   </div>
+
+  Event by <%= (@event |> Macs.Repo.preload([:created_by_user])).created_by_user.username %> <br/>
+  
+  <%= render "_comment_like_bar.html", conn: @conn, source: @event %>
+  Event up, calendar_event down
+ 
   <%= if calendar_event && (calendar_event.ref_type == Macs.Calendar.CalendarEvent.ref_types[:attend_perform]) do %>
-  <div>
-    <% post_tree_location_id = "post_tree_#{ calendar_event.post_tree.id }"%>
-    <div id="inline_comments_wrap" class={ post_tree_location_id }>
-      <a href=""
-         data-post_tree_location_id={ post_tree_location_id }
-         onclick="hx_hide_comments()"
-         class="link_hide">Hide <%= calendar_event.post_count %> comments</a>
-    <%= link "Show #{calendar_event.post_count} comments", to: Routes.post_path(@conn, :show_post_tree, calendar_event.post_tree.id),
-        id: "comment_toggle",
-        onclick: "hx_show_comments()",
-        data: ["hx-swap": "innerHTML",
-        "hx-target": "div#post_tree_holder.#{ post_tree_location_id }",
-        "hx-indicator": "div#inline_comments_wrap.#{ post_tree_location_id }",
-        "hx-get": Routes.post_path(@conn, :show_post_tree, calendar_event.post_tree.id)] %>
-    <div>LIKES & ETC...</div>
-    <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class={ post_tree_location_id }></div>
-    </div>
-  </div>
+  <%= render "_comment_like_bar.html", conn: @conn, source: calendar_event %>
+  
   <% end %>
 
 </div>

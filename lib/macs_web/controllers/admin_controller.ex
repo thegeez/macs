@@ -6,8 +6,14 @@ defmodule MacsWeb.AdminController do
   alias Macs.Repo
 
   alias Macs.Postings
-  
+
   import Ecto.Query
+
+  plug :get_report when action in [:mark_handled, :mark_unhandled,
+                                   :delete_post_mark_handled, :undelete_post,
+                                   :block_user_mark_handled, :unblock_user,
+                                   :hide_event_mark_handled, :unhide_event]
+
 
   def show(conn, _params) do
     conn
@@ -19,6 +25,7 @@ defmodule MacsWeb.AdminController do
 
     reports_query = (from r in Macs.Util.Report, order_by: [desc: :id], preload: [post: [post_tree: [:topic], user: ^user_query],
                                                                                   topic: [created_by_user: ^user_query],
+                                                                                  event: [created_by_user: ^user_query],
                                                                                   user: ^user_query,
                                                                                   reporting_user: ^user_query])
 
@@ -42,10 +49,6 @@ defmodule MacsWeb.AdminController do
     
     render(conn, "reports.html", conn: conn, reports: reports, pagination: pagination)
   end
-
-  plug :get_report when action in [:mark_handled, :mark_unhandled,
-                                   :delete_post_mark_handled, :undelete_post,
-                                   :block_user_mark_handled, :unblock_user]
 
   defp get_report(conn, _opts) do
     %{"report_id" => report_id} = conn.params
@@ -118,6 +121,30 @@ defmodule MacsWeb.AdminController do
 
     conn
     |> put_flash(:info, "UnBlocked user #{user.username} #{user.id}")
+    |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
+  end
+
+
+  def hide_event_mark_handled(conn, %{"report_id" => _report_id} = params) do
+    report = conn.assigns.report
+    event = Repo.get!(Macs.Calendar.Event, report.event_id)
+
+    changeset = Ecto.Changeset.change(event, %{hidden: true})
+    {:ok, _event} = Repo.update(changeset)
+
+    mark_handled(conn, params)
+  end
+
+  def unhide_event(conn, %{"report_id" => _report_id}) do
+    report = conn.assigns.report
+
+    event = Repo.get!(Macs.Calendar.Event, report.event_id)
+
+    changeset = Ecto.Changeset.change(event, %{hidden: nil})
+    {:ok, _event} = Repo.update(changeset)
+
+    conn
+    |> put_flash(:info, "UnHide event #{event.title} #{event.slug}")
     |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
   end
 

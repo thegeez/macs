@@ -23,21 +23,22 @@
   <%= error_tag f, :start_time %>
 
   <%= label f, "Description" %>
-  <%= textarea f, :body, data: ["wa-mention": true] %>
+  <%= textarea f, :body, data: ["wa-mention": true], style: "min-height: 300px;" %>
   <%= error_tag f, :body %>
+  <span class="reply_writing_tools" style="display: block"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
 
-
+  <br/>
   <%= checkbox f, :post_on_frontpage_calendar %>
   <%= label f, :post_on_frontpage_calendar, "Also post event on front page calendar", style: "display: inline-block; font-weight: normal;" %>
 
   <div>
     <%= submit assigns[:submit_name] || "Create event" %>
-     <span class="reply_writing_tools"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
+     
   </div>
 </.form>
 <script>
-  window.onload = function() {
+  window.addEventListener("load", function() {
       //runEnhance();
       selectDayOfWeek("event_event_date");
-  }
+  });
 </script>

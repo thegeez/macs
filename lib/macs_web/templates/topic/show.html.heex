@@ -15,10 +15,9 @@
   <br/>
 
   <%= render MacsWeb.PostTreeView, "post_tree.html",
-          conn: @conn,
-          post_tree: @topic.post_tree,
-          root_posts: @root_posts,
-          post_form_action: Routes.topic_path(@conn, :create_root_post, @topic.id, @topic.slug, Map.take(@conn.query_params, ["page", "per_page"]))
+      conn: @conn,
+      post_tree: @topic.post_tree,
+      root_posts: @root_posts
       %>
 
 </div>

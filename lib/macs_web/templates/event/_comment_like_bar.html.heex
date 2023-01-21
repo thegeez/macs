@@ -1,0 +1,29 @@
+<div>
+  <% post_tree_location_id = "post_tree_#{ @source.post_tree.id }"%>
+  <div id="inline_comments_wrap" class={ post_tree_location_id }>
+    <a href=""
+       data-post_tree_location_id={ post_tree_location_id }
+       onclick="hx_hide_comments()"
+       class="link_hide">Hide <%= @source.post_count %> comments</a>
+    <%= link "Show #{@source.post_count} comments", to: Routes.post_path(@conn, :show_post_tree, @source.post_tree.id),
+        id: "comment_toggle_#{ post_tree_location_id }",
+        onclick: "hx_show_comments()",
+        data: ["hx-swap": "innerHTML",
+        "hx-target": "div#post_tree_holder.#{ post_tree_location_id }",
+        "hx-indicator": "div#inline_comments_wrap.#{ post_tree_location_id }",
+        "hx-get": Routes.post_path(@conn, :show_post_tree, @source.post_tree.id)] %>
+    <%
+      # calendar event has comments, but not attending count!
+      event = case @source do
+        %Macs.Calendar.Event{} -> @source
+    _ -> nil
+    end
+    %>
+    <%= if event do %>
+    <div>Interested: <%= event.attend_interested_count %> - Audience: <%= event.attend_audience_count %> - Performers: <%= event.attend_perform_count %> - Organisers: <%= event.attend_organise_count %></div>
+    <% end %>
+    <div>LIKES & ETC...</div>
+    <div class="spinner">Loading...</div>
+    <div id="post_tree_holder" class={ post_tree_location_id }></div>
+  </div>
+</div>

@@ -6,7 +6,9 @@ defmodule MacsWeb.PageController do
   def index(conn, params) do
     current_start_date_str = Map.get(params, "csd", nil)
 
-    events = Calendar.events_for_frontpage(current_start_date_str)
+    maybe_user = conn.assigns.current_user
+    
+    events = Calendar.events_for_frontpage(current_start_date_str, maybe_user)
 
     event_links = Calendar.event_links(events)
     

@@ -17,6 +17,7 @@ defmodule MacsWeb.ReportController do
                       "post" -> %{post_id: report_object_id}
                       "topic" -> %{topic_id: report_object_id}
                       "user" -> %{user_id: report_object_id}
+                      "event" -> %{event_id: report_object_id}
                     end
 
 

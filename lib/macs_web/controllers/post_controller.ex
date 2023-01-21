@@ -213,8 +213,7 @@ defmodule MacsWeb.PostController do
           conn
           |> put_flash(:info, "Comment has been updated") # TODO figure out why flash msg is not shown :/
           |> put_resp_header("HX-Refresh", "true")
-          #|> put_resp_header("HX-Redirect", show_post_path)
-          |> text("edit success")
+          |> send_resp(303, "edit success") # 303 needed to make flash work
         else
           post = Postings.get_post_for_show!(post.id) # need to set new text in markdown field!
 
@@ -315,16 +314,10 @@ defmodule MacsWeb.PostController do
         # pass root_post_changeset into post_tree.html
         conn = Map.update(conn, :assigns, %{}, fn assigns -> Map.put(assigns, :root_post_changeset, root_post_changeset) end)
 
-        cond do
-
-          calendar_event = post_tree.calendar_event ->
-            conn
-            |> put_view(MacsWeb.PostTreeView)
-            |> show_post_tree(Map.merge(params, %{
-                      "post_tree_id" => post_tree.id}))
-
-          true -> raise "Extend create_root_post with render on error for this type"
-        end
+        conn
+        |> put_view(MacsWeb.PostTreeView)
+        |> show_post_tree(Map.merge(params, %{
+                  "post_tree_id" => post_tree.id}))
     end
   end
 
@@ -377,8 +370,7 @@ defmodule MacsWeb.PostController do
     |> render("post_tree.html",
     hx_request: hx_request,
     post_tree: post_tree,
-    root_posts: root_posts,
-    post_form_action: Routes.post_path(conn, :create_root_post, post_tree_id, Map.take(conn.query_params, ["page", "per_page"]))
+    root_posts: root_posts
     )
   end
   

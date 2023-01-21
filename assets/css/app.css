@@ -362,20 +362,29 @@ table.calendar td {
     margin: 5px;
 }
 
+.event_page .event_top,
 .event_block .event_top {
     display: flex;
     align-items: self-start;
 }
 
+.event_page .event_when,
 .event_block .event_when {
+    display: block;
     border-top: 7px solid red;
     background-color: #e1e1e1;
-    width: 120px;
+    min-width: 100px;
+    width: 100px;
+    min-height: 110px;
     margin: 5px;
+    padding-top: 10px;
     font-weight: bold;
     color: black;
     text-align: center;
 }
+
+
+
 .event_block .event_main {
     display: block;
     width: 100%;
@@ -419,4 +428,19 @@ div.post {
 div.post.post_hide {
     display: none;
     border: 2px solid red;
+}
+
+div.long_text .closed {
+
+}
+
+div.long_text div.more_text,
+div.long_text.closed a.show_more,
+div.long_text a.show_less {
+    display: block;
+}
+div.long_text.closed div.more_text,
+div.long_text a.show_more,
+div.long_text.closed a.show_less {
+    display: none;
 }

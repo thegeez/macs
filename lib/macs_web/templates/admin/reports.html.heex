@@ -58,7 +58,29 @@ Total number of reports: <%= @pagination.total_count %>
         <% end %>
         
         <% else %>
+        <%= if report.event_id do %>
+        <% event = report.event %>
+        Event: <%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %>
+        <br/>
+        by <%= link event.created_by_user.username, to: Routes.profile_path(@conn, :show, event.created_by_user.username) %> <%= time_ago_tag(event.inserted_at) %>
+
+        <br/>
+        <%= if event.hidden do %>
+        <%= button "Unhide event", to: Routes.admin_path(@conn, :unhide_event, report.id, @conn.query_params), method: :post %>
+        <% else %>
+        <%= button "Hide event and mark handled", to: Routes.admin_path(@conn, :hide_event_mark_handled, report.id, @conn.query_params), method: :post %>
+        <% end %>
+        
+        <%= if report.handled_user_id do %>
+        <%= button "Mark unhandled", to: Routes.admin_path(@conn, :mark_unhandled, report.id, @conn.query_params), method: :post %>
+        <% else %>
+        <%= button "Do nothing and mark handled", to: Routes.admin_path(@conn, :mark_handled, report.id, @conn.query_params), method: :post %>
+        <% end %>
+        
+        <% # END OF EVENT %>
+        <% else %>
         Unknown report type
+        <% end %>
         <% end %>
         <% end %>
         <% end  %>

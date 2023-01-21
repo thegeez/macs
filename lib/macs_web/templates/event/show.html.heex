@@ -1,27 +1,42 @@
-<h1>Event</h1>
+<div class="event_page">
+  <div class="event_top">
+    <div class="event_when">
+      <%= Timex.day_name(Date.day_of_week(@event.event_date)) %>
+      <br/>
+      <%= @event.event_date.day %> <%= Timex.month_shortname(@event.event_date.month) %>
+      <br/>
+      <%= @event.start_time.hour %>:<%= @event.start_time.minute %>
+    </div>
+    <div class="event_main">
+      <div class="event_title header">
+        <%= link @event.title, to: Routes.event_path(@conn, :show, @event.slug) %>
 
-<%= inspect(@event) %>
+        <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "event", report_object_id: @event.id) %>
+      </div>
+      <div class="event_description">
+        <%= @event.body %>
+      </div>
+    </div>
+    <div class="event_cta">
+      <%= link "Tickets", to: "/", class: "button event_cta_button" %>
+    </div>
+    
+  </div>
 
-<h1><%= @event.title %></h1>
+  <div class="event_toolbar">
+    <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
+        if current_user_id do %>
+        <%= button "Share event as performer", to: Routes.event_path(@conn, :attend_perform, @event.slug), method: :post %>
+    <% end %>
+    <%= button "One", to: "/" %>
+    Performing!
+    - Attending
+    <%= if @event.created_by_user_id == current_user_id do %>
+    <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
+    <% end %>
+  </div>
+</div>
 
-Date: <%= @event.event_date %>
-<br/>
-Start time: <%= @event.start_time %>
-<br/>
-
-In calenders:
-<ul>
-  <%= for cal <- @event.calendars do %>
-      <li><%= inspect(cal) %></li>
-      <% end %>
-</ul>
-
-Users:
-<ul>
-  <%= for user_cal <- @event.user_calendars do %>
-      <li><%= inspect(user_cal) %></li>
-      <% end %>
-</ul>
 
 User Joins:
 <ul>
@@ -36,6 +51,5 @@ COMMENTS <%= @event.post_count %>
 <%= render MacsWeb.PostTreeView, "post_tree.html",
     conn: @conn,
     post_tree: @event.post_tree,
-    root_posts: @root_posts,
-    post_form_action: Routes.event_path(@conn, :create_root_post, @event.slug, Map.take(@conn.query_params, ["page", "per_page"])) %>
+    root_posts: @root_posts %>
 
