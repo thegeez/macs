@@ -5,7 +5,7 @@
       <br/>
       <%= @event.event_date.day %> <%= Timex.month_shortname(@event.event_date.month) %>
       <br/>
-      <%= @event.start_time.hour %>:<%= @event.start_time.minute %>
+      <%= @event.start_time.hour %>:<%= String.pad_leading(to_string(@event.start_time.minute), 2, "0") %>
     </div>
     <div class="event_main">
       <div class="event_title header">

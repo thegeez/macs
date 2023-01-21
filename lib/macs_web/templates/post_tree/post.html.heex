@@ -21,7 +21,7 @@
   <div class="tools">
     <%= # allowed_to_post used in topic/show for inline forms, not on single post page
         # @allowed_to_post but no error if not set
-        if Map.get(@conn.assigns, :allowed_to_post, false) do %>
+        if Map.get(@conn.assigns, :allowed_to_post, Map.get(assigns, :allowed_to_post, false)) do %>
 
 
     <a href="" hx-get={ Routes.post_path(@conn, :new_reply, @post.id) } hx-swap="outerHTML" class="button">Reply</a>

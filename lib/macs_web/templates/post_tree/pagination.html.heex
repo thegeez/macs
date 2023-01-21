@@ -1,7 +1,7 @@
-<% per_page = try do String.to_integer(@conn.params["per_page"]) rescue _ -> Macs.Postings.post_tree_posts_per_page() end
+<% per_page = Macs.Util.parse_per_page_n_param(@conn.params)
    max_page_n = max(1, div(@post_tree.root_post_count - 1, per_page) + 1)
 
-    at_page_n = try do String.to_integer(@conn.params["page"]) rescue _ -> 1 end
+    at_page_n = Macs.Util.parse_page_n_param(@conn.params)
     window = 3
     first_page_n = max(1, at_page_n - window)
     last_page_n = min(max_page_n, at_page_n + window)
@@ -11,7 +11,6 @@
     hx_data = if Map.get(@conn.assigns, :hx_request) do ["hx-target": "#post_tree_#{ @post_tree.id }"] else [] end
 
 %>
-
 <%= if at_page_n > max_page_n do %>
   Page <%= at_page_n %> is out of range, back to <%= link_hx gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["page"])), data: hx_data %>
 <% else %>

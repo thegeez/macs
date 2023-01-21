@@ -141,7 +141,12 @@ defmodule Macs.Util do
 
   def parse_page_n_param(params) do
     try do
-      String.to_integer(params["page"])
+      page = params["page"]
+      if is_number(page) do
+        page
+      else
+        String.to_integer(page)
+      end
     rescue
       _ -> 1
     end
@@ -149,7 +154,12 @@ defmodule Macs.Util do
 
   def parse_per_page_n_param(params) do
     try do
-      String.to_integer(params["per_page"])
+      per_page = params["per_page"]
+      if is_number(per_page) do
+        per_page
+      else
+        String.to_integer(per_page)
+      end
     rescue
       _ -> Macs.Postings.post_tree_posts_per_page()
     end

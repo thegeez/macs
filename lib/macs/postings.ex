@@ -88,9 +88,6 @@ defmodule Macs.Postings do
 
     per_page_n = parse_per_page_n_param(params)
 
-    require Logger
-    Logger.warn("Here it's #{page_n} and #{per_page_n}")
-    
     {:ok, raw_q_res} = Ecto.Adapters.SQL.query(Macs.Repo, posts_tree_q(post_tree_id, page_n, per_page_n))
 
     rows = raw_q_res.rows
@@ -182,7 +179,7 @@ defmodule Macs.Postings do
     case trans_res do
       {:ok, {:ok, post}} ->
         {page_n, per_page_n} = last_page_for_post_tree_after_new_root_post(post_tree)
-        page_params = %{page: page_n, per_page: per_page_n}
+        page_params = %{"page" => page_n, "per_page" => per_page_n}
         
         {:ok, post, page_params}
       {:ok, {:error, changeset}} -> {:error, changeset}

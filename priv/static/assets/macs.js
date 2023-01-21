@@ -540,7 +540,13 @@ function hx_toggle_show_more(id) {
     event.stopPropagation();
 }
 
-
+document.body.addEventListener("hx_inc_comment_count", function(evt){
+    var post_tree_id = evt.detail.value;
+    var hide_link_el = htmx.find("#comment_toggle_post_tree_"+ post_tree_id +"_hide");
+    hide_link_el.innerHTML = hide_link_el.innerHTML.replace(/\d+/, function (v) { return parseInt(v) + 1 });
+    var show_link_el = htmx.find("#comment_toggle_post_tree_"+ post_tree_id);
+    show_link_el.innerHTML = show_link_el.innerHTML.replace(/\d+/, function (v) { return parseInt(v) + 1 });
+})
 
 document.body.addEventListener("htmx:afterSettle", function(evt){
     runEnhance();

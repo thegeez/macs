@@ -280,7 +280,18 @@ defmodule Macs.Calendar do
 
     end_date = Timex.shift(monday_start, weeks: 6) # the monday after the six weeks on the calendar
 
-    {monday_start, end_date}
+    # if today is in the first row of the calendar, we start at today instead of monday, so there are no event before today in the list. This makes the first event an upcoming event and not something earlier this week
+
+    today_date = Timex.now() |> Timex.beginning_of_day
+    
+    start_date = if Timex.iso_week(today_date) == Timex.iso_week(monday_start) do
+      # iso_week starts on monday, so same iso_week means today_date is in the first row
+      today_date
+    else
+      monday_start
+    end
+    
+    {start_date, end_date}
   end
 
   defp add_first_event_of_day(events) do
@@ -298,20 +309,22 @@ defmodule Macs.Calendar do
   end
 
   def events_for_frontpage(current_start_date_str, maybe_user) do
-    {monday_start, end_date} = calendar_start_end_date(current_start_date_str)
+    {start_date, end_date} = calendar_start_end_date(current_start_date_str)
 
     calendar_id = @frontpage_calendar_id
     events = from(c in Macs.Calendar.Calendar)
     |> where([c], c.id == ^calendar_id)
     |> join(:inner, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
     |> join(:inner, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
-    |> where([c, ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
-    |> join(:inner, [c, ce, e], pt in Macs.Postings.PostTree, on: pt.event_id == e.id)
-    |> order_by([c, ce, e, pt], [asc: e.event_date, asc: e.start_time])
-    |> select([c, ce, e, pt], {e, ce.ref_type, c.id, pt.id})
+    |> join(:inner, [c, ce, e], u in assoc(e, :created_by_user))
+    |> where([c, ce, e, cbu], e.event_date >= ^start_date and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
+    |> join(:inner, [c, ce, e, cbu], pt in Macs.Postings.PostTree, on: pt.event_id == e.id)
+    |> order_by([c, ce, e, cbu, pt], [asc: e.event_date, asc: e.start_time])
+    |> select([c, ce, e, cbu, pt], {e, cbu.username, ce.ref_type, c.id, pt.id})
     |> Macs.Repo.all()
-    |> Enum.map(fn {ev, _ce_ref_type, cid, pt_id} -> if ev do
+    |> Enum.map(fn {ev, username, _ce_ref_type, cid, pt_id} -> if ev do
       ev
+      |> Map.put(:created_by_user, %{username: username})
       |> Map.put(:post_tree, %{id: pt_id})
       |> Map.put(:temp_calendar_id, cid)
       |> Macs.Calendar.Event.render_text_to_markdown
@@ -319,18 +332,20 @@ defmodule Macs.Calendar do
     end)
     |> add_first_event_of_day
 
-    # attach calendar events for user
+    # attach calendar events for current user
     events = if user = maybe_user do
       event_ids = Enum.map(events, fn e -> e.id end)
       calendar_events_by_event_id =
         Macs.Calendar.CalendarEvent
         |> where([ce], ce.user_id == ^user.id and ce.event_id in ^event_ids and ce.ref_type != ^CalendarEvent.ref_types.attend_none)
+      |> join(:left, [ce], pt in assoc(ce, :post_tree))
+      |> select_merge([ce, pt], %{post_tree: pt})
       |> Macs.Repo.all()
-      |> Macs.Repo.preload([:post_tree])
       |> Enum.into(%{}, fn ce -> {ce.event_id, ce} end)
       events = Enum.map(events, fn e ->
         if ce = Map.get(calendar_events_by_event_id, e.id) do
           ce = Map.put(ce, :user, user)
+          #|> Map.put(:post_tree, pt)
           Map.put(e, :calendar_event, ce)
         else
           e
@@ -345,23 +360,24 @@ defmodule Macs.Calendar do
 
   def events_for_profile(current_start_date_str, user_id) do
 
-    {monday_start, end_date} = calendar_start_end_date(current_start_date_str)
+    {start_date, end_date} = calendar_start_end_date(current_start_date_str)
 
     events = from(ce in Macs.Calendar.CalendarEvent)
     |> where([ce], ce.user_id == ^user_id and ce.ref_type != ^CalendarEvent.ref_types.attend_none)
     |> join(:inner, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
-    |> where([ce, e], e.event_date >= ^monday_start and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
-    |> join(:inner, [ce, e], u in Macs.Accounts.User, on: ce.user_id == u.id)
-    |> join(:left, [ce, e, u], pt_ce in Macs.Postings.PostTree, on: pt_ce.calendar_event_id == ce.id)
-    |> join(:left, [ce, e, u, pt_ce], pt_e in Macs.Postings.PostTree, on: pt_e.event_id == e.id)
-    |> select([ce, e, u, pt_ce, pt_e], {ce, e, u.username, pt_ce, pt_e})
-    # also order on id to keep e1 ROOT, e1 ATTEND_PERFORM, e2 ROOT in order by e.id when all at same date&time
-    |> order_by([ce, e, u, pt_ce, pt_e], [asc: e.event_date, asc: e.start_time, asc: e.id])
+    |> join(:inner, [ce, e], u in assoc(e, :created_by_user))
+    |> where([ce, e, cbu], e.event_date >= ^start_date and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
+    |> join(:inner, [ce, e, cbu], u in Macs.Accounts.User, on: ce.user_id == u.id)
+    |> join(:left, [ce, e, cbu, u], pt_ce in Macs.Postings.PostTree, on: pt_ce.calendar_event_id == ce.id)
+    |> join(:left, [ce, e, cbu, u, pt_ce], pt_e in Macs.Postings.PostTree, on: pt_e.event_id == e.id)
+    |> select([ce, e, cbu, u, pt_ce, pt_e], {ce, e, cbu.username, u.username, pt_ce, pt_e})
+    |> order_by([ce, e, cbu, u, pt_ce, pt_e], [asc: e.event_date, asc: e.start_time, asc: e.id])
     |> Macs.Repo.all()
-    |> Enum.map(fn {ce, e, username, pt_ce, pt_e} ->
+    |> Enum.map(fn {ce, e, event_created_by_username, username, pt_ce, pt_e} ->
       ce = if ce && username do Map.put(ce, :user, %Macs.Accounts.User{username: username}) else ce end
       ce = if ce && pt_ce do Map.put(ce, :post_tree, pt_ce) else ce end
       e
+      |> Map.put(:created_by_user, %{username: event_created_by_username})
       |> Map.put(:calendar_event, ce)
       |> Map.put(:post_tree, pt_e)
     end)
@@ -417,27 +433,20 @@ defmodule Macs.Calendar do
 
           {:ok, calendar_event_after} = repo.update(calendar_event_cs)
 
-          event = if dec_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(before_attend_val) do
-            {1, [event_with_new_val]} = Event
-            |> where([e], e.id == ^event.id)
-            |> select([e], struct(e, [dec_event_count_column_id]))
-            |> repo.update_all(inc: [{dec_event_count_column_id, -1}])
+          # either of these may be nil when from or to NONE
+          dec_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(before_attend_val)
+          inc_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(to_attend_val)
 
-            Map.put(event, dec_event_count_column_id, Map.get(event_with_new_val, dec_event_count_column_id))
-          else
-            event
-          end
+          select_fields = for id <- [dec_event_count_column_id, inc_event_count_column_id], id, do: id
 
-          event = if inc_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(to_attend_val) do
-            {1, [event_with_new_val]} = Event
-            |> where([e], e.id == ^event.id)
-            |> select([e], struct(e, [inc_event_count_column_id]))
-            |> repo.update_all(inc: [{inc_event_count_column_id, 1}])
+          inc_update_ops = for {op, n} = op_n <- [{dec_event_count_column_id, -1}, {inc_event_count_column_id, 1}], op, do: op_n
 
-            Map.put(event, inc_event_count_column_id, Map.get(event_with_new_val, inc_event_count_column_id))
-          else
-            event
-          end
+          {1, [event_with_new_val]} = Event
+          |> where([e], e.id == ^event.id)
+          |> select([e], map(e, ^select_fields))
+          |> repo.update_all(inc: inc_update_ops)
+
+          event = Map.merge(event, Map.take(event_with_new_val, select_fields))
 
           {event, calendar_event_after}
         else

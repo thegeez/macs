@@ -4,6 +4,12 @@
   <% end %>
   <%= calendar_event = Map.get(@event, :calendar_event) && @event.calendar_event
       if calendar_event do %>
+  <div class="ce_bar">
+    <div class="ce_user">
+      <%= link calendar_event.user.username, to: Routes.profile_path(@conn, :show, calendar_event.user.username) %> is performing at:
+    </div>
+  <%= render "_comment_like_bar.html", conn: @conn, source: calendar_event %>
+  </div>
   <% end %>
   <div class="event_top">
     <div class="event_when">
@@ -11,7 +17,7 @@
       <br/>
       <%= @event.event_date.day %> <%= Timex.month_shortname(@event.event_date.month) %>
       <br/>
-      <%= @event.start_time.hour %>:<%= @event.start_time.minute %>
+      <%= @event.start_time.hour %>:<%= String.pad_leading(to_string(@event.start_time.minute), 2, "0") %>
     </div>
     <div class="event_main">
       <div class="event_title header">
@@ -20,7 +26,8 @@
         <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "event", report_object_id: @event.id) %>
 
       </div>
-      <div class="event_description">
+      <% # hx-preserve to keep show more/show less state when changing attend type %>
+      <div class="event_description" hx-preserve id={ "event_description_#{ @event.id }" }>
         <%= max_length_markdown @event.body %>
       </div>
     </div>
@@ -46,12 +53,14 @@
         [value: "ATTEND_PERFORM", key: "I am performing"],
         [value: "ATTEND_ORGANISE", key: "I am organising"]
         ],
+        id: "ce_attend_select_#{ @event.id }",
         selected: (if calendar_event do calendar_event.ref_type else "NONE" end),
         data: ["hx-post": to_url,
         "hx-target": "#event_block_#{@event.id}",
         "hx-swap": "outerHTML",
-        "hx-headers": Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"} )]%>
-    
+        "hx-headers": Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"} )
+    ]%>
+
     <% end %>
     <%= button "One", to: "/" %>
     Performing!
@@ -61,14 +70,12 @@
     <% end %>
   </div>
 
-  Event by <%= (@event |> Macs.Repo.preload([:created_by_user])).created_by_user.username %> <br/>
-  
-  <%= render "_comment_like_bar.html", conn: @conn, source: @event %>
-  Event up, calendar_event down
- 
-  <%= if calendar_event && (calendar_event.ref_type == Macs.Calendar.CalendarEvent.ref_types[:attend_perform]) do %>
-  <%= render "_comment_like_bar.html", conn: @conn, source: calendar_event %>
-  
-  <% end %>
+  Event by <%= @event.created_by_user.username %> <br/>
 
+  <div>Interested: <%= @event.attend_interested_count %> - Audience: <%= @event.attend_audience_count %> - Performers: <%= @event.attend_perform_count %> - Organisers: <%= @event.attend_organise_count %></div>
+
+  <div>
+  <div style="float:right">#tags, #go, #here</div>
+  <%= render "_comment_like_bar.html", conn: @conn, source: @event %>
+  </div>
 </div>

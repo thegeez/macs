@@ -189,14 +189,43 @@ defmodule Scratch.One do
 
       # end
 
-      IO.puts("hello world")
+      # IO.puts("hello world")
 
-      current_start_date_str = "2023-01-16"
+      # current_start_date_str = "2023-01-16"
       
-      cal_events = Macs.Calendar.events_for_frontpage(current_start_date_str)
+      # cal_events = Macs.Calendar.events_for_frontpage(current_start_date_str, nil)
 
-      IO.puts("cal_events#{length(cal_events)}")
+      # IO.puts("cal_events#{length(cal_events)}")
+
+      IO.puts("Hello world")
+
+      ms = [%{name: "alice", age: 27},
+            %{name: "bob", age: 23}]
+
+      IO.puts("ms #{inspect(ms)}")
+
+      all = fn :get_and_update, data, next ->
+
+        data
+        |> Enum.map(next)
+        |> IO.inspect()
+        |> Enum.unzip()
+        |> IO.inspect()
+
+      end
       
+      res = get_and_update_in(ms, [all, :age], fn age -> {age, age + 100} end)
+
+      IO.puts("res #{inspect(res)}")
+      
+      a = [1, 2, nil, 3]
+
+      res = for x <- a, x, do: x
+
+      res = for {op, n} = op_n <- [{:dec_event_count_column_id, -1}, {:inc_event_count_column_id, 1}], op, do: op_n
+      
+      IO.puts("res #{inspect(res)}")
+
     end
   end
 end

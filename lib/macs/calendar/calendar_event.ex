@@ -18,21 +18,8 @@ defmodule Macs.Calendar.CalendarEvent do
 
   @ref_type_str_to_kw Map.new(@ref_types, fn {k,v} -> {v, k} end)
 
-  #higher is prefered
-  @ref_type_order %{attend_perform: 50,
-                    attend_organise: 40,
-                    attend_audience: 30,
-                    attend_interested: 20,
-                    root: 0,
-                    attend_none: -1 # when user went from attending to not attending, calendar_event is kept
-                    }
-
   def ref_types do
     @ref_types
-  end
-
-  def ref_type_score(calendar_event) do
-    @ref_type_order[@ref_type_str_to_kw[calendar_event.ref_type]] || 0
   end
 
   def ref_type_str_to_event_count_column_id(ref_type_str) do

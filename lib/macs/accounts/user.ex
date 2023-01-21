@@ -179,5 +179,4 @@ defmodule Macs.Accounts.User do
   def block_user_changeset(user, should_block?) do
     cast(user, %{is_blocked: should_block?}, [:is_blocked])
   end
-
 end

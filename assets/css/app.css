@@ -358,12 +358,25 @@ table.calendar td {
     min-height: 100px;
     margin: 5px 0px;
 }
+
+.event_block .ce_bar {
+    background-color: #e1e1e1;
+    display: block;
+}
+.event_block .ce_bar .ce_user {
+    float: left;
+}
+.event_block .ce_bar .comments_toggle {
+    float: right;
+}
+
 .event_block .event_join_bar {
     margin: 5px;
 }
 
 .event_page .event_top,
 .event_block .event_top {
+    clear: both;
     display: flex;
     align-items: self-start;
 }
@@ -444,3 +457,4 @@ div.long_text a.show_more,
 div.long_text.closed a.show_less {
     display: none;
 }
+

@@ -380,4 +380,11 @@ defmodule Macs.Accounts do
     |> User.block_user_changeset(false)
     |> Repo.update()
   end
+
+
+  def user_q_id_username() do
+    User
+    |> select([u], [:id, :username])
+  end
+
 end

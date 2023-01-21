@@ -129,6 +129,7 @@ defmodule MacsWeb.PostController do
 
         # the hx-target & hx-swap on the form are needed to make the scroll down for the newly appended leaf post to work, can't make hx-swap-oob and set_resp_header retarget/reswap work with those settings
         conn
+        |> put_resp_header("hx-trigger-after-swap", "{\"hx_inc_comment_count\": #{ parent_post.post_tree.id }}")
         |> html(
           Enum.join([Phoenix.View.render_to_string(MacsWeb.PostTreeView, "post.html", conn: conn, post: post, allowed_to_post: true),
                      Phoenix.View.render_to_string(MacsWeb.PostTreeView, "post.html", conn: conn, post: parent_post, allowed_to_post: true, no_nested_children: true)
@@ -300,10 +301,15 @@ defmodule MacsWeb.PostController do
         |> put_flash(:info, "Comment added successfully.")
 
         to_url = if hx_request do
-          page_params = Map.put(page_params, "hx-after-new-root-post", "true")
+
+          conn = update_in(conn.params, &Map.merge(&1, page_params)) # used by pagination in show_post_tree
+
+          page_params = Map.put(page_params, "post_tree_id", post_tree.id)
 
           conn
-          |> redirect(to: Routes.post_path(conn, :show_post_tree, post_tree.id, page_params))
+          |> put_resp_header("hx-reswap", "innerHTML show:bottom")
+          |> put_resp_header("hx-trigger-after-swap", "{\"hx_inc_comment_count\": #{post_tree.id}}")
+          |> show_post_tree(page_params)
         else
           conn
           |> redirect(to: Routes.post_path(conn, :show, post.id, page_params))
@@ -347,19 +353,17 @@ defmodule MacsWeb.PostController do
 
     %{id: post_tree_id} = post_tree
 
+    require Logger
+    Logger.warn("hmm params #{inspect(params)}")
+    
     root_posts = Postings.root_posts_for_post_tree(post_tree_id, params)
 
+    
     conn = if hx_request do
       conn = conn
       |> put_layout(false)
       |> put_root_layout(false)
 
-      # scroll to bottom where new root post is, but not when navigation through pagination
-      conn = if params["hx-after-new-root-post"] do
-        conn |> put_resp_header("hx-reswap", "innerHTML show:bottom")
-      else
-        conn
-      end
       conn
     else
       conn
@@ -372,6 +376,7 @@ defmodule MacsWeb.PostController do
     post_tree: post_tree,
     root_posts: root_posts
     )
+
   end
-  
+
 end

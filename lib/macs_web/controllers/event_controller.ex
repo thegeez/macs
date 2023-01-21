@@ -157,19 +157,16 @@ defmodule MacsWeb.EventController do
 
     case Calendar.set_attend(event, user, to_attend_val) do
       {:ok, {event, calendar_event}} -> # calendar_event might be nil if setting to "NONE" with no existing calendar_event
-require Logger
-        Logger.warn("set_attend e #{inspect(event)} ce #{inspect(calendar_event)}")
 
-
-event = event
-        |> Macs.Repo.preload([:post_tree])
+        event = event
+        |> Macs.Repo.preload([:post_tree, created_by_user: Macs.Accounts.user_q_id_username])
 
         calendar_event = if calendar_event && calendar_event.ref_type == CalendarEvent.ref_types.attend_none do
           nil
         else
           calendar_event
         end
-        calendar_event = Macs.Repo.preload(calendar_event, [:user, :post_tree])
+        calendar_event = Macs.Repo.preload(calendar_event, [:post_tree, user: Macs.Accounts.user_q_id_username])
 
         event = if calendar_event do
           Map.put(event, :calendar_event, calendar_event)
@@ -181,7 +178,7 @@ event = event
         |> put_layout(false)
         |> put_root_layout(false)
         |> render("_block.html", conn: conn, event: event)
-        
+
     {:error, _} ->
         conn
         |> send_resp(500, "Can't send error to select")
