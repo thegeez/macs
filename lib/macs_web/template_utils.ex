@@ -33,6 +33,8 @@ defmodule MacsWeb.TemplateUtils do
     end
   end
 
+  def max_length_markdown(nil), do: nil
+
   def max_length_markdown(text) do
     length_cut_off = 500
     if String.length(text) > length_cut_off do

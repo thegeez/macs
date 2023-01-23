@@ -1,12 +1,7 @@
 <div class="event_page">
+  <%= render "_calendar_event_bar.html", conn: @conn, event: @event %>
   <div class="event_top">
-    <div class="event_when">
-      <%= Timex.day_name(Date.day_of_week(@event.event_date)) %>
-      <br/>
-      <%= @event.event_date.day %> <%= Timex.month_shortname(@event.event_date.month) %>
-      <br/>
-      <%= @event.start_time.hour %>:<%= String.pad_leading(to_string(@event.start_time.minute), 2, "0") %>
-    </div>
+    <%= render "_calendar_page_widget.html", conn: @conn, event: @event %>
     <div class="event_main">
       <div class="event_title header">
         <%= link @event.title, to: Routes.event_path(@conn, :show, @event.slug) %>
@@ -14,7 +9,7 @@
         <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "event", report_object_id: @event.id) %>
       </div>
       <div class="event_description">
-        <%= @event.body %>
+        <%= raw(@event.markdown) %>
       </div>
     </div>
     <div class="event_cta">
@@ -23,32 +18,19 @@
     
   </div>
 
+  Event added by <%= link @event.created_by_user.username, to: Routes.profile_path(@conn, :show, @event.created_by_user.username) %>
+  
   <div class="event_toolbar">
-    <% current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id %>
-    TODO include ATTEND TOGGLE
-    
-    <%= button "One", to: "/" %>
-    Performing!
-    - Attending
-    <%= if @event.created_by_user_id == current_user_id do %>
-    <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
-    <% end %>
+
   </div>
 </div>
 
+<%= render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event, nil) %>
 
-User Joins:
-<ul>
-  <%= for user_join <- @event.user_joins do %>
-      <li><%= inspect(user_join) %></li>
-      <% end %>
-</ul>
-
-
-<a name="comments"></a>
 COMMENTS <%= @event.post_count %>
 <%= render MacsWeb.PostTreeView, "post_tree.html",
     conn: @conn,
     post_tree: @event.post_tree,
     root_posts: @root_posts %>
+
 

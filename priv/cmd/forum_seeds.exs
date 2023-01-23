@@ -92,7 +92,7 @@ defmodule FS do
       IO.puts("poster: #{inspect(poster)}")
       
       post = if post_depth == 0 do
-        {:ok, post} = Macs.Postings.create_root_post(
+        {:ok, post, _page_params} = Macs.Postings.create_root_post(
           %{"post_tree_id" => post_tree.id,
             "text" => make_sentence(words, 7 + :rand.uniform(6)),
             "user" => poster
@@ -130,9 +130,11 @@ end
 # |> Macs.Repo.preload([:post_tree])
 # post_tree = calender_event.post_tree
 
-event = Macs.Repo.get(Macs.Calendar.Event, 63)
-|> Macs.Repo.preload([:post_tree])
-post_tree = event.post_tree
+# event = Macs.Repo.get(Macs.Calendar.Event, 63)
+# |> Macs.Repo.preload([:post_tree])
+# post_tree = event.post_tree
+
+post_tree = Macs.Repo.get(Macs.Postings.PostTree, 110)
 
 FS.add_posts(words, users, post_tree)
 

@@ -123,6 +123,8 @@ defmodule MacsWeb.Router do
 
     post "/:event_slug/attend", EventController, :hx_attend_event
 
+
+    get "/:event_slug/attendees", EventController, :hx_show_attendees
   end
 
   scope "/forum", MacsWeb do

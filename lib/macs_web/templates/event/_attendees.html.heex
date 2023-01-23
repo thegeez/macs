@@ -1,0 +1,30 @@
+<div id="modal">
+  <div class="modal-underlay" onclick="htmx.remove(htmx.find('#modal'))"></div>
+  <div class="modal-content">
+    <div class="modal-pane">
+      <div class="event_attendees">
+        <% ref_types = Macs.Calendar.CalendarEvent.ref_types
+           ref_type_and_header = [{ref_types.attend_perform, "Performers"},
+           {ref_types.attend_organise, "Organisers"},
+           {ref_types.attend_audience, "Going"},
+           {ref_types.attend_interested, "Interested"}]
+           %>
+        <%= for {ref_type, header} <- ref_type_and_header do %>
+            <% attendees = Map.get(@attendees_by_ref_type, ref_type, [])
+            %>
+        <%= if length(attendees) > 0 do %>
+          <div>
+            <div><%= header %></div>
+            <ul>
+              <%= for username <- attendees do %>
+                  <li><%= link username, to: Routes.profile_path(@conn, :show, username) %></li>
+                  <% end %>
+            </ul>
+          </div>
+          <% end %>
+          <% end %>
+      </div>
+    </div>
+    <button onclick="htmx.remove(htmx.find('#modal'))">Close</button>
+  </div>
+</div>

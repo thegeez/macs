@@ -2,23 +2,9 @@
   <%= if anchor = Map.get(@event, :first_in_day_anchor, nil) do %>
   <a name={anchor}></a>
   <% end %>
-  <%= calendar_event = Map.get(@event, :calendar_event) && @event.calendar_event
-      if calendar_event do %>
-  <div class="ce_bar">
-    <div class="ce_user">
-      <%= link calendar_event.user.username, to: Routes.profile_path(@conn, :show, calendar_event.user.username) %> is performing at:
-    </div>
-  <%= render "_comment_like_bar.html", conn: @conn, source: calendar_event %>
-  </div>
-  <% end %>
+  <%= render "_calendar_event_bar.html", conn: @conn, event: @event %>
   <div class="event_top">
-    <div class="event_when">
-      <%= Timex.day_name(Date.day_of_week(@event.event_date)) %>
-      <br/>
-      <%= @event.event_date.day %> <%= Timex.month_shortname(@event.event_date.month) %>
-      <br/>
-      <%= @event.start_time.hour %>:<%= String.pad_leading(to_string(@event.start_time.minute), 2, "0") %>
-    </div>
+    <%= render "_calendar_page_widget.html", conn: @conn, event: @event %>
     <div class="event_main">
       <div class="event_title header">
         <%= link @event.title, to: Routes.event_path(@conn, :show, @event.slug) %>
@@ -37,45 +23,22 @@
 
   </div>
 
-  <div class="event_toolbar">
-    <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
-        if current_user_id do %>
-    <%= if calendar_event do %>
-    <%= calendar_event.ref_type %>
-    <% else %>
-    NO CALENDAR EVENT
-    <% end %>
-    <%= to_url = Routes.event_path(@conn, :hx_attend_event, @event.slug)
-        select :attend_select, :attend_value,
-        [[value: "NONE", key: "I am not going"],
-        [value: "ATTEND_INTERESTED", key: "I am interested"],
-        [value: "ATTEND_AUDIENCE", key: "I am going"],
-        [value: "ATTEND_PERFORM", key: "I am performing"],
-        [value: "ATTEND_ORGANISE", key: "I am organising"]
-        ],
-        id: "ce_attend_select_#{ @event.id }",
-        selected: (if calendar_event do calendar_event.ref_type else "NONE" end),
-        data: ["hx-post": to_url,
-        "hx-target": "#event_block_#{@event.id}",
-        "hx-swap": "outerHTML",
-        "hx-headers": Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"} )
-    ]%>
+  <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
+      if @event.created_by_user_id == current_user_id do %>
+  <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
+  <% end %>
 
-    <% end %>
-    <%= button "One", to: "/" %>
-    Performing!
-    - Attending
-    <%= if @event.created_by_user_id == current_user_id do %>
-    <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
-    <% end %>
-  </div>
 
   Event by <%= @event.created_by_user.username %> <br/>
 
-  <div>Interested: <%= @event.attend_interested_count %> - Audience: <%= @event.attend_audience_count %> - Performers: <%= @event.attend_perform_count %> - Organisers: <%= @event.attend_organise_count %></div>
-
+  <%= render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event) %>
+  
   <div>
-  <div style="float:right">#tags, #go, #here</div>
-  <%= render "_comment_like_bar.html", conn: @conn, source: @event %>
+    <div style="float:right">#tags, #go, #here</div>
+    <% # keep comment tree state expanded/page etc in place when switching attend type %>
+    <div hx-preserve id={"event_comment_bar_#{@event.id}"}>
+
+      <%= render "_comment_like_bar.html", conn: @conn, source: @event %>
+    </div>
   </div>
 </div>

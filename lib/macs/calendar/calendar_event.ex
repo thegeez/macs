@@ -8,6 +8,8 @@ defmodule Macs.Calendar.CalendarEvent do
 
   alias Macs.Postings.PostTree
 
+  # between calendar and calendar_event always ROOT
+  # between user and calender_event always an attend type (and with post_tree)
   @ref_types %{root: "ROOT",
                attend_perform: "ATTEND_PERFORM",
                attend_organise: "ATTEND_ORGANISE",
@@ -29,6 +31,7 @@ defmodule Macs.Calendar.CalendarEvent do
       "ATTEND_PERFORM" -> :attend_perform_count
       "ATTEND_ORGANISE" -> :attend_organise_count
       "NONE" -> nil
+      "ROOT" -> nil
       _ -> raise "CalendarEvent has not mapping for ref_type_str"
     end
   end

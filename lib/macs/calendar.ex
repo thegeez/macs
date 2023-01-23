@@ -176,8 +176,12 @@ defmodule Macs.Calendar do
     |> Ecto.Multi.insert(:event, event_cs)
     |> Ecto.Multi.insert(:profile_event, fn %{event: event} ->
       Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
-                                                                              user_id: user_id
+                                                                              user_id: user_id,
+                                                                              ref_type: CalendarEvent.ref_types.attend_none
                                                                              })
+    end)
+    |> Ecto.Multi.insert(:profile_event_post_tree_event, fn %{profile_event: profile_event} ->
+      Ecto.Changeset.change(%PostTree{}, %{calendar_event_id: profile_event.id})
     end)
     |> Ecto.Multi.insert(:post_tree_event, fn %{event: event} ->
       Ecto.Changeset.change(%PostTree{}, %{event_id: event.id})
@@ -194,7 +198,12 @@ defmodule Macs.Calendar do
             changeset
           end
         {:error, changeset}
-      {:error, _, _, _} -> raise "Error in CalendarEvent"
+      {:error, a, b, c} ->
+        Logger.warn("Error in CalendarEvent")
+        Logger.warn(inspect(a))
+        Logger.warn(inspect(b))
+        Logger.warn(inspect(c))
+        raise "Error in CalendarEvent"
     end
   end
 
@@ -236,7 +245,8 @@ defmodule Macs.Calendar do
     if post_on_frontpage_calendar do # set to  true
       Ecto.Multi.insert(multi, :calendar_event, fn %{event: event} ->
         Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
-                                                                                calendar_id: @frontpage_calendar_id
+                                                                                calendar_id: @frontpage_calendar_id,
+                                                                                ref_type: CalendarEvent.ref_types.root
                                                                                })
       end, on_conflict: :nothing)
     else # set to false
@@ -337,7 +347,10 @@ defmodule Macs.Calendar do
       event_ids = Enum.map(events, fn e -> e.id end)
       calendar_events_by_event_id =
         Macs.Calendar.CalendarEvent
-        |> where([ce], ce.user_id == ^user.id and ce.event_id in ^event_ids and ce.ref_type != ^CalendarEvent.ref_types.attend_none)
+        |> where([ce], ce.user_id == ^user.id and ce.event_id in ^event_ids
+      and ce.ref_type != ^CalendarEvent.ref_types.attend_none # user was attending, but switched back to none
+      and ce.ref_type != ^CalendarEvent.ref_types.root # user created the event, but has not set attending
+      )
       |> join(:left, [ce], pt in assoc(ce, :post_tree))
       |> select_merge([ce, pt], %{post_tree: pt})
       |> Macs.Repo.all()
@@ -363,7 +376,7 @@ defmodule Macs.Calendar do
     {start_date, end_date} = calendar_start_end_date(current_start_date_str)
 
     events = from(ce in Macs.Calendar.CalendarEvent)
-    |> where([ce], ce.user_id == ^user_id and ce.ref_type != ^CalendarEvent.ref_types.attend_none)
+    |> where([ce], ce.user_id == ^user_id)
     |> join(:inner, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
     |> join(:inner, [ce, e], u in assoc(e, :created_by_user))
     |> where([ce, e, cbu], e.event_date >= ^start_date and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
@@ -384,6 +397,37 @@ defmodule Macs.Calendar do
     |> add_first_event_of_day
   end
 
+  def event_for_show(event_slug, maybe_user) do
+
+    event = from(e in Macs.Calendar.Event)
+    |> where([e], e.slug == ^event_slug)
+    |> where([e], fragment("? IS NOT TRUE", e.hidden))
+    |> join(:left, [e], pt in assoc(e, :post_tree))
+    |> select_merge([e, pt], %{post_tree: pt})
+    |> join(:left, [e, pt], u in assoc(e, :created_by_user))
+    |> select_merge([e, pt, u], %{created_by_user: %{username: u.username}})
+    |> Macs.Repo.one()
+    |> Macs.Calendar.Event.render_text_to_markdown
+
+
+    event = if user = maybe_user do
+      calendar_event = Macs.Calendar.CalendarEvent
+      |> where([ce], ce.event_id == ^event.id and ce.user_id == ^user.id)
+      |> join(:inner, [ce], u in assoc(ce, :user))
+      |> select_merge([ce, u], %{user: %{ username: u.username }})
+      |> join(:inner, [ce, u], pt in assoc(ce, :post_tree))
+      |> select_merge([ce, u, pt], %{post_tree: pt})
+      |> Macs.Repo.one
+      Map.put(event, :calendar_event, calendar_event)
+    else
+      event
+    end
+    
+    event
+  end
+  
+
+  # what to fill the check box with on event/edit
   def event_fill_post_on_frontpage_calendar(event) do
     post_on_frontpage_calendar = (from ce in CalendarEvent, where: ce.calendar_id == ^@frontpage_calendar_id and ce.event_id == ^event.id, select: [:calendar_id, :event_id])
     |> Repo.one
@@ -393,30 +437,7 @@ defmodule Macs.Calendar do
     Map.put(event, :post_on_frontpage_calendar, post_on_frontpage_calendar)
   end
 
-  def attend_perform_event(event, user) do
-    calendar_event_cs = CalendarEvent.changeset(%CalendarEvent{}, %{event_id: event.id,
-                                                                    user_id: user.id,
-                                                                    ref_type: CalendarEvent.ref_types.attend_perform
-                                                                   })
-
-    Ecto.Multi.new()
-    |> Ecto.Multi.insert(:calendar_event, calendar_event_cs, on_conflict: :nothing)
-    |> Ecto.Multi.insert(:post_tree_calendar_event, fn %{calendar_event: calendar_event} ->
-      Ecto.Changeset.change(%PostTree{}, %{calendar_event_id: calendar_event.id})
-    end, on_conflict: :nothing)
-    |> Repo.transaction()
-  end
-
-  def unattend_event(event, user) do
-    event_id = event.id
-    user_id = user.id
-    calendar_event_q = (from ce in CalendarEvent, where: ce.event_id == ^event_id and ce.user_id == ^user_id)
-    Repo.delete_all(calendar_event_q)
-  end
-
   def set_attend(event, user, to_attend_val) do
-
-    
 
     trans_res = Repo.transaction(fn repo ->
       existing_calendar_event = repo.one(from ce in CalendarEvent, where: ce.event_id == ^event.id and ce.user_id == ^user.id)
@@ -424,31 +445,36 @@ defmodule Macs.Calendar do
       if !existing_calendar_event && to_attend_val == CalendarEvent.ref_types.attend_none do
         {event, nil}
       else
+
         if calendar_event = existing_calendar_event do
           calendar_event = existing_calendar_event || %CalendarEvent{}
 
           before_attend_val = calendar_event.ref_type
 
-          calendar_event_cs = CalendarEvent.changeset(calendar_event, %{ref_type: to_attend_val})
+          if before_attend_val == to_attend_val do # the select box should never trigger an onchange for this case, but just in case
+            {event, calendar_event}
+          else
+            calendar_event_cs = CalendarEvent.changeset(calendar_event, %{ref_type: to_attend_val})
 
-          {:ok, calendar_event_after} = repo.update(calendar_event_cs)
+            {:ok, calendar_event_after} = repo.update(calendar_event_cs)
 
-          # either of these may be nil when from or to NONE
-          dec_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(before_attend_val)
-          inc_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(to_attend_val)
+            # either of these may be nil when from or to NONE or ROOT
+            dec_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(before_attend_val)
+            inc_event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(to_attend_val)
 
-          select_fields = for id <- [dec_event_count_column_id, inc_event_count_column_id], id, do: id
+            select_fields = for id <- [dec_event_count_column_id, inc_event_count_column_id], id, do: id
 
-          inc_update_ops = for {op, n} = op_n <- [{dec_event_count_column_id, -1}, {inc_event_count_column_id, 1}], op, do: op_n
+            inc_update_ops = for {op, n} = op_n <- [{dec_event_count_column_id, -1}, {inc_event_count_column_id, 1}], op, do: op_n
 
-          {1, [event_with_new_val]} = Event
-          |> where([e], e.id == ^event.id)
-          |> select([e], map(e, ^select_fields))
-          |> repo.update_all(inc: inc_update_ops)
+            {1, [event_with_new_val]} = Event
+            |> where([e], e.id == ^event.id)
+            |> select([e], map(e, ^select_fields))
+            |> repo.update_all(inc: inc_update_ops)
 
-          event = Map.merge(event, Map.take(event_with_new_val, select_fields))
+            event = Map.merge(event, Map.take(event_with_new_val, select_fields))
 
-          {event, calendar_event_after}
+            {event, calendar_event_after}
+          end
         else
           # no existing_calendar_event
           calendar_event_cs = CalendarEvent.changeset(%CalendarEvent{}, %{event_id: event.id,
@@ -457,10 +483,11 @@ defmodule Macs.Calendar do
                                                                          })
           {:ok, calendar_event} = repo.insert(calendar_event_cs)
 
-          post_tree_cs = Ecto.Changeset.change(%PostTree{}, %{calendar_event_id: calendar_event.id})
+          calendar_event = Map.put(calendar_event, :post_count, 0)
 
-          {:ok, _post_tree} = repo.insert(post_tree_cs)
-          
+          post_tree_cs = Ecto.Changeset.change(%PostTree{}, %{calendar_event_id: calendar_event.id})
+          {:ok, _post_tree} = repo.insert(post_tree_cs, on_conflict: :nothing)
+
           event_count_column_id = CalendarEvent.ref_type_str_to_event_count_column_id(to_attend_val)
 
           {1, [event_with_new_val]} = Event
@@ -469,7 +496,8 @@ defmodule Macs.Calendar do
           |> repo.update_all(inc: [{event_count_column_id, 1}])
 
           event = Map.put(event, event_count_column_id, Map.get(event_with_new_val, event_count_column_id))
-          
+
+
           {event, calendar_event}
         end
       end

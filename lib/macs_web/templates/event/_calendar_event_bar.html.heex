@@ -1,0 +1,26 @@
+<% calendar_event = Map.get(@event, :calendar_event) %>
+  <%= if calendar_event
+      && calendar_event.ref_type != Macs.Calendar.CalendarEvent.ref_types.root
+      && calendar_event.ref_type != Macs.Calendar.CalendarEvent.ref_types.attend_none do %>
+  <div class="ce_bar">
+    <div class="ce_user">
+      <%= link calendar_event.user.username, to: Routes.profile_path(@conn, :show, calendar_event.user.username) %>
+      <% ref_type = calendar_event.ref_type %>
+      <%= if ref_type == Macs.Calendar.CalendarEvent.ref_types.attend_audience do %>
+      is going to
+      <% end %>
+      <%= if ref_type == Macs.Calendar.CalendarEvent.ref_types.attend_perform do %>
+      is performing at
+      <% end %>
+      <%= if ref_type == Macs.Calendar.CalendarEvent.ref_types.attend_organise do %>
+      is organising
+      <% end %>
+      <%= if ref_type == Macs.Calendar.CalendarEvent.ref_types.attend_interested do %>
+      is interested in
+      <% end %>
+    </div>
+
+    <%= render "_comment_like_bar.html", conn: @conn, source: calendar_event %>
+
+  </div>
+  <% end %>

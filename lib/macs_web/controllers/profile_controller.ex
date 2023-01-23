@@ -41,7 +41,20 @@ defmodule MacsWeb.ProfileController do
 
     {topics, topics_pagination} = Repo.scoped_paginate(topics_query, query_params, "topic")
 
-    posts_query = (from p in Post, where: p.user_id == ^profile.id, preload: [post_tree: [:topic]])
+    #posts_query = (from p in Post, where: p.user_id == ^profile.id , preload: [post_tree: [:topic]])
+
+    topic_title_q = Macs.Forum.Topic
+    |> select([t], map(t, [:id, :title, :slug]))
+    
+    posts_query = Post
+    |> where([p], p.user_id == ^profile.id)
+    |> join(:left, [p], pt in assoc(p, :post_tree))
+    |> where([p, pt], not is_nil(pt.topic_id))
+    |> preload([p, pt], [post_tree: [topic: ^topic_title_q]])
+    |> select_merge([p, pt], %{post_tree: pt})
+    
+
+
     {posts, posts_pagination} = Repo.scoped_paginate(posts_query, query_params, "posts")
 
     posts = Enum.map(posts, fn post ->

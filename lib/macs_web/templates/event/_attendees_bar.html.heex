@@ -1,0 +1,45 @@
+<% calendar_event = @calendar_event # might be nil
+   %>
+
+<div class="event_attendees">
+    <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
+      if current_user_id do %>
+
+    <%=
+      # in _block or on_show_page
+      on_show_page = if Map.get(@conn.assigns, :post_tree) do true else false end
+      
+      to_url = Routes.event_path(@conn, :hx_attend_event, @event.slug)
+
+      extra_data = if on_show_page do
+        ["hx-target": "body"] # server will do send hx-refresh: true for reload
+      else
+        ["hx-target": "#event_block_#{@event.id}",
+         "hx-swap": "outerHTML"]
+      end
+      
+      select :attend_select, :attend_value,
+      [[value: "NONE", key: "I am not going"],
+      [value: "ATTEND_INTERESTED", key: "I am interested"],
+      [value: "ATTEND_AUDIENCE", key: "I am going"],
+      [value: "ATTEND_PERFORM", key: "I am performing"],
+      [value: "ATTEND_ORGANISE", key: "I am organising"]
+      ],
+      id: "ce_attend_select_#{ @event.id }",
+      selected: (if calendar_event do calendar_event.ref_type else "NONE" end),
+      data: ["hx-post": to_url,
+      "hx-headers": Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"})] ++ extra_data
+
+       %>
+  <% end %>
+
+
+  
+  Interested: <%= @event.attend_interested_count %> - Audience: <%= @event.attend_audience_count %> - Performers: <%= @event.attend_perform_count %> - Organisers: <%= @event.attend_organise_count %>
+  
+  <a href="#" hx-get={ Routes.event_path(@conn, :hx_show_attendees, @event.slug) }
+     hx-target="body" hx-swap="beforeend"
+     >
+    Show attendees
+  </a>
+</div>

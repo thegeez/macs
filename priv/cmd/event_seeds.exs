@@ -6,7 +6,7 @@ make_user = fn username ->
   else
     password = username <> username
     email = "#{username}@demo.macs.exmple"
-    
+
     {:ok, user} = Macs.Accounts.register_user(%{username: username,
                                                 password: password,
                                                 email: email})
@@ -39,7 +39,8 @@ words_get = fn -> Agent.get(words_pid, fn w -> w end) end
 
 File.open(dict_file, [:read], fn file ->
   IO.stream(file, :line)
-  |> Enum.take(100)
+  |> Enum.take_every(100)
+  |> Enum.take(300)
   |> Enum.map(fn word ->
     counter_inc.()
     words_add.(word)

@@ -200,7 +200,7 @@ defmodule Macs.Util do
     node
   end
 
-  
+  def to_markdown(nil), do: nil
   def to_markdown(text) do
     earmark_options =  %Earmark.Options{smartypants: false, # do not user curly quotes
                                         postprocessor: &md_postprocessor/1

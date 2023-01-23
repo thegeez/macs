@@ -19,33 +19,27 @@ defmodule MacsWeb.EventController do
                                              ]
 
   def show(conn, %{"event_slug" => event_slug} = params) do
-    event = Macs.Repo.get_by(Event, slug: event_slug)
+    maybe_user = conn.assigns.current_user
 
-    if event.hidden do
-      conn
-      |> send_resp(404, "Not found")
+    event = Macs.Calendar.event_for_show(event_slug, maybe_user)
+
+    if event do
+      %{post_tree: %{id: post_tree_id} = post_tree} = event
+
+      root_posts = Postings.root_posts_for_post_tree(post_tree_id, params)
+
+      render(conn, "show.html",
+        event: event,
+        post_tree: post_tree,
+        root_posts: root_posts
+      )
     else
-      if event do
-        event = event
-        |> Macs.Repo.preload([:user_calendars, :calendars, :user_joins,
-                             :post_tree])
-
-        %{post_tree: %{id: post_tree_id} = post_tree} = event
-
-        root_posts = Postings.root_posts_for_post_tree(post_tree_id, params)
-
-        render(conn, "show.html",
-          event: event,
-          post_tree: post_tree,
-          root_posts: root_posts
-        )
-      else
-        %{slug_after: new_slug} = Macs.Repo.get_by!(EventSlugChanged, slug_before: event_slug) # not found exception if also not found by old slug
-        conn
-        |> put_flash(:info, "This event has a new url")
-        |> redirect(to: Routes.event_path(conn, :show, new_slug))
-      end
+      %{slug_after: new_slug} = Macs.Repo.get_by!(EventSlugChanged, slug_before: event_slug) # not found exception if also not found by old slug
+      conn
+      |> put_flash(:info, "This event has a new url")
+      |> redirect(to: Routes.event_path(conn, :show, new_slug))
     end
+
   end
 
 
@@ -158,16 +152,25 @@ defmodule MacsWeb.EventController do
     case Calendar.set_attend(event, user, to_attend_val) do
       {:ok, {event, calendar_event}} -> # calendar_event might be nil if setting to "NONE" with no existing calendar_event
 
+
+      # TODO this could be hx-select and hx-select-oob for the new ce_bar
+      hx_at_path = List.keyfind(conn.req_headers, "hx-current-url", 0, {"", "/"}) |> elem(1) |> URI.parse() |> Map.get(:path)
+      on_show_page = String.starts_with?(hx_at_path, "/e/")
+      if on_show_page do
+        conn
+        |> put_resp_header("hx-refresh", "true")
+        |> send_resp(201,"")
+      else
         event = event
         |> Macs.Repo.preload([:post_tree, created_by_user: Macs.Accounts.user_q_id_username])
-
+        
         calendar_event = if calendar_event && calendar_event.ref_type == CalendarEvent.ref_types.attend_none do
           nil
         else
           calendar_event
         end
         calendar_event = Macs.Repo.preload(calendar_event, [:post_tree, user: Macs.Accounts.user_q_id_username])
-
+        
         event = if calendar_event do
           Map.put(event, :calendar_event, calendar_event)
         else
@@ -179,10 +182,33 @@ defmodule MacsWeb.EventController do
         |> put_root_layout(false)
         |> render("_block.html", conn: conn, event: event)
 
+      end
     {:error, _} ->
         conn
         |> send_resp(500, "Can't send error to select")
     end
+  end
+
+
+  def hx_show_attendees(conn, %{"event_slug" => event_slug}) do
+    if !List.keyfind(conn.req_headers, "hx-request", 0) do raise "hx only" end
+
+    event = Macs.Repo.get_by(Event, slug: event_slug)
+
+    attendees_by_ref_type = Macs.Calendar.CalendarEvent
+    |> where([ce], ce.event_id == ^event.id)
+    |> where([ce], ce.ref_type != ^Macs.Calendar.CalendarEvent.ref_types.root)
+    |> where([ce], ce.ref_type != ^Macs.Calendar.CalendarEvent.ref_types.attend_none)
+    |> join(:left, [ce], u in assoc(ce, :user))
+    |> order_by([ce, u], asc: ce.ref_type, asc: u.username)
+    |> select([ce, u], {ce.ref_type, u.username})
+    |> Macs.Repo.all
+    |> Enum.group_by(fn {ref_type, username} -> ref_type end, fn {ref_type, username} -> username end)
+
+    conn
+    |> put_layout(false)
+    |> put_root_layout(false)
+    |> render("_attendees.html", conn: conn, event: event, attendees_by_ref_type: attendees_by_ref_type)
   end
 
 end

@@ -18,6 +18,8 @@ del_event = fn event ->
   |> repo.preload([post_tree: [posts: [:post_edit]],
                    user_joins: [post_tree: [posts: [:post_edit]]]])
 
+  event_ids = Enum.map(events, fn e -> e.id end)
+  
   posts = Enum.concat(event.post_tree.posts, Enum.flat_map(event.user_joins, fn ce ->
         if pt = ce.post_tree do
           pt.posts
@@ -43,6 +45,7 @@ del_event = fn event ->
   calendar_event_ids = Enum.map(event.user_joins, fn ce -> ce.id end)
   repo.delete_all(Macs.Calendar.CalendarEvent |> where([ce], ce.id in ^calendar_event_ids))
 
+  repo.delete_all(Macs.Util.Report |> where([r], r.event_id in ^event_ids))
   
   # todo also delete event_slug_changed (with recursive cte to find whole linked list)
   repo.delete(event)

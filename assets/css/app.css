@@ -358,16 +358,24 @@ table.calendar td {
     min-height: 100px;
     margin: 5px 0px;
 }
-
+.event_page .ce_bar,
 .event_block .ce_bar {
     background-color: #e1e1e1;
     display: block;
 }
+.event_page .ce_bar .ce_user,
 .event_block .ce_bar .ce_user {
     float: left;
 }
+
+.event_page .ce_bar .comments_toggle,
 .event_block .ce_bar .comments_toggle {
     float: right;
+}
+
+.event_page .ce_bar #post_tree_holder,
+.event_block .ce_bar #post_tree_holder {
+    clear: both;
 }
 
 .event_block .event_join_bar {
@@ -458,3 +466,67 @@ div.long_text.closed a.show_less {
     display: none;
 }
 
+
+/***** MODAL DIALOG ****/
+#modal {
+	/* Underlay covers entire screen. */
+	position: fixed;
+	top:0px;
+	bottom: 0px;
+	left:0px;
+	right:0px;
+	background-color:rgba(0,0,0,0.5);
+	z-index:1000;
+
+	/* Flexbox centers the .modal-content vertically and horizontally */
+	display:flex;
+	flex-direction:column;
+	align-items:center;
+
+	/* Animate when opening */
+	animation-name: fadeIn;
+	animation-duration:150ms;
+	animation-timing-function: ease;
+}
+
+#modal > .modal-underlay {
+	/* underlay takes up the entire viewport. This is only
+	required if you want to click to dismiss the popup */
+	position: absolute;
+	z-index: -1;
+	top:0px;
+	bottom:0px;
+	left: 0px;
+	right: 0px;
+}
+
+#modal > .modal-content {
+	/* Position visible dialog near the top of the window */
+	margin-top:10vh;
+
+	/* Sizing for visible dialog */
+	width:80%;
+	max-width:600px;
+
+        max-height: 80%;
+
+	/* Display properties for visible dialog*/
+	border:solid 1px #999;
+	border-radius:8px;
+	box-shadow: 0px 0px 20px 0px rgba(0,0,0,0.3);
+	background-color:white;
+
+}
+
+#modal > .modal-content .modal-pane {
+    padding:20px;
+    width: 100%;
+    max-height: 90%;
+    overflow-y: auto;
+}
+
+#modal > .modal-content button {
+    margin: 20px;
+}
+
+/* END OF MODAL DIALOG */
