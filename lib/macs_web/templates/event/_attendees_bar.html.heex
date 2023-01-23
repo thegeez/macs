@@ -1,18 +1,23 @@
 <% calendar_event = @calendar_event # might be nil
    %>
 
-<div class="event_attendees">
+<div class="event_attendees" id={ "event_attendees_#{@event.id}" }>
     <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
       if current_user_id do %>
 
     <%=
-      # in _block or on_show_page
-      on_show_page = if Map.get(@conn.assigns, :post_tree) do true else false end
-      
+      # the select box is on show page or in _block in a list
+      # figure out which when rendering in _block or event/show and as return from hx_set_attend
+      current_url = (List.keyfind(@conn.req_headers, "hx-current-url", 0, {"", nil}) |> elem(1)) || Phoenix.Controller.current_path(@conn)
+      hx_at_path = current_url |> URI.parse() |> Map.get(:path)
+      on_show_page = String.starts_with?(hx_at_path, "/e/")
+
       to_url = Routes.event_path(@conn, :hx_attend_event, @event.slug)
 
       extra_data = if on_show_page do
-        ["hx-target": "body"] # server will do send hx-refresh: true for reload
+      ["hx-target": "#event_attendees_#{@event.id}", # server will do send hx-refresh: true for reload
+    "hx-select": "#event_attendees_#{@event.id}",
+    "hx-select-oob": "#ce_bar_#{@event.id}"]
       else
         ["hx-target": "#event_block_#{@event.id}",
          "hx-swap": "outerHTML"]

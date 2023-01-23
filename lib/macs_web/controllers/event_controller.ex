@@ -152,15 +152,6 @@ defmodule MacsWeb.EventController do
     case Calendar.set_attend(event, user, to_attend_val) do
       {:ok, {event, calendar_event}} -> # calendar_event might be nil if setting to "NONE" with no existing calendar_event
 
-
-      # TODO this could be hx-select and hx-select-oob for the new ce_bar
-      hx_at_path = List.keyfind(conn.req_headers, "hx-current-url", 0, {"", "/"}) |> elem(1) |> URI.parse() |> Map.get(:path)
-      on_show_page = String.starts_with?(hx_at_path, "/e/")
-      if on_show_page do
-        conn
-        |> put_resp_header("hx-refresh", "true")
-        |> send_resp(201,"")
-      else
         event = event
         |> Macs.Repo.preload([:post_tree, created_by_user: Macs.Accounts.user_q_id_username])
         
@@ -181,8 +172,7 @@ defmodule MacsWeb.EventController do
         |> put_layout(false)
         |> put_root_layout(false)
         |> render("_block.html", conn: conn, event: event)
-
-      end
+        
     {:error, _} ->
         conn
         |> send_resp(500, "Can't send error to select")
