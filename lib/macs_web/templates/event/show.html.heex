@@ -12,10 +12,12 @@
         <%= raw(@event.markdown) %>
       </div>
     </div>
+    <%= if @event.button_link && @event.button_text do %>
     <div class="event_cta">
-      <%= link "Tickets", to: "/", class: "button event_cta_button" %>
+      <%= link @event.button_text, to: @event.button_link, class: "button event_cta_button", rel: "no-follow", target: "_blank" %>
     </div>
-    
+    <% end %>
+
   </div>
 
   Event added by <%= link @event.created_by_user.username, to: Routes.profile_path(@conn, :show, @event.created_by_user.username) %>

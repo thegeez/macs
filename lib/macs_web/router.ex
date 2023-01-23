@@ -120,6 +120,7 @@ defmodule MacsWeb.Router do
     get "/:event_slug", EventController, :show
     get "/:event_slug/edit", EventController, :edit
     put "/:event_slug/edit", EventController, :update
+    delete "/:event_slug/delete", EventController, :delete
 
     post "/:event_slug/attend", EventController, :hx_attend_event
 

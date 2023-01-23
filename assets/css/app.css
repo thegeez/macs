@@ -358,6 +358,10 @@ table.calendar td {
     min-height: 100px;
     margin: 5px 0px;
 }
+.event_page {
+    margin: 5px 0px;
+}
+
 .event_page .ce_bar,
 .event_block .ce_bar {
     background-color: #e1e1e1;
@@ -378,6 +382,7 @@ table.calendar td {
     clear: both;
 }
 
+.event_page .event_join_bar,
 .event_block .event_join_bar {
     margin: 5px;
 }
@@ -405,29 +410,33 @@ table.calendar td {
 }
 
 
-
+.event_page .event_main,
 .event_block .event_main {
     display: block;
     width: 100%;
 }
+.event_page .event_cta,
 .event_block .event_cta {
     display: flex;
     flex-direction: row;
     justify-content: center;
     
 }
+.event_page .event_cta .event_cta_button,
 .event_block .event_cta .event_cta_button {
     margin: 5px;
 }
 
-
+.event_page .event_title,
 .event_block .event_title {
     font-weight: bold;
 }
+.event_page .event_toolbar,
 .event_block .event_toolbar {
     margin: 5px;
     
 }
+.event_page .event_toolbar button,
 .event_block .event_toolbar button {
     margin-bottom: 0;
 }

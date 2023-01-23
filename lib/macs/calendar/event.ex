@@ -34,6 +34,9 @@ defmodule Macs.Calendar.Event do
     field :attend_perform_count, :integer
     field :attend_organise_count, :integer
 
+    field :button_link, :string
+    field :button_text, :string
+
     timestamps()
 
     # for event new/edit
@@ -49,15 +52,40 @@ defmodule Macs.Calendar.Event do
     attrs = Macs.Util.update_proper_date_struct(attrs, :event_date)
 
     event
-    |> cast(attrs, [:title, :event_date, :start_time, :created_by_user_id, :body, :post_on_frontpage_calendar])
+    |> cast(attrs, [:title, :event_date, :start_time, :created_by_user_id, :body, :button_link, :button_text, :post_on_frontpage_calendar])
     |> validate_required([:title, :event_date, :start_time, :created_by_user_id])
     |> validate_length(:title, min: 10, max: 160)
     |> Macs.Util.put_slug_with_date(:slug, :title, :event_date)
     |> validate_required([:slug])
     |> unique_constraint(:slug)
     |> Macs.Util.validate_is_not_past_date(:event_date)
+    |> validate_button_link_and_text
+  end
 
+  def validate_button_link_and_text (changeset) do
+    button_link = Ecto.Changeset.get_field(changeset, :button_link)
+    button_text = Ecto.Changeset.get_field(changeset, :button_text)
+    
+    if is_nil(button_link) do
+      changeset
+    else
+      if is_nil(button_text) do
+        changeset
+        |> add_error(:button_link, "Must set both button link and text")
+        |> add_error(:button_text, "Must set both button link and text")
+      else
 
+        changeset = if !String.starts_with?(button_link, "http") do
+          changeset
+          |> add_error(:button_link, "The link must start with http")
+        else
+          changeset
+        end
+
+        changeset
+        |> validate_inclusion(:button_text, ["Website", "Tickets"])
+      end
+    end
   end
 
   def user_can_edit(user, event) do

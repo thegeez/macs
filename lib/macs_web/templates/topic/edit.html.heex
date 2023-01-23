@@ -27,4 +27,4 @@
 </.form>
 
 
-<span><%= link "Back", to: Routes.topic_path(@conn, :index) %></span>
+<span><%= link "Back", to: Routes.topic_path(@conn, :show, @topic.id, @topic.slug) %></span>

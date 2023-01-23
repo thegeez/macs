@@ -12,15 +12,15 @@
         <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "event", report_object_id: @event.id) %>
 
       </div>
-      <% # hx-preserve to keep show more/show less state when changing attend type %>
-      <div class="event_description" hx-preserve id={ "event_description_#{ @event.id }" }>
+      <div class="event_description" id={ "event_description_#{ @event.id }" }>
         <%= max_length_markdown @event.body %>
       </div>
     </div>
+    <%= if @event.button_link && @event.button_text do %>
     <div class="event_cta">
-      <%= link "Tickets", to: "/", class: "button event_cta_button" %>
+      <%= link @event.button_text, to: @event.button_link, class: "button event_cta_button", rel: "no-follow", target: "_blank" %>
     </div>
-
+    <% end %>
   </div>
 
   <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
@@ -35,8 +35,7 @@
   
   <div>
     <div style="float:right">#tags, #go, #here</div>
-    <% # keep comment tree state expanded/page etc in place when switching attend type %>
-    <div hx-preserve id={"event_comment_bar_#{@event.id}"}>
+    <div id={"event_comment_bar_#{@event.id}"}>
 
       <%= render "_comment_like_bar.html", conn: @conn, source: @event %>
     </div>

@@ -8,21 +8,9 @@
     <%=
       # the select box is on show page or in _block in a list
       # figure out which when rendering in _block or event/show and as return from hx_set_attend
-      current_url = (List.keyfind(@conn.req_headers, "hx-current-url", 0, {"", nil}) |> elem(1)) || Phoenix.Controller.current_path(@conn)
-      hx_at_path = current_url |> URI.parse() |> Map.get(:path)
-      on_show_page = String.starts_with?(hx_at_path, "/e/")
 
       to_url = Routes.event_path(@conn, :hx_attend_event, @event.slug)
 
-      extra_data = if on_show_page do
-      ["hx-target": "#event_attendees_#{@event.id}", # server will do send hx-refresh: true for reload
-    "hx-select": "#event_attendees_#{@event.id}",
-    "hx-select-oob": "#ce_bar_#{@event.id}"]
-      else
-        ["hx-target": "#event_block_#{@event.id}",
-         "hx-swap": "outerHTML"]
-      end
-      
       select :attend_select, :attend_value,
       [[value: "NONE", key: "I am not going"],
       [value: "ATTEND_INTERESTED", key: "I am interested"],
@@ -33,7 +21,10 @@
       id: "ce_attend_select_#{ @event.id }",
       selected: (if calendar_event do calendar_event.ref_type else "NONE" end),
       data: ["hx-post": to_url,
-      "hx-headers": Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"})] ++ extra_data
+    "hx-headers": Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url )}"}),
+    "hx-target": "#event_attendees_#{@event.id}",
+    "hx-select": "#event_attendees_#{@event.id}",
+    "hx-select-oob": "#ce_bar_#{@event.id}"]
 
        %>
   <% end %>

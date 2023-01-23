@@ -167,9 +167,6 @@ defmodule Macs.Calendar do
   def create_event(event_params) do
     event_cs = Event.create_event_changeset(%Event{}, event_params)
 
-    require Logger
-    Logger.warn("event_cs #{inspect(event_cs)}")
-
     user_id = Ecto.Changeset.get_field(event_cs, :created_by_user_id)
 
     trans_op_res = Ecto.Multi.new()
@@ -327,7 +324,7 @@ defmodule Macs.Calendar do
     |> join(:inner, [c], ce in Macs.Calendar.CalendarEvent, on: c.id == ce.calendar_id)
     |> join(:inner, [c, ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
     |> join(:inner, [c, ce, e], u in assoc(e, :created_by_user))
-    |> where([c, ce, e, cbu], e.event_date >= ^start_date and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
+    |> where([c, ce, e, cbu], e.event_date >= ^start_date and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden) and is_nil(e.deleted_at))
     |> join(:inner, [c, ce, e, cbu], pt in Macs.Postings.PostTree, on: pt.event_id == e.id)
     |> order_by([c, ce, e, cbu, pt], [asc: e.event_date, asc: e.start_time])
     |> select([c, ce, e, cbu, pt], {e, cbu.username, ce.ref_type, c.id, pt.id})
@@ -341,7 +338,7 @@ defmodule Macs.Calendar do
     end
     end)
     |> add_first_event_of_day
-
+    
     # attach calendar events for current user
     events = if user = maybe_user do
       event_ids = Enum.map(events, fn e -> e.id end)
@@ -355,15 +352,15 @@ defmodule Macs.Calendar do
       |> select_merge([ce, pt], %{post_tree: pt})
       |> Macs.Repo.all()
       |> Enum.into(%{}, fn ce -> {ce.event_id, ce} end)
-      events = Enum.map(events, fn e ->
-        if ce = Map.get(calendar_events_by_event_id, e.id) do
-          ce = Map.put(ce, :user, user)
-          #|> Map.put(:post_tree, pt)
-          Map.put(e, :calendar_event, ce)
-        else
-          e
-        end
-      end)
+        events = Enum.map(events, fn e ->
+          if ce = Map.get(calendar_events_by_event_id, e.id) do
+            ce = Map.put(ce, :user, user)
+            #|> Map.put(:post_tree, pt)
+            Map.put(e, :calendar_event, ce)
+          else
+            e
+          end
+        end)
     else
       events
     end
@@ -379,7 +376,7 @@ defmodule Macs.Calendar do
     |> where([ce], ce.user_id == ^user_id)
     |> join(:inner, [ce], e in Macs.Calendar.Event, on: ce.event_id == e.id)
     |> join(:inner, [ce, e], u in assoc(e, :created_by_user))
-    |> where([ce, e, cbu], e.event_date >= ^start_date and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden))
+    |> where([ce, e, cbu], e.event_date >= ^start_date and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden) and is_nil(e.deleted_at))
     |> join(:inner, [ce, e, cbu], u in Macs.Accounts.User, on: ce.user_id == u.id)
     |> join(:left, [ce, e, cbu, u], pt_ce in Macs.Postings.PostTree, on: pt_ce.calendar_event_id == ce.id)
     |> join(:left, [ce, e, cbu, u, pt_ce], pt_e in Macs.Postings.PostTree, on: pt_e.event_id == e.id)
@@ -401,7 +398,7 @@ defmodule Macs.Calendar do
 
     event = from(e in Macs.Calendar.Event)
     |> where([e], e.slug == ^event_slug)
-    |> where([e], fragment("? IS NOT TRUE", e.hidden))
+    |> where([e], fragment("? IS NOT TRUE", e.hidden) and is_nil(e.deleted_at))
     |> join(:left, [e], pt in assoc(e, :post_tree))
     |> select_merge([e, pt], %{post_tree: pt})
     |> join(:left, [e, pt], u in assoc(e, :created_by_user))
@@ -410,7 +407,7 @@ defmodule Macs.Calendar do
     |> Macs.Calendar.Event.render_text_to_markdown
 
 
-    event = if user = maybe_user do
+    event = if user = event && maybe_user do
       calendar_event = Macs.Calendar.CalendarEvent
       |> where([ce], ce.event_id == ^event.id and ce.user_id == ^user.id)
       |> join(:inner, [ce], u in assoc(ce, :user))
@@ -510,5 +507,4 @@ defmodule Macs.Calendar do
 
   end
 
-  
 end

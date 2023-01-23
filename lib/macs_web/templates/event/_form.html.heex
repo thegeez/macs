@@ -28,6 +28,16 @@
   <span class="reply_writing_tools" style="display: block"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
 
   <br/>
+  <%= label f, :button_link %>
+  <%= text_input f, :button_link %>
+  <%= error_tag f, :button_link %>
+
+  <%= label f, :button_text %>
+  <%= select f, :button_text, ["Website": "Website", "Tickets": "Tickets"] %>
+  <%= error_tag f, :button_text %>
+
+  
+  <br/>
   <%= checkbox f, :post_on_frontpage_calendar %>
   <%= label f, :post_on_frontpage_calendar, "Also post event on front page calendar", style: "display: inline-block; font-weight: normal;" %>
 

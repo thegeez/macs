@@ -14,8 +14,8 @@ defmodule MacsWeb.EventController do
   plug :allowed_to_create_event when action in [:new_event, :create_event]
 
   plug :allowed_to_edit_event when action in [:edit,
-                                              :update
-                                              #, :delete
+                                              :update,
+                                              :delete
                                              ]
 
   def show(conn, %{"event_slug" => event_slug} = params) do
@@ -201,4 +201,18 @@ defmodule MacsWeb.EventController do
     |> render("_attendees.html", conn: conn, event: event, attendees_by_ref_type: attendees_by_ref_type)
   end
 
+
+  def delete(conn, %{"event_slug" => event_slug}) do
+
+    event = conn.assigns.event
+
+    changeset = Ecto.Changeset.change(event, %{
+          slug: "DELETED_#{ event.slug }", # use a useless slug, so the original slug can be reused
+          deleted_at: Macs.Util.naive_now()})
+    Macs.Repo.update(changeset)
+
+    conn
+    |> put_flash(:info, "Deleted event")
+    |> redirect(to: "/")
+  end
 end

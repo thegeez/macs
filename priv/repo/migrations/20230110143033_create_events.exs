@@ -32,6 +32,9 @@ defmodule Macs.Repo.Migrations.CreateEvents do
       add :attend_perform_count, :integer, default: 0, null: false
       add :attend_organise_count, :integer, default: 0, null: false
 
+      add :button_link, :string, size: 160
+      add :button_text, :string, size: 40
+
       timestamps()
     end
 
