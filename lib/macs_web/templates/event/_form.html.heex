@@ -1,4 +1,4 @@
-<.form let={f} for={@changeset} action={@action}>
+<.form let={f} for={@changeset} action={@action} >
   <%= if @changeset.action do %>
   <div class="alert alert-danger">
     <p>Oops, something went wrong! Please check the errors below.</p>
@@ -46,10 +46,14 @@
   <%= select f, :button_text, ["Website": "Website", "Tickets": "Tickets"] %>
   <%= error_tag f, :button_text %>
 
-  <%= label f, :tags %>
-  <%= text_input f, :tags, value: "standup,improv,show,class,workshop", placeholder: "type to add tags" %>
-  <%= error_tag f, :tags %>
-
+  <%= label f, :tags_join do %>
+  Tags
+  <% end %>
+  <%= text_input f, :tags_join, placeholder: "type to add tags" %>
+  <br/>
+  <%= error_tag f, :tags_join %>
+    <span class="form-hint">tags must lowercase without spaces</span>
+  
   <br/>
   <%= checkbox f, :post_on_frontpage_calendar %>
   <%= label f, :post_on_frontpage_calendar, "Also post event on front page calendar", style: "display: inline-block; font-weight: normal;" %>
@@ -66,7 +70,7 @@
 
       
 
-      new TomSelect("#event_tags",{
+      new TomSelect("#event_tags_join",{
 	  persist: false,
 	  createOnBlur: true,
 	  create: true,
@@ -77,9 +81,12 @@
               
 	  },
           // minimum query length
-	  // shouldLoad:function(query){
-	  //     return query.length > 1;
-	  // },
+	  shouldLoad:function(query){
+	      return query.length > 1;
+	  },
+          createFilter: function(query) {
+              return query.length > 3 && (query == query.replace(/[^a-z0-9]/g, '')) && !(/\d/.test(query.charAt(0)))
+          },
           maxOptions: 10,
           valueField: 'value',
 	  labelField: 'name',

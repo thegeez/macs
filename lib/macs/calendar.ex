@@ -171,6 +171,7 @@ defmodule Macs.Calendar do
 
     trans_op_res = Ecto.Multi.new()
     |> Ecto.Multi.insert(:event, event_cs)
+    |> update_event_tags(event_params)
     |> Ecto.Multi.insert(:profile_event, fn %{event: event} ->
       Macs.Calendar.CalendarEvent.changeset(%Macs.Calendar.CalendarEvent{}, %{event_id: event.id,
                                                                               user_id: user_id,
@@ -198,6 +199,8 @@ defmodule Macs.Calendar do
             changeset
           end
         {:error, changeset}
+      {:error, :event_tags, changeset, _all_changes} ->
+        {:error, changeset}
       {:error, _, _, _} ->
         raise "Error in CalendarEvent"
     end
@@ -208,6 +211,7 @@ defmodule Macs.Calendar do
 
     trans_op_res = Ecto.Multi.new()
     |> Ecto.Multi.update(:event, event_cs)
+    |> update_event_tags(event_params)
     |> then(fn multi ->
       if changed_slug = Ecto.Changeset.get_change(event_cs, :slug) do
         event_changed_cs = Ecto.Changeset.change(%Macs.Calendar.EventSlugChanged{slug_after: changed_slug, slug_before: event.slug})
@@ -224,13 +228,15 @@ defmodule Macs.Calendar do
       {:ok, %{event: event_after}} ->
         {:ok, event_after}
         |> after_event_change_actions
-        
+
       {:error, :event, changeset, _all_changes} ->
         changeset = if changeset.errors[:slug] do
             Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
           else
             changeset
           end
+        {:error, changeset}
+      {:error, :event_tags, changeset, _all_changes} ->
         {:error, changeset}
       {:error, _, _, _} -> raise "Error in CalendarEvent"
     end
@@ -272,6 +278,53 @@ defmodule Macs.Calendar do
         Ecto.Multi.delete_all(multi, :calendar_event, calendar_event_q)
       end
     end
+  end
+
+  def update_event_tags(multi, event_params) do
+    Ecto.Multi.run(multi, :event_tags, fn repo, %{event: event} ->
+
+      tags_strs = event_params["tags_join"]
+      |> String.split(",", trim: true)
+      |> Enum.map(&String.trim/1)
+
+      existing_tag_id_by_name = repo.all(Macs.Taggable.Tag |> where([t], t.name in ^tags_strs))
+      |> Enum.reduce(%{}, fn tag, acc -> Map.put(acc, tag.name, tag.id) end)
+
+      tag_id_by_name = Enum.reduce_while(tags_strs, %{}, fn tag_str, acc ->
+        if existing_id = Map.get(existing_tag_id_by_name, tag_str) do
+          {:cont, Map.put(acc, tag_str, existing_id)}
+        else
+          tag_attrs = %{name: tag_str}
+          tag_cs = Macs.Taggable.Tag.changeset(%Macs.Taggable.Tag{}, tag_attrs)
+          case Macs.Repo.insert(tag_cs) do
+            {:ok, tag} -> {:cont, Map.put(acc, tag_str, tag.id)}
+            {:error, tag_changeset} -> {:halt, tag_str}
+          end
+        end
+      end)
+
+      if is_binary(tag_id_by_name) do
+        {:error, changeset} = event
+        |> Ecto.Changeset.change()
+        |> Ecto.Changeset.put_change(:tags_join, event_params["tags_join"])
+        |> Ecto.Changeset.add_error(:tags_join, "tag is not allowed: #{tag_id_by_name}")
+        |> Ecto.Changeset.apply_action(:update)
+      else
+        taggings_params = %{taggings: Enum.map(tag_id_by_name, fn {_tag_name, tag_id} ->
+                               %{event_id: event.id,
+                                 tag_id: tag_id}
+                             end)}
+
+        event_cs = event
+        |> repo.preload([:taggings])
+        |> Ecto.Changeset.cast(taggings_params, [])
+        |> Ecto.Changeset.cast_assoc(:taggings) # needs on_replace: :delete in event.ex to delete tags that are removed from event
+
+        repo.update(event_cs)
+
+        {:ok, "tags added"}
+      end
+    end)
   end
 
   defp calendar_start_end_date(current_start_date_str) do
@@ -405,6 +458,7 @@ defmodule Macs.Calendar do
     |> join(:left, [e, pt], u in assoc(e, :created_by_user))
     |> select_merge([e, pt, u], %{created_by_user: %{username: u.username}})
     |> Macs.Repo.one()
+    |> Macs.Repo.preload([:tags])
     |> Macs.Calendar.Event.render_text_to_markdown
 
 
@@ -433,6 +487,13 @@ defmodule Macs.Calendar do
     post_on_frontpage_calendar = if post_on_frontpage_calendar do true else false end
 
     Map.put(event, :post_on_frontpage_calendar, post_on_frontpage_calendar)
+  end
+
+  def event_fill_tags_join(event) do
+    tags_join = event.tags
+    |> Enum.map(fn tag -> tag.name end)
+    |> Enum.join(",")
+    Map.put(event, :tags_join, tags_join)
   end
 
   def set_attend(event, user, to_attend_val) do

@@ -29,7 +29,7 @@ defmodule Macs.Repo.Migrations.AddUserNotifications do
     #create unique_index(:notifications, [:user_id, :post_id, :topic_id, :notification_type])
     create unique_index(:notifications, [:user_id, "coalesce(post_id, -1)", "coalesce(topic_id, -1)", "coalesce(event_id, -1)", :notification_type], name: :notification_unique)
 
-        create constraint(:notifications, :notification_single_type, check: "
+    create constraint(:notifications, :notification_single_type, check: "
     (
     ( CASE WHEN topic_id IS NULL THEN 0 ELSE 1 END
     + CASE WHEN event_id IS NULL THEN 0 ELSE 1 END

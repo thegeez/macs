@@ -1,7 +1,9 @@
 
 raise "THIS IS DANGEROUS, will delete things!"
 
-events = Macs.Repo.all(Macs.Calendar.Event)
+import Ecto.Query
+
+events = Macs.Repo.all(Macs.Calendar.Event |> where([e], e.id == 99))
 
 
 IO.puts("event count: #{length(events)}")
@@ -10,7 +12,7 @@ event = Enum.at(events,0)
 
 IO.puts("event #{inspect(event)}")
 
-import Ecto.Query
+
 
 del_event = fn event ->
   res = Macs.Repo.transaction(fn repo ->
@@ -19,8 +21,14 @@ del_event = fn event ->
                    user_joins: [post_tree: [posts: [:post_edit]]]])
 
   event_ids = Enum.map(events, fn e -> e.id end)
+
+  post_tree_posts = if pt = event.post_tree do
+    Map.get(pt, :posts, [])
+  else
+    []
+  end
   
-  posts = Enum.concat(event.post_tree.posts, Enum.flat_map(event.user_joins, fn ce ->
+  posts = Enum.concat(post_tree_posts, Enum.flat_map(event.user_joins, fn ce ->
         if pt = ce.post_tree do
           pt.posts
         else
@@ -40,7 +48,9 @@ del_event = fn event ->
 
   post_tree_ids = Enum.flat_map(event.user_joins, fn ce -> if pt = ce.post_tree do [pt.id] else [] end end)
   repo.delete_all(Macs.Postings.PostTree |> where([pt], pt.id in ^post_tree_ids))
-  repo.delete(event.post_tree)
+  if pt = event.post_tree do
+    repo.delete(event.post_tree)
+  end
 
   calendar_event_ids = Enum.map(event.user_joins, fn ce -> ce.id end)
   repo.delete_all(Macs.Calendar.CalendarEvent |> where([ce], ce.id in ^calendar_event_ids))

@@ -3,7 +3,7 @@ defmodule Macs.Util do
   def naive_now() do
     NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
   end
-  
+
   def slugify(str) when is_binary(str) do
     str
     |> String.trim()
@@ -11,7 +11,7 @@ defmodule Macs.Util do
     |> String.replace(~r/\s\s+/, " ")
     |> String.replace(~r/[^A-z\s\d-]/u, "")
     |> String.replace(~r/\s/, "_")
-    |> String.replace(~r/--+/, "_")
+    |> String.replace(~r/--*/, "_")
     |> String.downcase()
   end
 
@@ -30,6 +30,17 @@ defmodule Macs.Util do
     end
   end
 
+  def validate_slug(changeset, slug_kw) do
+    slug_str = Ecto.Changeset.get_field(changeset, slug_kw)
+
+    allowed_slug_str = slugify(slug_str)
+    if slug_str == allowed_slug_str do
+      changeset
+    else
+      Ecto.Changeset.add_error(changeset, slug_kw, "needs to be lowercase and without spaces")
+    end
+  end
+  
   def put_slug_with_date(changeset, slug_kw, source_kw, date_kw) do
     # always change slug if date changed
     # only use the original title for a slug, so do not change the slug when the title changed

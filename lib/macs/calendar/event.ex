@@ -4,7 +4,10 @@ defmodule Macs.Calendar.Event do
 
   alias Macs.Postings.PostTree
   alias Macs.Accounts.User
-  alias Macs.Calendar.{Calendar, CalendarEvent}
+  alias Macs.Calendar.Calendar
+  alias Macs.Calendar.CalendarEvent
+
+  alias Macs.Taggable.Tagging
 
   schema "events" do
     field :event_date, :naive_datetime
@@ -37,11 +40,15 @@ defmodule Macs.Calendar.Event do
     field :button_link, :string
     field :button_text, :string
 
+    has_many :taggings, Tagging, on_replace: :delete
+    has_many :tags, through: [:taggings, :tag]
+
     timestamps()
 
     # for event new/edit
     field :post_on_frontpage_calendar, :boolean, virtual: true
-
+    field :tags_join, :string, virtual: true
+    
   end
 
   @doc false

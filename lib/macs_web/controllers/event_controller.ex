@@ -88,13 +88,16 @@ defmodule MacsWeb.EventController do
     user = conn.assigns.current_user
 
     event = Macs.Repo.get_by!(Event, slug: event_slug)
+    |> Macs.Repo.preload([:tags])
 
     if !Event.user_can_edit(user, event) do
       conn
       |> text("Not allowed")
       |> halt()
     else
-      event = Calendar.event_fill_post_on_frontpage_calendar(event)
+      event = event
+      |> Calendar.event_fill_post_on_frontpage_calendar
+      |> Calendar.event_fill_tags_join
 
       conn
       |> assign(:event, event)
