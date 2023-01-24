@@ -13,12 +13,14 @@ defmodule Macs.Calendar do
 
   @frontpage_calendar_id 1
 
+  @default_tz "Europe/Paris" # TODO from param/connection
+  
   def calendar_data(event_links, start_date_string) do
     # event_links {"09-10": "E20220910 anchor"} from event month-day to event key for anchor links
-    default_tz = "Europe/Paris" # TODO from param/connection
+    
     start_time = case start_date_string && Timex.parse(start_date_string, "{YYYY}-{0M}-{D}") do
                    {:ok, result} -> result
-                   _ -> Timex.now(default_tz)
+                   _ -> Timex.now(@default_tz)
                  end
 
     start_date = Timex.to_date(start_time)
@@ -39,7 +41,7 @@ defmodule Macs.Calendar do
 
     next_start_date_str = date_str_maker.(Timex.shift(start_date, weeks: 4))
 
-    today_time = Timex.now(default_tz) |> Timex.to_date
+    today_time = Timex.now(@default_tz) |> Timex.to_date
     today_month = today_time.month
     today_day = today_time.day
 
@@ -287,42 +289,37 @@ defmodule Macs.Calendar do
       |> String.split(",", trim: true)
       |> Enum.map(&String.trim/1)
 
-      existing_tag_id_by_name = repo.all(Macs.Taggable.Tag |> where([t], t.name in ^tags_strs))
-      |> Enum.reduce(%{}, fn tag, acc -> Map.put(acc, tag.name, tag.id) end)
+      event = event
+      |> repo.preload([:taggings])
 
-      tag_id_by_name = Enum.reduce_while(tags_strs, %{}, fn tag_str, acc ->
-        if existing_id = Map.get(existing_tag_id_by_name, tag_str) do
-          {:cont, Map.put(acc, tag_str, existing_id)}
-        else
-          tag_attrs = %{name: tag_str}
-          tag_cs = Macs.Taggable.Tag.changeset(%Macs.Taggable.Tag{}, tag_attrs)
-          case Macs.Repo.insert(tag_cs) do
-            {:ok, tag} -> {:cont, Map.put(acc, tag_str, tag.id)}
-            {:error, tag_changeset} -> {:halt, tag_str}
+      taggings_params = %{taggings: Enum.map(tags_strs, fn tag_name ->
+                             %{event_id: event.id,
+                               tag: %{name: tag_name}}
+                           end)}
+
+
+      event_cs = event
+      |> Ecto.Changeset.cast(taggings_params, [])
+      |> Ecto.Changeset.cast_assoc(:taggings, with: &Macs.Taggable.Tagging.update_event_tagging_changeset/2 ) # needs on_replace: :delete in event.ex to delete tags that are removed from event
+
+      case repo.update(event_cs) do
+        {:ok, event} ->
+          {:ok, "tags added"}
+        {:error, changeset} ->
+
+          %{changes: %{taggings: tag_cs_errs}} = changeset
+
+          tag_name_fails = for tag_cs <- tag_cs_errs, !tag_cs.valid? do
+            %{changes: %{tag: %{changes: %{name: tag_name}}}} = tag_cs
+            tag_name
           end
-        end
-      end)
 
-      if is_binary(tag_id_by_name) do
-        {:error, changeset} = event
-        |> Ecto.Changeset.change()
-        |> Ecto.Changeset.put_change(:tags_join, event_params["tags_join"])
-        |> Ecto.Changeset.add_error(:tags_join, "tag is not allowed: #{tag_id_by_name}")
-        |> Ecto.Changeset.apply_action(:update)
-      else
-        taggings_params = %{taggings: Enum.map(tag_id_by_name, fn {_tag_name, tag_id} ->
-                               %{event_id: event.id,
-                                 tag_id: tag_id}
-                             end)}
+          changeset = Enum.reduce(tag_name_fails, changeset, fn tag_name, cs ->
+            Ecto.Changeset.add_error(cs, :tags_join, "tag is not allowed: #{tag_name}")
+          end)
+          |> Ecto.Changeset.put_change(:tags_join, event_params["tags_join"])
 
-        event_cs = event
-        |> repo.preload([:taggings])
-        |> Ecto.Changeset.cast(taggings_params, [])
-        |> Ecto.Changeset.cast_assoc(:taggings) # needs on_replace: :delete in event.ex to delete tags that are removed from event
-
-        repo.update(event_cs)
-
-        {:ok, "tags added"}
+          {:error, changeset}
       end
     end)
   end
@@ -343,7 +340,7 @@ defmodule Macs.Calendar do
 
     # if today is in the first row of the calendar, we start at today instead of monday, so there are no event before today in the list. This makes the first event an upcoming event and not something earlier this week
 
-    today_date = Timex.now() |> Timex.beginning_of_day
+    today_date = Timex.now(@default_tz) |> Timex.beginning_of_day
     
     start_date = if Timex.iso_week(today_date) == Timex.iso_week(monday_start) do
       # iso_week starts on monday, so same iso_week means today_date is in the first row
@@ -372,6 +369,8 @@ defmodule Macs.Calendar do
   def events_for_frontpage(current_start_date_str, maybe_user) do
     {start_date, end_date} = calendar_start_end_date(current_start_date_str)
 
+    tags_filter = []
+    
     calendar_id = @frontpage_calendar_id
     events = from(c in Macs.Calendar.Calendar)
     |> where([c], c.id == ^calendar_id)
@@ -381,13 +380,23 @@ defmodule Macs.Calendar do
     |> where([c, ce, e, cbu], e.event_date >= ^start_date and e.event_date < ^end_date and fragment("? IS NOT TRUE", e.hidden) and is_nil(e.deleted_at))
     |> join(:inner, [c, ce, e, cbu], pt in Macs.Postings.PostTree, on: pt.event_id == e.id)
     |> order_by([c, ce, e, cbu, pt], [asc: e.event_date, asc: e.start_time])
-    |> select([c, ce, e, cbu, pt], {e, cbu.username, ce.ref_type, c.id, pt.id})
+    |> join(:left,[c, ce, e, cbu, pt], t in assoc(e, :tags))
+    |> then(fn q ->
+      if length(tags_filter) > 0 do
+        where(q, [c, ce, e, cbu, pt, t], t.name in ^tags_filter)
+      else
+        q
+      end
+    end)
+    |> group_by([c, ce, e, cbu, pt, t], [c.id, ce.id, e.id, cbu.username, pt.id])
+    |> select([c, ce, e, cbu, pt, t], {e, cbu.username, ce.ref_type, c.id, pt.id, fragment("string_agg(?,?)", t.name, ",")})
     |> Macs.Repo.all()
-    |> Enum.map(fn {ev, username, _ce_ref_type, cid, pt_id} -> if ev do
+    |> Enum.map(fn {ev, username, _ce_ref_type, cid, pt_id, tags_join} -> if ev do
       ev
       |> Map.put(:created_by_user, %{username: username})
       |> Map.put(:post_tree, %{id: pt_id})
       |> Map.put(:temp_calendar_id, cid)
+      |> Map.put(:tags_join, tags_join)
       |> Macs.Calendar.Event.render_text_to_markdown
     end
     end)
@@ -434,16 +443,19 @@ defmodule Macs.Calendar do
     |> join(:inner, [ce, e, cbu], u in Macs.Accounts.User, on: ce.user_id == u.id)
     |> join(:left, [ce, e, cbu, u], pt_ce in Macs.Postings.PostTree, on: pt_ce.calendar_event_id == ce.id)
     |> join(:left, [ce, e, cbu, u, pt_ce], pt_e in Macs.Postings.PostTree, on: pt_e.event_id == e.id)
-    |> select([ce, e, cbu, u, pt_ce, pt_e], {ce, e, cbu.username, u.username, pt_ce, pt_e})
     |> order_by([ce, e, cbu, u, pt_ce, pt_e], [asc: e.event_date, asc: e.start_time, asc: e.id])
+    |> join(:left,[ce, e, cbu, u, pt_ce, pt_e], t in assoc(e, :tags))
+    |> group_by([ce, e, cbu, u, pt_ce, pt_e, t], [ce.id, e.id, cbu.username, u.id, pt_ce.id, pt_e.id])
+    |> select([ce, e, cbu, u, pt_ce, pt_e, t], {ce, e, cbu.username, u.username, pt_ce, pt_e, fragment("string_agg(?,?)", t.name, ",")})
     |> Macs.Repo.all()
-    |> Enum.map(fn {ce, e, event_created_by_username, username, pt_ce, pt_e} ->
+    |> Enum.map(fn {ce, e, event_created_by_username, username, pt_ce, pt_e, tags_join} ->
       ce = if ce && username do Map.put(ce, :user, %Macs.Accounts.User{username: username}) else ce end
       ce = if ce && pt_ce do Map.put(ce, :post_tree, pt_ce) else ce end
       e
       |> Map.put(:created_by_user, %{username: event_created_by_username})
       |> Map.put(:calendar_event, ce)
       |> Map.put(:post_tree, pt_e)
+      |> Map.put(:tags_join, tags_join)
     end)
     |> add_first_event_of_day
   end
@@ -457,8 +469,10 @@ defmodule Macs.Calendar do
     |> select_merge([e, pt], %{post_tree: pt})
     |> join(:left, [e, pt], u in assoc(e, :created_by_user))
     |> select_merge([e, pt, u], %{created_by_user: %{username: u.username}})
+    |> join(:left,[e, pt, u], t in assoc(e, :tags))
+    |> group_by([e, pt, u, t], [e.id, pt.id, u.username])
+    |> select_merge([e, pt, u, t], %{tags_join: fragment("string_agg(?,?)", t.name, ",")})
     |> Macs.Repo.one()
-    |> Macs.Repo.preload([:tags])
     |> Macs.Calendar.Event.render_text_to_markdown
 
 

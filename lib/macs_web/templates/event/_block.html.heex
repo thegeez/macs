@@ -30,6 +30,9 @@
 
 
   Event by <%= @event.created_by_user.username %> <br/>
+  
+  <%= render "_tags.html", conn: @conn, event: @event %>
+
 
   <%= render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event) %>
   

@@ -1,5 +1,5 @@
 <h1>tags!</h1>
 
-<%= for tag <- @event.tags do %>
-<div><%= tag.name %></div>
+<%= for tag <- String.split(@event.tags_join || "", ",") do %>
+<div><%= tag %></div>
   <% end %>

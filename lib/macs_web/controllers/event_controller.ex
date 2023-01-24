@@ -59,7 +59,8 @@ defmodule MacsWeb.EventController do
   
   def new_event(conn, _params) do
     changeset = Event.create_event_changeset(%Event{}, %{})
-    |> Ecto.Changeset.change(%{post_on_frontpage_calendar: true})
+    |> Ecto.Changeset.change(%{post_on_frontpage_calendar: true,
+                               tags_join: "improv,standup,show,class"})
     
     render(conn, "new.html",
       changeset: changeset,

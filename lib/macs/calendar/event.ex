@@ -40,7 +40,7 @@ defmodule Macs.Calendar.Event do
     field :button_link, :string
     field :button_text, :string
 
-    has_many :taggings, Tagging, on_replace: :delete
+    has_many :taggings, Tagging, on_replace: :delete # on_replace: :delete for Calendar.update_event_tags
     has_many :tags, through: [:taggings, :tag]
 
     timestamps()

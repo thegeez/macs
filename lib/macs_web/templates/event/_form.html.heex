@@ -88,10 +88,22 @@
               return query.length > 3 && (query == query.replace(/[^a-z0-9]/g, '')) && !(/\d/.test(query.charAt(0)))
           },
           maxOptions: 10,
+          preload: true,
           valueField: 'value',
 	  labelField: 'name',
           searchField: ['value'],
           load: function(query, callback) {
+              if (query == "") {
+                  window.setTimeout(function() {
+                  var default_options = [{"value": "standup", "name": "standup"},
+                                         {"value": "improv", "name": "improv"},
+                                         {"value": "show", "name": "show"},
+                                         {"value": "class", "name": "class"},
+                                         {"value": "workshop", "name": "workshop"}];
+
+                  callback(default_options);
+                  }, 3);
+              } else {
               console.log("query", query);
               window.setTimeout(function() {
                   console.log("Hello world");
@@ -100,7 +112,7 @@
                   console.log(res);
                   callback(res);
               }, 300);
-              
+              }
 	      // var url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(query);
 	      // fetch(url)
 	      //     .then(response => response.json())

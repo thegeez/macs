@@ -134,13 +134,13 @@ event = Macs.Repo.one(Macs.Calendar.Event |> where([e], e.slug == ^event_slug))
 IO.puts(inspect(Enum.map(event.tags, fn t -> t.name end)))
 
 event = Macs.Calendar.event_for_show(event_slug, nil)
-IO.puts(inspect(Enum.map(event.tags, fn t -> t.name end)))
+IO.puts(event.tags_join)
 
 IO.inspect(event)
 
 update_event_params = %{
   "event_date" => event.event_date,
-  "tags_join" => "hello, lol, another"}
+  "tags_join" => "hello, lolwhat, another"}
 
 {:ok, res_event} = Macs.Calendar.update_event(event, update_event_params)
 
@@ -148,4 +148,16 @@ IO.inspect(res_event)
 
 event = Macs.Calendar.event_for_show(event_slug, nil)
 IO.puts("res after")
-IO.puts(inspect(Enum.map(event.tags, fn t -> t.name end)))
+IO.inspect(Enum.map((event |> Macs.Repo.preload([:tags])).tags, fn t -> t.name end))
+
+
+event_with_tags = Macs.Calendar.Event
+|> where([e], e.id == ^event.id)
+|> join(:left, [e], u in assoc(e, :created_by_user))
+|> select_merge([e, u], %{created_by_user: %{username: u.username}})
+|> join(:left,[e, u], t in assoc(e,:tags))
+|> group_by([e, u, t], [e.id, u.username])
+|> select_merge([e, u, t], %{tags_join: fragment("string_agg(?,?)", t.name, ",")})
+|> Macs.Repo.all
+
+IO.inspect(event_with_tags)

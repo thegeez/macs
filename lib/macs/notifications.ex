@@ -9,7 +9,8 @@ defmodule Macs.Notifications do
   alias Macs.Accounts.User
 
   alias Macs.Util.Notification
-  
+
+  def do_notifications(nil, change_map), do: nil
   def do_notifications(text, change_map) do
     # change_map needs :<TYPE>_id and :notification_type
 
