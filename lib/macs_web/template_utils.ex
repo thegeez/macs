@@ -46,7 +46,7 @@ defmodule MacsWeb.TemplateUtils do
       split_res = String.split(second_part, split_pat, parts: 2)
 
       if length(split_res) == 1 do
-        raw(text) # can't do meaning full split
+        raw(Macs.Util.to_markdown(text)) # can't do meaning full split
       else
         [before_cut, after_cut] = split_res
 
@@ -63,7 +63,7 @@ defmodule MacsWeb.TemplateUtils do
            id: id])
       end
     else
-      raw(text)
+      raw(Macs.Util.to_markdown(text))
     end
   end
 end

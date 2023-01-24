@@ -1,47 +1,52 @@
 <div style="clear: both;"></div>
-<header>
-  <%= link "Prev", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.prev_start_date_str)) %>
-  <%= link "Today", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["csd"])) %>
-  <%= link "Next", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.next_start_date_str)) %>
-</header>
+<div class="calendar_container row">
+  <div class="_column">
+    <div class="links">
+      <%= link "Prev", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.prev_start_date_str)) %>
+      <%= link "Today", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["csd"])) %>
+      <%= link "Next", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.next_start_date_str)) %>
+    </div>
 
-<table class="calendar">
-  <tr>
-    <th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th></th>
-  </tr>
-  <%= for line <- @calendar.day_blocks do %>
-  <tr>
-    <%= for day_block <- line do %>
-    <%= if month_abbr = Map.get(day_block, :month_abbr) do %>
-    <td><%= month_abbr %></td>
-    <% else %>
-    <td>
-      <% link = Map.get(day_block, :link) %>
-      <%= content_tag_if link, :a, [href: "##{ link }"] do %>
-      <% root_div_class = Enum.join(["day",
-         if Map.get(day_block, :weekend) do "weekend" else "" end,
-         if Map.get(day_block, :month_color) do "month_color" else "" end,
-         if Map.get(day_block, :today) do "today" else "" end,
-         if link do "link" else "" end,
-         ], " ")
-         first_div_class = Enum.join(["day_n",
-         if Map.get(day_block, :month_color) do "month_color" else "" end,
-         if Map.get(day_block, :today) do "today" else "" end
-         ], " ")
-         span_class = if link do "link" else "" end %>
-      <div class={root_div_class}>
-        <div class={first_div_class}>
-          <span class={span_class}><%= day_block.day_n %></span>
-        </div>
-      </div>
-
-      <% end %>
-    </td>
-    <% end %>
-    <% end %>
-
-
-  </tr>
-  <% end %>
-  
-</table>
+    <table class="calendar">
+      <tr>
+        <th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th></th>
+      </tr>
+      <%= for line <- @calendar.day_blocks do %>
+          <tr>
+            <%= for day_block <- line do %>
+                <%= if month_abbr = Map.get(day_block, :month_abbr) do %>
+                <td><%= month_abbr %></td>
+                <% else %>
+                <td>
+                  <% link = Map.get(day_block, :link) %>
+                  <%= content_tag_if link, :a, [href: "##{ link }"] do %>
+                  <% root_div_class = Enum.join(["day",
+                     if Map.get(day_block, :weekend) do "weekend" else "" end,
+                     if Map.get(day_block, :month_color) do "month_color" else "" end,
+                     if Map.get(day_block, :today) do "today" else "" end,
+                     if link do "link" else "" end,
+                     ], " ")
+                     first_div_class = Enum.join(["day_n",
+                     if Map.get(day_block, :month_color) do "month_color" else "" end,
+                     if Map.get(day_block, :today) do "today" else "" end
+                     ], " ")
+                     span_class = if link do "link" else "" end %>
+                  <div class={root_div_class}>
+                    <div class={first_div_class}>
+                      <span class={span_class}><%= day_block.day_n %></span>
+                    </div>
+                  </div>
+                  
+                  <% end %>
+                </td>
+                <% end %>
+                <% end %>
+                
+                
+          </tr>
+          <% end %>
+          
+    </table>
+    
+  </div>
+</div>

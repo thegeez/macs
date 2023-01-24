@@ -12,7 +12,7 @@
         <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "event", report_object_id: @event.id) %>
 
       </div>
-      <div class="event_description" id={ "event_description_#{ @event.id }" }>
+      <div class="event_description" id={ "event_description_#{ @event.id }" } hx-disable>
         <%= max_length_markdown @event.body %>
       </div>
     </div>

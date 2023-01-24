@@ -14,21 +14,23 @@
       <%= if @post.deleted_at do %>
       <p class="deleted">[deleted]</p>
       <% else %>
-      <p><%= raw(@post.markdown) %></p>
+      <p hx-disable><%= raw(@post.markdown) %></p>
       <% end %>
   </div>
   <%= if !Map.get(@conn.assigns, :topic, %{locked: false}).locked do %>
   <div class="tools">
     <%= # allowed_to_post used in topic/show for inline forms, not on single post page
         # @allowed_to_post but no error if not set
-        if Map.get(@conn.assigns, :allowed_to_post, Map.get(assigns, :allowed_to_post, false)) do %>
+        allowed_to_post = Map.get(@conn.assigns, :allowed_to_post, Map.get(assigns, :allowed_to_post, false))
+        if allowed_to_post do %>
 
 
-    <a href="" hx-get={ Routes.post_path(@conn, :new_reply, @post.id) } hx-swap="outerHTML" class="button">Reply</a>
+    <a href="" hx-get={ Routes.post_path(@conn, :new_reply, @post.id) } hx-swap="outerHTML">Reply</a>
     
     <% end  %>
     <%=  user_is_moderator = Map.get(assigns, :user_topic_moderator, false)
          if _allowed_to_edit = Macs.Postings.Post.allowed_to_edit_post(@post, @conn.assigns.current_user, user_is_moderator) do %>
+    <%= if allowed_to_post do %> - <% end %>
     <a href="" hx-get={ Routes.post_path(@conn, :edit, @post.id) } hx-target={ "div#post_#{ @post.id }" } hx-swap="outerHTML">Edit</a>
     -
 

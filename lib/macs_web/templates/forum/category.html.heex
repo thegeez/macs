@@ -2,28 +2,23 @@
 
 
 <h1><%= @category.title %></h1>
-<p>Description: <%= @category.description %></p>
-<% "#{inspect(@category)}" %>
+<% if false do %>
+<div>Description: <%= @category.description %></div>
 <br/>
-
-<%= "#{inspect(@current_user)}" %><br/>
+<% end %>
 
 <%= if @new_topic_action do %>
-<%= link "New Topic", to: Routes.forum_path(@conn, :new_topic, @category.id), class: "button" %>
+<%= link "Create new Topic", to: Routes.forum_path(@conn, :new_topic, @category.id), class: "button" %>
 <% else %>
 Not allowed to create new topic
 <% end %>
-<h2>Topics</h2>
-
-<b>Topic count</b> <%= @category.topic_count %><br/>
-
-Ordered by Sticky + Date created + pagination
-Topic show has unread for reader
 <br/>
+<b>Topic count:</b> <%= @category.topic_count %><br/>
+
 <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>
 <ul>
 <%= for topic <- @topics do %>
-    <li><% "#{inspect(Map.take(topic, [:id, :sticky, :hidden]))}" %><br/>
+    <li>
       <%= if topic.sticky do %>
       <b>Sticky</b>
       <% end %>

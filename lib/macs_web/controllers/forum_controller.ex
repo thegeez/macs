@@ -27,7 +27,7 @@ defmodule MacsWeb.ForumController do
     #topics = Forum.list_topics_for_category(category_id)
 
     params = params
-    |> Map.put("per_page", 3)
+    # |> Map.put("per_page", 3)
     |> Map.put("total_count", category.topic_count)
     {topics, pagination} = Forum.list_topics_for_category_paginate(category_id, params)
 

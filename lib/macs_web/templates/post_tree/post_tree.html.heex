@@ -34,7 +34,7 @@ Viewing the comments for calendar event for user: <%= link profile_username, to:
 <%= render(MacsWeb.PostTreeView, "pagination.html", conn: @conn, post_tree: @post_tree)  %>
 
 <%= if length(@root_posts) == 0 do %>
-<br/>No posts<br/>
+<br/>No comments<br/>
 <% else %>
 <%= for post <- @root_posts do %>
     <%= render(MacsWeb.PostTreeView, "post.html", conn: @conn, post: post, allowed_to_post: allowed_to_post)  %>

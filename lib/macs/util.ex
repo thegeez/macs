@@ -189,7 +189,7 @@ defmodule Macs.Util do
     new_node = for {piece, i} <- Enum.with_index(at_parts), into: [] do
       if Integer.is_odd(i) do
         username = String.trim(piece, "@")
-        {"a", [{"href", "/profile/" <> username}], [username], %{}}
+        {"a", [{"href", "/u/" <> username}], [username], %{}}
       else
         [piece]
       end

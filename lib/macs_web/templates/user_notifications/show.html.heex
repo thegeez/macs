@@ -1,3 +1,4 @@
+<div class="notifications_page">
 <h1>Notifications</h1>
 
 <%= if @conn.params["read"] do %>
@@ -21,7 +22,7 @@ No notifications
   <%= for notification <- @notifications do %>
       <% read = notification.read_at %>
       <li class={if read do "read" else "unread" end}>
-        <%= if read do "READ" else "UNREAD" end %>
+
         <%= if notification.post_id do %>
 
         <% post = notification.post %>
@@ -30,7 +31,7 @@ No notifications
 
   <%= raw(post.markdown) %>
 
-  <%= link "View and mark read", to: Routes.user_notifications_path(@conn, :view_mark_read, notification.id, next_to: Routes.post_path(@conn, :show, post.id))  %>
+  <%= link "View and mark read", to: Routes.user_notifications_path(@conn, :view_mark_read, notification.id, next_to: Routes.post_path(@conn, :show, post.id)), class: "button"  %>
   <%= if read do %>
   <%= button "Mark unread", to: Routes.user_notifications_path(@conn, :mark_unread, notification.id, @conn.query_params), method: :post %>
   <% else %>
@@ -38,11 +39,28 @@ No notifications
   <% end %>
 
 <% # ending of post %>
+<% else %>
+<%= if notification.event_id do %>
+<% event = notification.event %>
+Event: <%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %> <%= Timex.day_name(Date.day_of_week(event.event_date)) %>
+<%= event.event_date.day %> <%= Timex.month_shortname(event.event_date.month) %> <%= event.start_time.hour %>:<%= String.pad_leading(to_string(event.start_time.minute), 2, "0") %>
+<br/>
+<%= link "View and mark read", to: Routes.user_notifications_path(@conn, :view_mark_read, notification.id, next_to: Routes.event_path(@conn, :show, event.slug)), class: "button"  %>
+  <%= if read do %>
+  <%= button "Mark unread", to: Routes.user_notifications_path(@conn, :mark_unread, notification.id, @conn.query_params), method: :post %>
   <% else %>
-        Unknown notification type
-        <% end %>
-        </li>
-      <% end %>
+  <%= button "Mark read", to: Routes.user_notifications_path(@conn, :mark_read, notification.id, @conn.query_params), method: :post %>
+  <% end %>
+
+<% # ending of event
+   %>
+<% else %>
+Unknown notification type
+<% end %>
+  <% end %>
+</li>
+<% end %>
 </ul>
 <% end %>
 <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: @pagination %>
+</div>

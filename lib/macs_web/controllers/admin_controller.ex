@@ -14,7 +14,13 @@ defmodule MacsWeb.AdminController do
                                    :block_user_mark_handled, :unblock_user,
                                    :hide_event_mark_handled, :unhide_event]
 
+  # Might be useful in dev:
+  # <%= if function_exported?(Routes, :live_dashboard_path, 2) do %>
+  #   <li><%= link "LiveDashboard", to: Routes.live_dashboard_path(@conn, :home) %></li>
+  # <% end %>
 
+
+  
   def show(conn, _params) do
     conn
     |> html("Reports: <a href=\"/admin/reports\">reports</a>")

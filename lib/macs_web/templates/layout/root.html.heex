@@ -7,32 +7,49 @@
     <meta name="csrf-token" content={csrf_token_value()}>
     <%= live_title_tag assigns[:page_title] || "", suffix: "Mics and Chairs" %>
     <link phx-track-static rel="stylesheet" href={Routes.static_path(@conn, "/assets/app.css")}/>
+
+    <%= if Map.get(@conn.assigns, :current_user) do %>
+    <link phx-track-static rel="stylesheet" href={Routes.static_path(@conn, "/assets/tom-select.min.css")}/>
+    <% end %>
+    
     <script defer phx-track-static type="text/javascript" src={Routes.static_path(@conn, "/assets/app.js")}></script>
   </head>
   <body>
     <header>
       <section class="container">
-        <nav>
-          <ul>
-            <li><%= link "Home", to: Routes.page_path(@conn, :index) %></li>
-            <li><%= link "Forum", to: Routes.forum_path(@conn, :index) %></li>
-            
-            <li><a href="https://hexdocs.pm/phoenix/overview.html">Get Started</a></li>
-            <%= if function_exported?(Routes, :live_dashboard_path, 2) do %>
-              <li><%= link "LiveDashboard", to: Routes.live_dashboard_path(@conn, :home) %></li>
-            <% end %>
-          </ul>
-          <%= render "_user_menu.html", assigns %>
-        </nav>
+        <%= render "_user_menu.html", assigns %>
+        <%= if false do %>
         <a href="https://phoenixframework.org/" class="phx-logo">
           <img src={Routes.static_path(@conn, "/images/phoenix.png")} alt="Phoenix Framework Logo"/>
         </a>
+        <% end %>
       </section>
+      <div class="banner_whole">
+        <div class="banner">
+          <span class="marquee">Hello macs</span>
+          <span class="motto">All the Stand-up and Improv events</span>
+        </div>
+      </div>
+      <div class="sub_banner_whole">
+        <div class="sub_banner">
+          <div><a href={ Routes.page_path(@conn, :index) }>Calendar</a></div>
+          <div><a href={ Routes.forum_path(@conn, :index) }>Forum</a></div>
+        </div>
+      </div>
+
     </header>
     <%= @inner_content %>
+
+    <footer>
+      <section class="container">
+        <a href="/">The name tbd</a>
+      </section>
+      
+    </footer>
     <%= if Map.get(@conn.assigns, :current_user) do %>
     <script src="/assets/macs.js"></script>
     <script src="/assets/htmx.min.js"></script>
+    <script src="/assets/tom-select.popular.min.js"></script>
     <script>
       window.onload = runEnhance();
     </script>

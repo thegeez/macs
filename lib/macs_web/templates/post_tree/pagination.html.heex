@@ -11,6 +11,9 @@
     hx_data = if Map.get(@conn.assigns, :hx_request) do ["hx-target": "#post_tree_#{ @post_tree.id }"] else [] end
 
 %>
+<%= if first_page_n == last_page_n do %>
+<% # empty on purpose, only a single page %>
+<% else %>
 <%= if at_page_n > max_page_n do %>
   Page <%= at_page_n %> is out of range, back to <%= link_hx gettext("First"), to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["page"])), data: hx_data %>
 <% else %>
@@ -60,4 +63,5 @@
 
   </ul>
 </nav>
+<% end %>
 <% end %>

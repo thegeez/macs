@@ -1,11 +1,4 @@
 <h1>Edit</h1>
-<%= inspect(@event) %>
-
-<br/>
-<br/>
-================
-<%= inspect(@changeset) %>
-
 <%= render "_form.html", changeset: @changeset, action: @action, submit_name: "Edit" %>
 
 <%= button "Delete", to: Routes.event_path(@conn, :delete, @event.slug), method: :delete, data: [confirm: "Are you sure you want to delete?"], style: "background-color: red; border: 1px solid red" %>

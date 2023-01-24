@@ -1,15 +1,17 @@
+<% user_owns_profile = @current_user && @current_user.id == @profile.id %>
 <div class="header">
-Profile for <%= @profile.username %>
+Profile for <%= @profile.username %>:
 <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "user", report_object_id: @profile.id) %>
+<%= link "Calendar for #{ @profile.username }", to: Routes.profile_path(@conn, :show, @profile.username) %> - Forum activity by <%= @profile.username %>
+<%= if user_owns_profile do %>
+- <%= link "View your notifications [ #{@current_user.notification_count} ]", to: Routes.user_notifications_path(@conn, :show) %>
+<% end %>
 </div>
-<br/>
-<%= link "Profile", to: Routes.profile_path(@conn, :show, @profile.username) %> - Forum Activity
-<br/>
 <%= topics = @profile.topics
     topics_pagination = @profile.topics_pagination
     topic_count = topics_pagination.total_count
     if topic_count > 0 do%>
-<div>Topics: <br/>
+<div><b>Topics</b> <br/>
   Count: <%= topic_count %>
   <br/>
   <%= render MacsWeb.PaginationView, "pagination.html", conn: @conn, pagination: topics_pagination %>
@@ -27,7 +29,7 @@ Profile for <%= @profile.username %>
     posts_pagination = @profile.posts_pagination
     post_count = posts_pagination.total_count
     if post_count > 0 do%>
-  <div>Posts:
+  <div><b>Posts</b>
   <br/>
   Count: <%= post_count  %>
   <br/>

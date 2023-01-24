@@ -93,6 +93,12 @@ events_res = Enum.map(1..10, fn i ->
                      "start_time" => start_time,
                      "body" => event_body,
                      "post_on_frontpage_calendar" => "true"}
+
+    event_params = if :rand.uniform() > 0.3 do
+      Map.merge(event_params, %{"button_link" => "http:/localhost:4000/some_page", "button_text" => Enum.random(["Website", "Tickets"])})
+    else
+      event_params
+    end
     
     event1_res = Macs.Calendar.create_event(event_params)
 

@@ -5,11 +5,15 @@
   </div>
   <% end %>
 
-  <%= label f, :title %>
+  <%= label f, :title do %>
+  Title <span class="note">(required)</span>
+  <% end %>
   <%= text_input f, :title, required: true %>
   <%= error_tag f, :title %>
 
-  <%= label f, :event_date %>
+  <%= label f, :event_date do %>
+  Event data <span class="note">(required)</span>
+  <% end %>
   <%= if false do %>
   <% default_date = Date.utc_today()%>
   <%= date_select f, :event_date, year: [options: 2023..2033], default: {{default_date.year, default_date.month, default_date.day}, {0,0,0}} %>
@@ -17,8 +21,11 @@
   <%= date_input f, :event_date, value: String.slice(NaiveDateTime.to_string(Ecto.Changeset.get_field(@changeset, :event_date, nil)  || NaiveDateTime.utc_now()), 0, 10) %>
   <div id="event_event_date_full_date_str">Select a date</div>
   <%= error_tag f, :event_date %>
+  <br/>
 
-  <%= label f, :start_time %>
+  <%= label f, :start_time do %>
+  Start time  <span class="note">(required)</span>
+  <% end %>
   <%= time_select f, :start_time, default: ~T[20:00:00], minute: [options: ["00","05","10","15","20","25","30","35","40","45","50","55"]] %>
   <%= error_tag f, :start_time %>
 
@@ -28,15 +35,21 @@
   <span class="reply_writing_tools" style="display: block"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
 
   <br/>
-  <%= label f, :button_link %>
-  <%= text_input f, :button_link %>
+  <%= label f, :button_link do %>
+  Button link  <span class="note">(optional)</span>
+  <% end %>
+  <%= text_input f, :button_link, placeholder: "https://" %>
   <%= error_tag f, :button_link %>
+  <span class="form-hint">A link here will be a button on the event to this location</span>
 
   <%= label f, :button_text %>
   <%= select f, :button_text, ["Website": "Website", "Tickets": "Tickets"] %>
   <%= error_tag f, :button_text %>
 
-  
+  <%= label f, :tags %>
+  <%= text_input f, :tags, value: "standup,improv,show,class,workshop", placeholder: "type to add tags" %>
+  <%= error_tag f, :tags %>
+
   <br/>
   <%= checkbox f, :post_on_frontpage_calendar %>
   <%= label f, :post_on_frontpage_calendar, "Also post event on front page calendar", style: "display: inline-block; font-weight: normal;" %>
@@ -50,5 +63,58 @@
   window.addEventListener("load", function() {
       //runEnhance();
       selectDayOfWeek("event_event_date");
+
+      
+
+      new TomSelect("#event_tags",{
+	  persist: false,
+	  createOnBlur: true,
+	  create: true,
+          plugins: {
+	      remove_button:{
+		  title:'Remove this tag',
+	      }
+              
+	  },
+          // minimum query length
+	  // shouldLoad:function(query){
+	  //     return query.length > 1;
+	  // },
+          maxOptions: 10,
+          valueField: 'value',
+	  labelField: 'name',
+          searchField: ['value'],
+          load: function(query, callback) {
+              console.log("query", query);
+              window.setTimeout(function() {
+                  console.log("Hello world");
+                  var res = [{"value": "one", "name": "one"},
+                             {"value": "two", "name": "two"}];
+                  console.log(res);
+                  callback(res);
+              }, 300);
+              
+	      // var url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(query);
+	      // fetch(url)
+	      //     .then(response => response.json())
+	      //     .then(json => {
+	      //         callback(json.items);
+	      //     }).catch(()=>{
+	      //         callback();
+	      //     });
+          },
+          render: {
+              option: function(item, escape) {
+
+                  return "<div>"+ escape(item.name) + "</div>";
+              },
+              item: function(item, escape) {
+                  return "<div>"+ escape(item.name) + "</div>";
+              } 
+          }
+      });
+
+
+      
   });
 </script>

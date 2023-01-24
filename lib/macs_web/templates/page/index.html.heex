@@ -1,61 +1,26 @@
+<section class="welcome_banner">
+  Welcome to .TO BE DETERMINED. Find all the Stand-up and Improv event in Amsterdam and beyond. Create a <%= link "free profile", to: Routes.user_registration_path(@conn, :new, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)) %> to add your own events. Or join the discussions on the <%= link "forum", to: Routes.forum_path(@conn, :index)  %>.
+</section>
 <section>
   <%= render MacsWeb.CalendarView, "calendar.html",
       conn: @conn,
       calendar: @calendar
       %>
 
+  <div class="calendar_toolbar">
+    <%= if @current_user do%>
+    <%= link "Create an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
+    <% else %>
+    Log in or register to add your own events
+    <% end %>
+  </div>
+
+
+  
   <%= for event <- @events
                      do %>
       <%= render MacsWeb.EventView, "_block.html", conn: @conn, event: event %>
   <% end %>
-  <br/>
-  <%= if @current_user do %>
-  Add an event
-  <% else %>
-  Log in or register to add your own events
-  <% end %>
+
 </section>
 
-
-<section class="phx-hero">
-  <h1><%= gettext "Welcome to %{name}!", name: "Phoenix" %></h1>
-  <p>Peace of mind from prototype to production</p>
-</section>
-
-
-<section class="row">
-  <article class="column">
-    <h2>Resources</h2>
-    <ul>
-      <li>
-        <a href="https://hexdocs.pm/phoenix/overview.html">Guides &amp; Docs</a>
-      </li>
-      <li>
-        <a href="https://github.com/phoenixframework/phoenix">Source</a>
-      </li>
-      <li>
-        <a href="https://github.com/phoenixframework/phoenix/blob/v1.6/CHANGELOG.md">v1.6 Changelog</a>
-      </li>
-    </ul>
-  </article>
-  <article class="column">
-    <h2>Help</h2>
-    <ul>
-      <li>
-        <a href="https://elixirforum.com/c/phoenix-forum">Forum</a>
-      </li>
-      <li>
-        <a href="https://web.libera.chat/#elixir">#elixir on Libera Chat (IRC)</a>
-      </li>
-      <li>
-        <a href="https://twitter.com/elixirphoenix">Twitter @elixirphoenix</a>
-      </li>
-      <li>
-        <a href="https://elixir-slackin.herokuapp.com/">Elixir on Slack</a>
-      </li>
-      <li>
-        <a href="https://discord.gg/elixir">Elixir on Discord</a>
-      </li>
-    </ul>
-  </article>
-</section>

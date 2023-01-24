@@ -1,41 +1,28 @@
-<div class="header">
-Profile for <%= @profile.username %>
+<% user_owns_profile = @current_user && @current_user.id == @profile.id %>
+<div class="profile_page">
+<div class="profile_header">
+Profile for <%= @profile.username %>:
 <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "user", report_object_id: @profile.id) %>
+Calendar for <%= @profile.username %> - <%= link "Forum activity by #{@profile.username}", to: Routes.profile_path(@conn, :show_activity, @profile.username) %>
+<%= if user_owns_profile do %>
+- <%= link "View your notifications [ #{@current_user.notification_count} ]", to: Routes.user_notifications_path(@conn, :show) %>
+<% end %>
 </div>
-<br/>
-Profile - <%= link "Forum Activity", to: Routes.profile_path(@conn, :show_activity, @profile.username) %>
+
 <br/>
 
-Calendar
-<br/>
-<% user_owns_profile = @current_user && @current_user.id == @profile.id %>
-<%= if user_owns_profile do%>
-<%= link "Create an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
-<% end %>
 <%= render MacsWeb.CalendarView, "calendar.html",
     conn: @conn,
     calendar: @calendar
     %>
+<div class="calendar_toolbar">
+<%= if user_owns_profile do%>
+<%= link "Create an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
+<% end %>
+</div>
 
 <%= for event <- @events do %>
     <%= render MacsWeb.EventView, "_block.html", conn: @conn, event: event %>
 <% end %>
 
-<ul>
-  <%= for event <- @events do %>
-    <li>
-      <%= event.event_date.year %>-<%= Timex.month_shortname(event.event_date.month) %>-<%= event.event_date.day  %>
-      <br/>
-      <%= event.start_time.hour %>:<%= String.pad_leading("#{event.start_time.minute}", 2, "0") %>
-      <%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %>
-      <br/>
-      <%= event_ref_type = event.calendar_event.ref_type %>
-      <%= if event_ref_type == "JOIN_PERFORM" && user_owns_profile do %>
-      <%= button "Unjoin", to: Routes.event_path(@conn, :unjoin_event, event.slug), method: :post %>
-      <% end %>
-      <%= if Macs.Calendar.Event.user_can_edit(@current_user, event) do %>
-      <%= link "Edit event", to: Routes.event_path(@conn, :edit, event.slug) %>
-      <% end %>
-    </li>
-<% end %>
-</ul>
+</div>

@@ -10,8 +10,11 @@ defmodule Macs.Notifications do
 
   alias Macs.Util.Notification
   
-  def do_notifications_for_post(post) do
-    results = Regex.scan(~r/@(\w+)/, post.text)
+  def do_notifications(text, change_map) do
+    # change_map needs :<TYPE>_id and :notification_type
+
+    
+    results = Regex.scan(~r/@(\w+)/, text)
 
     # results = [["@username1", "username1"], ["@username2", "username2"], so unwrap
     mentioned_usernames = Enum.map(results, fn [_at_username, username] -> username end)
@@ -27,9 +30,7 @@ defmodule Macs.Notifications do
       inserted_at = Macs.Util.naive_now()
 
       notifications = Enum.map(Map.to_list(existing_username_user_id), fn {_username, user_id} ->
-        Notification.changeset(%Notification{}, %{user_id: user_id,
-                                                  post_id: post.id,
-                                                  notification_type: "POST_MENTION"})
+        Notification.changeset(%Notification{}, Map.merge(%{user_id: user_id}, change_map))
       end)
       |> Enum.filter(fn notification_changeset ->
         # ignore invalid ones, no way to repair those
@@ -58,5 +59,18 @@ defmodule Macs.Notifications do
     end
   end
 
-  
+  def do_notifications_for_post(post) do
+    text = post.text
+    change_map = %{post_id: post.id,
+                   notification_type: "POST_MENTION"}
+    do_notifications(text, change_map)
+  end
+
+  def do_notifications_for_event(event) do
+    text = event.body
+    change_map = %{event_id: event.id,
+                   notification_type: "EVENT_MENTION"}
+    do_notifications(text, change_map)
+  end
+
 end

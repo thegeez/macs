@@ -187,7 +187,10 @@ defmodule Macs.Calendar do
     |> Macs.Repo.transaction
 
     case trans_op_res do
-      {:ok, %{event: event}} -> {:ok, event}
+      {:ok, %{event: event}} ->
+        {:ok, event}
+        |> after_event_change_actions
+
       {:error, :event, changeset, _all_changes} ->
         changeset = if changeset.errors[:slug] && !changeset.errors[:title] do
             Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
@@ -195,11 +198,7 @@ defmodule Macs.Calendar do
             changeset
           end
         {:error, changeset}
-      {:error, a, b, c} ->
-        Logger.warn("Error in CalendarEvent")
-        Logger.warn(inspect(a))
-        Logger.warn(inspect(b))
-        Logger.warn(inspect(c))
+      {:error, _, _, _} ->
         raise "Error in CalendarEvent"
     end
   end
@@ -224,6 +223,8 @@ defmodule Macs.Calendar do
     case trans_op_res do
       {:ok, %{event: event_after}} ->
         {:ok, event_after}
+        |> after_event_change_actions
+        
       {:error, :event, changeset, _all_changes} ->
         changeset = if changeset.errors[:slug] do
             Ecto.Changeset.add_error(changeset, :title, "title is too similar to an existing title")
@@ -507,4 +508,14 @@ defmodule Macs.Calendar do
 
   end
 
+
+  def after_event_change_actions(create_event_res) do
+    case create_event_res do
+      {:ok, event} ->
+        Macs.Notifications.do_notifications_for_event(event)
+        {:ok, event}
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
 end

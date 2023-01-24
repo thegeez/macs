@@ -17,7 +17,9 @@ defmodule MacsWeb.UserNotificationsController do
       order_by: [desc: :id],
       preload: [post: [post_tree: [:topic],
                        user: ^user_query],
-                topic: [created_by_user: ^user_query]]
+                topic: [created_by_user: ^user_query],
+                event: [created_by_user: ^user_query]
+               ]
     )
 
     notifications_query = if params["read"] do

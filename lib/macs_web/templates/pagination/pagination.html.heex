@@ -1,16 +1,9 @@
 <% prefix = Map.get(@pagination,:prefix,nil)
    _per_page_key = if prefix do prefix <> "_per_page" else "per_page" end
    page_key = if prefix do prefix <> "_page" else "page" end %>
-<%= if @pagination.total_pages == 0 do %>
+<%= if @pagination.total_pages == 0 or @pagination.total_pages == 1 do %>
   <nav class="pagination" role="navigation" aria-label="pagination">
-    <ul class="pagination-list">
-      <li class="first">
-        <%= gettext("First") %>
-      </li>
-      <li class="last">
-          <%= gettext("Last") %>
-      </li>
-    </ul>
+    <% # empty on purpose %>
   </nav>
 <% else %>
   <%= pagination @conn, @pagination, [current_class: "is-current"], fn p -> %>

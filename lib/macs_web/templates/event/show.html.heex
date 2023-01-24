@@ -8,7 +8,7 @@
 
         <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "event", report_object_id: @event.id) %>
       </div>
-      <div class="event_description">
+      <div class="event_description" hx-disable>
         <%= raw(@event.markdown) %>
       </div>
     </div>
@@ -29,7 +29,7 @@
 
 <%= render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event, nil) %>
 
-COMMENTS <%= @event.post_count %>
+<%= @event.post_count %> comments
 <%= render MacsWeb.PostTreeView, "post_tree.html",
     conn: @conn,
     post_tree: @event.post_tree,

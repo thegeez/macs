@@ -1,5 +1,8 @@
+
 /* This file is for your main application CSS */
 @import "./phoenix.css";
+
+
 
 /* Alerts and form errors used by phx.new */
 .alert {
@@ -181,6 +184,9 @@
     padding-left: 0px;
     /* margin-left: 10px; */
 }
+.post .header a {
+    text-decoration: none !important;
+}
 
 .category .header, .topic .header, .post .header,
 .category .header a, .topic .header a, .post .header a {
@@ -278,6 +284,7 @@ form.form_active .reply_writing_tools {
     max-height: 80vh;
     y-overflow: scroll;
     border: 1px solid black;
+    z-index: 999;
 }
 .md_preview_popup div.close_btn {
     float: right;
@@ -356,7 +363,7 @@ table.calendar td {
 .event_block {
     border: 1px solid #e1e1e1;
     min-height: 100px;
-    margin: 5px 0px;
+    margin-bottom: 30px;
 }
 .event_page {
     margin: 5px 0px;
@@ -397,7 +404,7 @@ table.calendar td {
 .event_page .event_when,
 .event_block .event_when {
     display: block;
-    border-top: 7px solid red;
+    border-top: 7px solid #b71418;
     background-color: #e1e1e1;
     min-width: 100px;
     width: 100px;
@@ -409,12 +416,25 @@ table.calendar td {
     text-align: center;
 }
 
+.event_page .event_top a,
+.event_block .event_top a {
+    text-decoration: none;
+}
 
 .event_page .event_main,
 .event_block .event_main {
     display: block;
     width: 100%;
 }
+.event_description p,
+.event_description ul,
+.event_description li {
+    margin: 0;
+}
+.event_block .event_description a {
+    text-decoration: underline;
+}
+
 .event_page .event_cta,
 .event_block .event_cta {
     display: flex;
@@ -475,6 +495,18 @@ div.long_text.closed a.show_less {
     display: none;
 }
 
+.profile_page .profile_header {
+    border-bottom: 1px solid black;
+}
+
+.calendar_toolbar {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.notifications_page li.unread {
+    background-color: #fff08c;
+}
 
 /***** MODAL DIALOG ****/
 #modal {
@@ -539,3 +571,133 @@ div.long_text.closed a.show_less {
 }
 
 /* END OF MODAL DIALOG */
+
+/* layout */
+
+body {
+    margin: 0;
+}
+
+a {
+    color: black;
+    text-decoration: underline;
+}
+
+.pagination a.is-current {
+    text-decoration: none;
+}
+
+header {
+    background-color: white;
+}
+
+.banner_whole {
+    width: 100%;
+    background-color: #910f13;
+    height: 60px;
+}
+
+.banner {
+    margin: 0 auto;
+    max-width: 80rem;
+    padding: 0 2rem;
+    position: relative;
+    width: 100%;
+    margin-bottom: 100px;
+}
+
+.marquee {
+    display: inline-block;
+    background-color: white;
+    border: 10px solid #110b85;
+    margin-top: -20px;
+    height: 60px;
+    width: 300px;
+
+
+}
+
+.motto {
+    margin-left: 100px;
+    color: white;
+    font-weight: bold;
+
+}
+
+.sub_banner_whole {
+    width: 100%;
+    background-color: #b71418;
+    height: 100x;
+}
+
+.sub_banner {
+    margin: 0 auto;
+    max-width: 80rem;
+    padding: 0 2rem;
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+
+}
+.sub_banner div {
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+.sub_banner div a{
+    font-weight: bold;
+    color: white;
+}
+ul.user_menu {
+    width: 100%;
+    text-align: right;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+ul.user_menu li {
+    display: inline;
+}
+
+footer {
+    margin-top: 40px;
+    border-top: 10px solid #910f13;
+    background-color: #b71418;
+    height: 60px;
+}
+button {
+
+}
+
+.calendar_container.row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+}
+
+.calendar_container .column {
+
+    max-width: 380px;
+}
+.calendar_container .links {
+    text-align: center;
+}
+
+ul {
+    list-style-type: disc; 
+}
+
+label .note {
+    font-weight: normal;
+}
+
+.welcome_banner {
+    border: 1px solid grey;
+    padding: 5px;
+    background-color: #ffffc5;
+    margin-bottom: 1rem;
+}
+
+
+/* end of layout*/

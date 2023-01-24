@@ -348,28 +348,40 @@ function textarea_insert(element, text) {
     cancelTextarea_onBlur();
 }
 
-function closePreviewPopup(textarea_el) {
-    var popup = document.getElementById("md_preview_popup");
-    if (popup) {
-        textarea_el.parentNode.removeChild(popup);
-        textarea_el.focus();
-    }
-}
-
 function popupPreview(textarea_el, text) {
+    var closePreviewPopup = function() {
+        htmx.remove(htmx.find('#modal'));
+    }
+
     const popup = document.createElement("div");
-    popup.setAttribute("id", "md_preview_popup");
-    popup.setAttribute("class", "md_preview_popup");
+    popup.setAttribute("id", "modal");
+    const underDiv = document.createElement("div");
+    underDiv.setAttribute("class", "modal-underlay");
+    underDiv.addEventListener("click", function() { closePreviewPopup(); },{once: true});
+
+    const contentDiv = document.createElement("div");
+    contentDiv.setAttribute("class", "modal-content");
+
+    const paneDiv = document.createElement("div");
+    paneDiv.setAttribute("class", "modal-pane");
+
+    var close_btn = document.createElement("button");
+    close_btn.appendChild(document.createTextNode("Close"));
+    close_btn.addEventListener("click", function() { closePreviewPopup(); },{once: true});
+
+    contentDiv.appendChild(paneDiv);
+    contentDiv.appendChild(close_btn);
+
     const mainDiv = document.createElement("div");
     const textNode = document.createTextNode("Loading...");
-    var close_btn = document.createElement("div");
-    close_btn.setAttribute("class","close_btn");
-    close_btn.addEventListener("click", function() { closePreviewPopup(textarea_el); },{once: true});
-    close_btn.appendChild(document.createTextNode("[x] close"));
-    popup.appendChild(close_btn);
     mainDiv.appendChild(textNode);
-    popup.appendChild(mainDiv);
-    textarea_el.insertAdjacentElement("beforebegin", popup);
+
+    paneDiv.appendChild(mainDiv);
+
+    popup.appendChild(underDiv);
+    popup.appendChild(contentDiv);
+
+    document.body.insertAdjacentElement("beforeend", popup);
 
     if (text && text.length > 0) {
         var link = "/api/md_preview";
@@ -457,7 +469,7 @@ function selectDayOfWeekForSelect(id_prefix) {
             day_el.setAttribute("id", day_el_id);
             day_el.setAttribute("style", "padding-left: 10px");
             day_el.innerHTML = "";
-            console.log(last_select_box);
+
             last_select_box.insertAdjacentElement("afterend", day_el);
         }
         selectUpdateDayOfWeekForSelect(id_prefix);
@@ -478,8 +490,6 @@ function selectUpdateDayOfWeekForInput(id) {
             d.setHours(12); // just make sure it's not near end of day
 
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-
-            console.log(d.toLocaleDateString('en-US', options));
 
             var day_of_week_n = d.getDay();
             full_date_str = d.toLocaleDateString('en-US', options);
