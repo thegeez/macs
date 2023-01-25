@@ -604,6 +604,8 @@ header {
     position: relative;
     width: 100%;
     margin-bottom: 100px;
+    top: -15px;
+    left: -20px;
 }
 
 .marquee {
@@ -613,14 +615,14 @@ header {
     margin-top: -20px;
     height: 60px;
     width: 300px;
-
-
 }
 
 .motto {
-    margin-left: 100px;
+    float: right;
     color: white;
     font-weight: bold;
+    margin-top: 33px;
+    margin-right: 105px;
 
 }
 

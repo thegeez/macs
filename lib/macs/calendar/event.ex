@@ -62,6 +62,7 @@ defmodule Macs.Calendar.Event do
     |> cast(attrs, [:title, :event_date, :start_time, :created_by_user_id, :body, :button_link, :button_text, :post_on_frontpage_calendar])
     |> validate_required([:title, :event_date, :start_time, :created_by_user_id])
     |> validate_length(:title, min: 10, max: 160)
+    |> validate_length(:body, max: 4000)
     |> Macs.Util.put_slug_with_date(:slug, :title, :event_date)
     |> validate_required([:slug])
     |> unique_constraint(:slug)

@@ -24,14 +24,17 @@
         </a>
         <% end %>
       </section>
+
       <div class="banner_whole">
         <div class="banner">
-          <span class="marquee">Hello macs</span>
-          <span class="motto">All the Stand-up and Improv events</span>
+          <img src={ Routes.static_path(@conn, "/images/spotlightboard2.png") } />
+          <span class="motto">Standup and Improv calendar</span>
         </div>
       </div>
+
       <div class="sub_banner_whole">
         <div class="sub_banner">
+          <div style="width: 1000px"></div>
           <div><a href={ Routes.page_path(@conn, :index) }>Calendar</a></div>
           <div><a href={ Routes.forum_path(@conn, :index) }>Forum</a></div>
         </div>
@@ -46,15 +49,13 @@
       </section>
       
     </footer>
-    <%= if Map.get(@conn.assigns, :current_user) do %>
+
     <script src="/assets/macs.js"></script>
     <script src="/assets/htmx.min.js"></script>
     <script src="/assets/tom-select.popular.min.js"></script>
     <script>
       window.onload = runEnhance();
     </script>
-    
-    <% end %>
 
   </body>
 </html>
