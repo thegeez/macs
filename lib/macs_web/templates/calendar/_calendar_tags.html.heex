@@ -1,0 +1,25 @@
+<% qs = @conn.query_string
+   qs = if String.length(qs) > 0 do "?" <> qs else "" end
+   pre_path = Phoenix.Controller.current_path(@conn) |> String.split("/t/") |> hd()
+   pre_path = if pre_path == "/" do "" else pre_path end %>
+<%= if length(@tags_filter) > 0 do %>
+  <div class="result_tags" hx-boost="true">
+    <div class="tag label">Result filtered by tags:</div>
+    
+    <%= for tag <- @tags_filter do %>
+        <div class="tag"><a href={ pre_path <> "/t/all/" <> tag <> qs}><%= tag %></a><a href={ pre_path <> "/t/all/" <> (Enum.filter(@tags_filter, fn t -> t != tag end) |> Enum.join("/")) <> qs} class="remove">×</a></div>
+        <% end %>
+        
+  </div>
+  <div style="clear: both"></div>
+  <% end %>
+  <div class="result_tags" hx-boost="true">
+    <div class="tag label">Event tags:</div>        
+    <%= for {tag, freq} <- @tags do %>
+        <a href={ pre_path <> "/t/all/" <> (Enum.uniq(@tags_filter ++ [tag]) |> Enum.join("/")) <> qs }>
+        <div class="tag"><%= tag %><span class="number"><%= freq %></span></div>
+</a>
+<% end %>
+</div>
+
+  <div style="clear: both"></div>

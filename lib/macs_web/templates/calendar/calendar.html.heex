@@ -3,8 +3,8 @@
   <div class="_column">
     <div class="links">
       <%= link "Prev", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.prev_start_date_str)) %>
-      <%= link "Today", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["csd"])) %>
-      <%= link "Next", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.next_start_date_str)) %>
+       - <%= link "Today", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["csd"])) %>
+       - <%= link "Next", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.next_start_date_str)) %>
     </div>
 
     <table class="calendar">

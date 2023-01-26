@@ -232,7 +232,7 @@ div.report:hover .button_form {
 }
 div.report button {
     border-color: red;
-    background-color: #f1000055;
+    background-color: #f10000;
 }
 
 
@@ -297,7 +297,7 @@ img.md_image {
 }
 
 table.calendar {
-    width: 340px;
+    width: 380px;
 }
 table.calendar tr {
     background-color: white;
@@ -369,10 +369,11 @@ table.calendar td {
     margin: 5px 0px;
 }
 
-.event_page .ce_bar,
-.event_block .ce_bar {
+.event_page .ce_bar.attending,
+.event_block .ce_bar.attending {
     background-color: #e1e1e1;
     display: block;
+    padding: 5px;
 }
 .event_page .ce_bar .ce_user,
 .event_block .ce_bar .ce_user {
@@ -416,6 +417,34 @@ table.calendar td {
     text-align: center;
 }
 
+.event_page .event_when_small .date_str,
+.event_block .event_when_small .date_str{
+    padding-top: 10px;
+    line-height: 30px;
+}
+
+
+.event_page .event_when_small .page_icon,
+.event_block .event_when_small .page_icon {
+    display: inline-block;
+    float: left;
+    border-top: 7px solid #b71418;
+    background-color: #e1e1e1;
+    min-width: 30px;
+    width: 30px;
+    min-height: 30px;
+    margin: 5px;
+    font-weight: bold;
+    color: black;
+    text-align: center;
+}
+
+.event_page a.event_when_small_link,
+.event_block a.event_when_small_link {
+    display: none;
+    text-decoration: none;
+}
+
 .event_page .event_top a,
 .event_block .event_top a {
     text-decoration: none;
@@ -431,6 +460,12 @@ table.calendar td {
 .event_description li {
     margin: 0;
 }
+.event_description a {
+    /* in md preview */
+    text-decoration: underline;
+}
+
+.event_page .event_description a,
 .event_block .event_description a {
     text-decoration: underline;
 }
@@ -447,6 +482,11 @@ table.calendar td {
     margin: 5px;
 }
 
+.event_page .event_cta_small,
+.event_block .event_cta_small {
+    display: none;
+}
+
 .event_page .event_title,
 .event_block .event_title {
     font-weight: bold;
@@ -460,6 +500,13 @@ table.calendar td {
 .event_block .event_toolbar button {
     margin-bottom: 0;
 }
+
+.event_page .event_bottom,
+.event_block .event_bottom {
+    padding: 5px;
+}
+
+
 
 a.link_hide {
     display: none;
@@ -699,6 +746,167 @@ label .note {
     padding: 5px;
     background-color: #ffffc5;
     margin-bottom: 1rem;
+}
+
+.tags_row {
+}
+.tags_row a {
+    text-decoration: none;
+
+}
+
+
+.result_tags {
+    display: block;
+    clear: both;
+    width: 100%;
+}
+
+.result_tags a {
+    text-decoration: none;
+
+}
+
+.result_tags .tag {
+    float: right;
+}
+
+.tags {
+    float: right;
+}
+
+
+.tag {
+    display: inline-block;
+    background-color: #49a44d;
+    border-radius: calc(.375rem - 1px);
+    margin: 0 3px 3px 0;
+    padding-top: 1px;
+    padding-bottom: 1px;
+    padding-left: 5px;
+    padding-right: 5px;
+    color: white;
+}
+
+.tag span.number {
+    background-color: white;
+    color: grey;
+    border-radius: calc(.375rem - 1px);
+    margin: 0 1px 3px 4px;
+    padding: 1px 5px;
+
+}
+
+.tag a {
+    color: white;
+    text-decoration: none;
+}
+
+
+.tag a.remove {
+    color: white;
+    text-decoration: none;
+    padding-left: 5px;
+    margin-left: 5px;
+    border-left: 1px solid white;
+}
+
+.tag.label {
+    display: inline-block;
+    margin: 0 3px 3px 0;
+    padding-top: 1px;
+    padding-bottom: 1px;
+    padding-left: 0px;
+    padding-right: 5px;
+    color: black;
+    background-color: white;
+    float: left;
+}
+
+
+.event_attendees {
+    padding: 5px;
+    clear: both;
+}
+
+.event_attendees select {
+    float: right;
+}
+.event_attendees .counts {
+    float: left;
+    width: 60%;
+    line-height: 2em;
+}
+.event_attendees .counts a {
+    text-decoration: none;
+}
+
+footer a {
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+@media only screen and (max-width: 600px) {
+    .banner_whole {
+        border: 0px;
+        height: auto;
+        text-align: center;
+    }
+
+    .banner {
+        display: block;
+        margin: 0 auto;
+        max-width: 80rem;
+        padding: 0 2rem;
+        padding-top: 15px;
+        width: 100%;
+
+        top:0;
+        left:0;
+    }
+    .banner .motto {
+        display: block;
+        float: none;
+        margin: 0px;
+        padding-bottom: 5px;
+    }
+    .sub_banner .filler {
+        display: none;
+    }
+
+    .event_page .event_when,
+    .event_block .event_when {
+        display: none
+    }
+
+    .event_page a.event_when_small_link,
+    .event_block a.event_when_small_link {
+        display: block;
+        text-decoration: none;
+    }
+
+    .event_page .event_top,
+    .event_block .event_top {
+        display: block;
+    }
+
+    .event_main {
+        clear: both;
+        padding-left: 5px;
+    }
+
+    .event_page .event_cta,
+    .event_block .event_cta {
+        display: none;
+    }
+    
+    .event_page .event_cta_small,
+    .event_block .event_cta_small {
+        display: block;
+        float: right;
+        padding: 5px;
+    }
 }
 
 

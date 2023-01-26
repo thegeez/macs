@@ -363,7 +363,7 @@ function popupPreview(textarea_el, text) {
     contentDiv.setAttribute("class", "modal-content");
 
     const paneDiv = document.createElement("div");
-    paneDiv.setAttribute("class", "modal-pane");
+    paneDiv.setAttribute("class", "modal-pane event_description");
 
     var close_btn = document.createElement("button");
     close_btn.appendChild(document.createTextNode("Close"));

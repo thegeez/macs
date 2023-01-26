@@ -219,4 +219,19 @@ defmodule MacsWeb.EventController do
     |> put_flash(:info, "Deleted event")
     |> redirect(to: "/")
   end
+
+  def tags_autocomplete(conn, %{"q" => tags_q}) do
+    tags_q = String.replace(tags_q, ~r/[^a-zA-Z0-9]/, "")
+
+    tags_q_ilike = "%#{ tags_q }%"
+
+    items = Macs.Repo.all(Macs.Taggable.Tag |> where([t], ilike(t.name, ^tags_q_ilike )) |> limit(10))
+    |> Enum.map(fn tag ->
+      %{"name" => tag.name, "value" => tag.name}
+    end)
+
+    conn
+    |> json(%{items: items})
+  end
+
 end

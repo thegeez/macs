@@ -166,6 +166,22 @@ defmodule Macs.Calendar do
   end
 
 
+  def tags_filter_and_op(params) do
+    # "<some other path>/t/all/<tag_1>/.../<tag_n>"
+    tags_filter = Map.get(params,"tags_join",[])
+    {tags_filter, tags_filter_op} = if first_tag = Enum.at(tags_filter,0) do
+      if first_tag == "all" do
+        {tl(tags_filter), :and}
+      else
+        {tags_filter, :any}
+      end
+    else
+      {tags_filter, :any}
+    end
+    {tags_filter, tags_filter_op}
+  end
+  
+
   def create_event(event_params) do
     event_cs = Event.create_event_changeset(%Event{}, event_params)
 
@@ -366,11 +382,9 @@ defmodule Macs.Calendar do
     end)
   end
 
-  def events_for_frontpage(current_start_date_str, maybe_user) do
+  def events_for_frontpage(current_start_date_str, maybe_user, tags_filter, tags_filter_op) do
     {start_date, end_date} = calendar_start_end_date(current_start_date_str)
 
-    tags_filter = []
-    
     calendar_id = @frontpage_calendar_id
     events = from(c in Macs.Calendar.Calendar)
     |> where([c], c.id == ^calendar_id)
@@ -381,15 +395,22 @@ defmodule Macs.Calendar do
     |> join(:inner, [c, ce, e, cbu], pt in Macs.Postings.PostTree, on: pt.event_id == e.id)
     |> order_by([c, ce, e, cbu, pt], [asc: e.event_date, asc: e.start_time])
     |> join(:left,[c, ce, e, cbu, pt], t in assoc(e, :tags))
+    |> group_by([c, ce, e, cbu, pt, t], [c.id, ce.id, e.id, cbu.username, pt.id])
+    |> select([c, ce, e, cbu, pt, t], {e, cbu.username, ce.ref_type, c.id, pt.id, fragment("string_agg(?,?)", t.name, ",")})
     |> then(fn q ->
       if length(tags_filter) > 0 do
-        where(q, [c, ce, e, cbu, pt, t], t.name in ^tags_filter)
+        # arr1 @> arr2 is every item of arr2 in arr1?
+        # arr1 && arr2 is any item of arr1 in arr2
+        if tags_filter_op == :any do
+          having(q, [c, ce, e, cbu, pt, t], fragment("array_agg(?) && ?::varchar[]", t.name, ^tags_filter))
+        else
+          # all
+          having(q, [c, ce, e, cbu, pt, t], fragment("array_agg(?) @> ?::varchar[]", t.name, ^tags_filter))
+        end
       else
         q
       end
     end)
-    |> group_by([c, ce, e, cbu, pt, t], [c.id, ce.id, e.id, cbu.username, pt.id])
-    |> select([c, ce, e, cbu, pt, t], {e, cbu.username, ce.ref_type, c.id, pt.id, fragment("string_agg(?,?)", t.name, ",")})
     |> Macs.Repo.all()
     |> Enum.map(fn {ev, username, _ce_ref_type, cid, pt_id, tags_join} -> if ev do
       ev
@@ -427,11 +448,19 @@ defmodule Macs.Calendar do
     else
       events
     end
-    events
+
+    tags_freq = for event <- events, event.tags_join, tag <- String.split(event.tags_join,",") do
+      tag
+    end
+    |> Enum.frequencies
+
+    tags_freq_sorted = for k <- Enum.sort(Map.keys(tags_freq)), do: {k, tags_freq[k]}
+
+    {events, tags_freq_sorted}
   end
 
 
-  def events_for_profile(current_start_date_str, user_id) do
+  def events_for_profile(current_start_date_str, user_id, tags_filter, tags_filter_op) do
 
     {start_date, end_date} = calendar_start_end_date(current_start_date_str)
 
@@ -447,6 +476,20 @@ defmodule Macs.Calendar do
     |> join(:left,[ce, e, cbu, u, pt_ce, pt_e], t in assoc(e, :tags))
     |> group_by([ce, e, cbu, u, pt_ce, pt_e, t], [ce.id, e.id, cbu.username, u.id, pt_ce.id, pt_e.id])
     |> select([ce, e, cbu, u, pt_ce, pt_e, t], {ce, e, cbu.username, u.username, pt_ce, pt_e, fragment("string_agg(?,?)", t.name, ",")})
+    |> then(fn q ->
+      if length(tags_filter) > 0 do
+        # arr1 @> arr2 is every item of arr2 in arr1?
+        # arr1 && arr2 is any item of arr1 in arr2
+        if tags_filter_op == :any do
+          having(q, [ce, e, cbu, u, pt_ce, pt_e, t], fragment("array_agg(?) && ?::varchar[]", t.name, ^tags_filter))
+        else
+          # all
+          having(q, [ce, e, cbu, u, pt_ce, pt_e, t], fragment("array_agg(?) @> ?::varchar[]", t.name, ^tags_filter))
+        end
+      else
+        q
+      end
+    end)
     |> Macs.Repo.all()
     |> Enum.map(fn {ce, e, event_created_by_username, username, pt_ce, pt_e, tags_join} ->
       ce = if ce && username do Map.put(ce, :user, %Macs.Accounts.User{username: username}) else ce end
@@ -458,6 +501,15 @@ defmodule Macs.Calendar do
       |> Map.put(:tags_join, tags_join)
     end)
     |> add_first_event_of_day
+
+    tags_freq = for event <- events, event.tags_join, tag <- String.split(event.tags_join,",") do
+      tag
+    end
+    |> Enum.frequencies
+
+    tags_freq_sorted = for k <- Enum.sort(Map.keys(tags_freq)), do: {k, tags_freq[k]}
+
+    {events, tags_freq_sorted}
   end
 
   def event_for_show(event_slug, maybe_user) do

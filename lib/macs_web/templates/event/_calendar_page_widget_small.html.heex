@@ -1,0 +1,10 @@
+<a href={ Routes.event_path(@conn, :show, @event.slug) } class="event_when_small_link">
+  <div class="event_when_small">
+    <div class="page_icon"><%= @event.event_date.day %></div>
+    <div class="date_str">
+      <%= Timex.day_name(Date.day_of_week(@event.event_date)) %>
+      <%= @event.event_date.day %> <%= Timex.month_shortname(@event.event_date.month) %>
+      <%= @event.start_time.hour %>:<%= String.pad_leading(to_string(@event.start_time.minute), 2, "0") %>
+    </div>
+  </div>
+</a>

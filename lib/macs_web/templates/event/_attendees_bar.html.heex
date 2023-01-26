@@ -2,7 +2,23 @@
    %>
 
 <div class="event_attendees" id={ "event_attendees_#{@event.id}" }>
-    <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
+
+<div class="counts">
+  <a href="#" hx-get={ Routes.event_path(@conn, :hx_show_attendees, @event.slug) }
+     hx-target="body" hx-swap="beforeend"
+     >
+    <%= interested_count = @event.attend_interested_count
+        if interested_count > 0 do %>Interested: <%= interested_count %><% end %>
+    <%= audience_count = @event.attend_audience_count
+        if audience_count > 0 do %>Audience: <%= audience_count %><% end %>
+    <%= perform_count = @event.attend_perform_count
+        if perform_count > 0 do %>Performers: <%= perform_count %><% end %>
+    <%= organise_count = @event.attend_organise_count
+        if organise_count > 0 do %>Organisers: <%= organise_count %><% end %>
+  
+  </a>
+</div>
+      <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
       if current_user_id do %>
 
     <%=
@@ -29,13 +45,4 @@
        %>
   <% end %>
 
-
-  
-  Interested: <%= @event.attend_interested_count %> - Audience: <%= @event.attend_audience_count %> - Performers: <%= @event.attend_perform_count %> - Organisers: <%= @event.attend_organise_count %>
-  
-  <a href="#" hx-get={ Routes.event_path(@conn, :hx_show_attendees, @event.slug) }
-     hx-target="body" hx-swap="beforeend"
-     >
-    Show attendees
-  </a>
 </div>

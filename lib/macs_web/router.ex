@@ -23,6 +23,9 @@ defmodule MacsWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :index
+
+    get "/t/*tags_join", PageController, :index
+
   end
 
   # Other scopes may use custom stacks.
@@ -100,6 +103,7 @@ defmodule MacsWeb.Router do
     post "/users/confirm", UserConfirmationController, :create
     get "/users/confirm/:token", UserConfirmationController, :edit
     post "/users/confirm/:token", UserConfirmationController, :update
+
   end
 
   scope "/u", MacsWeb do
@@ -108,6 +112,8 @@ defmodule MacsWeb.Router do
     get "/:username", ProfileController, :show
     delete "/:username", ProfileController, :purge_user
 
+    get "/:username/t/*tags_join", ProfileController, :show
+    
     get "/:username/activity", ProfileController, :show_activity
   end
 
@@ -192,6 +198,8 @@ defmodule MacsWeb.Router do
     get "/mention_autocomplete", ForumController, :mention_autocomplete
 
     post "/md_preview", ForumController, :markdown_preview
+
+    get "/tags_autocomplete", EventController, :tags_autocomplete
   end
   
 end

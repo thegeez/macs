@@ -1,11 +1,7 @@
-<% user_owns_profile = @current_user && @current_user.id == @profile.id %>
 <div class="header">
 Profile for <%= @profile.username %>:
 <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "user", report_object_id: @profile.id) %>
 <%= link "Calendar for #{ @profile.username }", to: Routes.profile_path(@conn, :show, @profile.username) %> - Forum activity by <%= @profile.username %>
-<%= if user_owns_profile do %>
-- <%= link "View your notifications [ #{@current_user.notification_count} ]", to: Routes.user_notifications_path(@conn, :show) %>
-<% end %>
 </div>
 <%= topics = @profile.topics
     topics_pagination = @profile.topics_pagination

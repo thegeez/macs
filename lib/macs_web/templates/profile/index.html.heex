@@ -1,12 +1,14 @@
 <% user_owns_profile = @current_user && @current_user.id == @profile.id %>
 <div class="profile_page">
 <div class="profile_header">
+<%= if user_owns_profile do %>
+<%= link "Edit your settings", to: Routes.user_settings_path(@conn, :edit) %> - <%= link "View your notifications [ #{@current_user.notification_count} ]", to: Routes.user_notifications_path(@conn, :show) %>
+<br/>
+<% end %>
+
 Profile for <%= @profile.username %>:
 <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "user", report_object_id: @profile.id) %>
 Calendar for <%= @profile.username %> - <%= link "Forum activity by #{@profile.username}", to: Routes.profile_path(@conn, :show_activity, @profile.username) %>
-<%= if user_owns_profile do %>
-- <%= link "View your notifications [ #{@current_user.notification_count} ]", to: Routes.user_notifications_path(@conn, :show) %>
-<% end %>
 </div>
 
 <br/>
@@ -17,10 +19,12 @@ Calendar for <%= @profile.username %> - <%= link "Forum activity by #{@profile.u
     %>
 <div class="calendar_toolbar">
 <%= if user_owns_profile do%>
-<%= link "Create an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
+<%= link "Add an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
 <% end %>
 </div>
 
+  <%= render MacsWeb.CalendarView, "_calendar_tags.html", conn: @conn, tags: @tags, tags_filter: @tags_filter %>
+<br/>
 <%= for event <- @events do %>
     <%= render MacsWeb.EventView, "_block.html", conn: @conn, event: event %>
 <% end %>

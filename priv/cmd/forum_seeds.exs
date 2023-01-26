@@ -134,7 +134,7 @@ end
 # |> Macs.Repo.preload([:post_tree])
 # post_tree = event.post_tree
 
-post_tree = Macs.Repo.get(Macs.Postings.PostTree, 116)
+post_tree = Macs.Repo.get(Macs.Postings.PostTree, 162)
 
 FS.add_posts(words, users, post_tree)
 

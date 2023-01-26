@@ -18,23 +18,20 @@
     <header>
       <section class="container">
         <%= render "_user_menu.html", assigns %>
-        <%= if false do %>
-        <a href="https://phoenixframework.org/" class="phx-logo">
-          <img src={Routes.static_path(@conn, "/images/phoenix.png")} alt="Phoenix Framework Logo"/>
-        </a>
-        <% end %>
       </section>
 
       <div class="banner_whole">
         <div class="banner">
-          <img src={ Routes.static_path(@conn, "/images/spotlightboard2.png") } />
+          <a href={ Routes.page_path(@conn, :index) }>
+            <img src={ Routes.static_path(@conn, "/images/spotlightboard3.png") } />
+          </a>
           <span class="motto">Standup and Improv calendar</span>
         </div>
       </div>
 
       <div class="sub_banner_whole">
         <div class="sub_banner">
-          <div style="width: 1000px"></div>
+          <div class="filler" style="width: 1000px"></div>
           <div><a href={ Routes.page_path(@conn, :index) }>Calendar</a></div>
           <div><a href={ Routes.forum_path(@conn, :index) }>Forum</a></div>
         </div>
@@ -45,7 +42,7 @@
 
     <footer>
       <section class="container">
-        <a href="/">The name tbd</a>
+        <a href="/">SpotlightBoard.com</a>
       </section>
       
     </footer>

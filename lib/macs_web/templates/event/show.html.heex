@@ -1,5 +1,8 @@
 <div class="event_page">
   <%= render "_calendar_event_bar.html", conn: @conn, event: @event %>
+
+  <%= render "_calendar_page_widget_small.html", conn: @conn, event: @event %>
+  
   <div class="event_top">
     <%= render "_calendar_page_widget.html", conn: @conn, event: @event %>
     <div class="event_main">
@@ -9,6 +12,12 @@
         <%= render(MacsWeb.ForumView, "_report_button.html", conn: @conn, report_object_type: "event", report_object_id: @event.id) %>
       </div>
       <div class="event_description" hx-disable>
+        <%= if @event.button_link && @event.button_text do %>
+        <div class="event_cta_small">
+          <%= link @event.button_text, to: @event.button_link, class: "button event_cta_button", rel: "no-follow", target: "_blank" %>
+        </div>
+        <% end %>
+
         <%= raw(@event.markdown) %>
       </div>
     </div>
@@ -20,21 +29,25 @@
 
   </div>
 
-  Event added by <%= link @event.created_by_user.username, to: Routes.profile_path(@conn, :show, @event.created_by_user.username) %>
-  
   <div class="event_toolbar">
 
   </div>
 </div>
 
-  <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
-      if @event.created_by_user_id == current_user_id do %>
-  <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
-  <% end %>
 
 <%= render "_tags.html", conn: @conn, event: @event %>
 
 <%= render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event, nil) %>
+
+<div style="clear: both; padding: 5px;">
+<div style="float: right; clear: both;">
+  Event added by <%= link @event.created_by_user.username, to: Routes.profile_path(@conn, :show, @event.created_by_user.username) %>
+  <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
+      if @event.created_by_user_id == current_user_id do %>
+   - <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug) %>
+  <% end %>
+
+</div>
 
 <%= @event.post_count %> comments
 <%= render MacsWeb.PostTreeView, "post_tree.html",
@@ -43,3 +56,4 @@
     root_posts: @root_posts %>
 
 
+</div>

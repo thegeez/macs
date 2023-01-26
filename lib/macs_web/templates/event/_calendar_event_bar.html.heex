@@ -1,8 +1,9 @@
-<% calendar_event = Map.get(@event, :calendar_event) %>
-<div class="ce_bar" id={ "ce_bar_#{ @event.id }" }>
-  <%= if calendar_event
+<% calendar_event = Map.get(@event, :calendar_event)
+   is_attending = calendar_event
       && calendar_event.ref_type != Macs.Calendar.CalendarEvent.ref_types.root
-      && calendar_event.ref_type != Macs.Calendar.CalendarEvent.ref_types.attend_none do %>
+      && calendar_event.ref_type != Macs.Calendar.CalendarEvent.ref_types.attend_none %>
+<div class={ "ce_bar" <> if is_attending do " attending" else "" end} id={ "ce_bar_#{ @event.id }" }>
+  <%= if is_attending do %>
   
   <div class="ce_user">
       <%= link calendar_event.user.username, to: Routes.profile_path(@conn, :show, calendar_event.user.username) %>

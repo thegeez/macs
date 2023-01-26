@@ -3,6 +3,10 @@
   <a name={anchor}></a>
   <% end %>
   <%= render "_calendar_event_bar.html", conn: @conn, event: @event %>
+  
+  <%= render "_calendar_page_widget_small.html", conn: @conn, event: @event %>
+
+  
   <div class="event_top">
     <%= render "_calendar_page_widget.html", conn: @conn, event: @event %>
     <div class="event_main">
@@ -13,6 +17,13 @@
 
       </div>
       <div class="event_description" id={ "event_description_#{ @event.id }" } hx-disable>
+
+            <%= if @event.button_link && @event.button_text do %>
+            <div class="event_cta_small">
+              <%= link @event.button_text, to: @event.button_link, class: "button event_cta_button", rel: "no-follow", target: "_blank" %>
+            </div>
+            <% end %>
+        
         <%= max_length_markdown @event.body %>
       </div>
     </div>
@@ -23,21 +34,20 @@
     <% end %>
   </div>
 
-  <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
-      if @event.created_by_user_id == current_user_id do %>
-  <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug), class: "button" %>
-  <% end %>
-
-
-  Event by <%= @event.created_by_user.username %> <br/>
-  
   <%= render "_tags.html", conn: @conn, event: @event %>
 
 
   <%= render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event) %>
   
-  <div>
-    <div style="float:right">#tags, #go, #here</div>
+  <div style="clear: both" class="event_bottom">
+    <div style="float:right">
+        Event added by <%= link @event.created_by_user.username, to: Routes.profile_path(@conn, :show, @event.created_by_user.username) %>
+      
+        <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
+            if @event.created_by_user_id == current_user_id do %>
+         - <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug) %>
+        <% end %>
+    </div>
     <div id={"event_comment_bar_#{@event.id}"}>
 
       <%= render "_comment_like_bar.html", conn: @conn, source: @event %>

@@ -18,17 +18,22 @@ defmodule MacsWeb.ProfileController do
 
     current_start_date_str = Map.get(params, "csd", nil)
 
-    events = Macs.Calendar.events_for_profile(current_start_date_str, profile.id)
+    {tags_filter, tags_filter_op} = Macs.Calendar.tags_filter_and_op(params)
+
+    {events, tags_freq} = Macs.Calendar.events_for_profile(current_start_date_str, profile.id, tags_filter, tags_filter_op)
 
     event_links = Macs.Calendar.event_links(events)
 
     calendar = Macs.Calendar.calendar_data(event_links, current_start_date_str)
 
-
     render(conn, "index.html",
       profile: profile,
       calendar: calendar,
-      events: events)
+      events: events,
+      tags: tags_freq,
+      tags_filter: tags_filter,
+      tags_filter_op: tags_filter_op
+    )
 
   end
 
