@@ -12,7 +12,7 @@ defmodule MacsWeb.EventController do
   alias Macs.Postings
 
   plug :allowed_to_create_event when action in [:new_event, :create_event,
-                                                :new_event_from_existing]
+                                                :new_event_from_existing, :create_event_from_existing]
 
   plug :allowed_to_edit_event when action in [:edit,
                                               :update,
