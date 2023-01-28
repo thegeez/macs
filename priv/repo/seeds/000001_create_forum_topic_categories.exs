@@ -1,15 +1,8 @@
 # mix run priv/repo/seeds/*<filename>.exs
-for attrs <- [%{title: "Improv Classes and Workshops",
-                description: "Improv Classes and Workshops",
-                position: 110
-              },
-              %{title: "Improv Discussion",
+# ./bin/macs rpc "Code.eval_file \"lib/macs-0.1.0/priv/cmd/<file_name>.exs\""
+for attrs <- [%{title: "Improv Discussion",
                 description: "Improv Discussion",
                 position: 150
-              },
-              %{title: "Stand-Up Classes and Workshops",
-                description: "Stand-Up Classes and Workshops",
-                position: 310
               },
               %{title: "Stand-Up Discussion",
                 description: "Stand-Up Discussion",
@@ -19,8 +12,8 @@ for attrs <- [%{title: "Improv Classes and Workshops",
                 description: "General Discussion",
                 position: 550
               },
-              %{title: "Mics and Chairs Help and Discussion",
-                description: "Mics and Charis Help Discussion",
+              %{title: "SpotlightBoard Help and Discussion",
+                description: "SpotlightBoard Help Discussion",
                 position: 850
               }
              ] do

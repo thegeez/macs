@@ -60,7 +60,7 @@ defmodule Macs.Accounts.User do
 
 
 
-  defp validate_email(changeset) do
+  def validate_email(changeset) do
     changeset
     |> validate_required([:email])
     |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "must have the @ sign and no spaces")
@@ -69,7 +69,7 @@ defmodule Macs.Accounts.User do
     |> unique_constraint(:email)
   end
 
-  defp validate_password(changeset, opts) do
+  def validate_password(changeset, opts) do
     changeset
     |> validate_required([:password])
     |> validate_length(:password, min: 8, max: 72)
