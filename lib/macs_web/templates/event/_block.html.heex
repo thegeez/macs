@@ -45,7 +45,8 @@
       
         <%= current_user_id = @conn.assigns.current_user && @conn.assigns.current_user.id
             if @event.created_by_user_id == current_user_id do %>
-         - <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug) %>
+        - <%= link "Edit event", to: Routes.event_path(@conn, :edit, @event.slug) %>
+        - <%= link "Copy event", to: Routes.event_path(@conn, :new_event_from_existing, @event.slug) %>
         <% end %>
     </div>
     <div id={"event_comment_bar_#{@event.id}"}>

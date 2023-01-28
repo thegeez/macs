@@ -169,18 +169,12 @@ defmodule Macs.Calendar do
   def tags_filter_and_op(params) do
     # "<some other path>/t/all/<tag_1>/.../<tag_n>"
     tags_filter = Map.get(params,"tags_join",[])
-    {tags_filter, tags_filter_op} = if first_tag = Enum.at(tags_filter,0) do
-      if first_tag == "all" do
-        {tl(tags_filter), :and}
-      else
-        {tags_filter, :any}
-      end
-    else
-      {tags_filter, :any}
+    case tags_filter do
+      ["all" | tags_filter] -> { tags_filter, :and}
+      _ -> {tags_filter, :any}
     end
-    {tags_filter, tags_filter_op}
   end
-  
+
 
   def create_event(event_params) do
     event_cs = Event.create_event_changeset(%Event{}, event_params)

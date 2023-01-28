@@ -11,11 +11,13 @@ defmodule MacsWeb.EventController do
 
   alias Macs.Postings
 
-  plug :allowed_to_create_event when action in [:new_event, :create_event]
+  plug :allowed_to_create_event when action in [:new_event, :create_event,
+                                                :new_event_from_existing]
 
   plug :allowed_to_edit_event when action in [:edit,
                                               :update,
-                                              :delete
+                                              :delete,
+                                              :new_event_from_existing
                                              ]
 
   def show(conn, %{"event_slug" => event_slug} = params) do
@@ -56,17 +58,35 @@ defmodule MacsWeb.EventController do
 
   end
 
-  
+
   def new_event(conn, _params) do
     changeset = Event.create_event_changeset(%Event{}, %{})
     |> Ecto.Changeset.change(%{post_on_frontpage_calendar: true,
                                tags_join: "improv,standup,show,class"})
-    
+
     render(conn, "new.html",
       changeset: changeset,
       action: Routes.event_path(conn, :create_event))
   end
 
+  def new_event_from_existing(conn, %{"event_slug" => _event_slug} = params) do
+
+    existing_event = conn.assigns.event
+
+    changeset = Ecto.Changeset.change(existing_event)
+
+    conn
+    |> put_flash(:info, "Create a new event with data pre-filled from the existing event: #{ existing_event.title } on #{ String.slice(to_string(existing_event.event_date), 0, 10) }")
+    |> render("new.html",
+      changeset: changeset,
+      action: Routes.event_path(conn, :create_event_from_existing, existing_event.slug))
+  end
+
+  def create_event_from_existing(conn, params) do
+    # prefilled new.html will do a put, so this is a separate action
+    create_event(conn, params)
+  end
+  
   def create_event(conn, params) do
     %{"event" => event_params} = params
 

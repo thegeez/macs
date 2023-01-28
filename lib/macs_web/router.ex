@@ -122,6 +122,8 @@ defmodule MacsWeb.Router do
 
     get "/new-event", EventController, :new_event
     post "/new-event", EventController, :create_event
+    get "/new-event-from/:event_slug", EventController, :new_event_from_existing
+    put "/new-event-from/:event_slug", EventController, :create_event_from_existing
 
     get "/:event_slug", EventController, :show
     get "/:event_slug/edit", EventController, :edit
@@ -182,6 +184,9 @@ defmodule MacsWeb.Router do
     pipe_through [:browser, :require_master_user]
 
     get "/", AdminController, :show
+
+    post "/rename-tag", AdminController, :rename_tag
+
     get "/reports", AdminController, :show_reports
     post "/reports/:report_id/mark-handled", AdminController, :mark_handled
     post "/reports/:report_id/mark-unhandled", AdminController, :mark_unhandled

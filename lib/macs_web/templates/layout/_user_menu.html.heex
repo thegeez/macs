@@ -3,8 +3,9 @@
   <li>Logged in as <%= link @current_user.username, to: Routes.profile_path(@conn, :show, @current_user.username) %><%= if @current_user.notification_count > 0 do %> <%= link "[ #{@current_user.notification_count} ]", to: Routes.user_notifications_path(@conn, :show) %><% end %></li>
   <li><%= link "Log out", to: Routes.user_session_path(@conn, :delete, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)), method: :delete %></li>
   <% else %>
-  <li><%= link "Log in", to: Routes.user_session_path(@conn, :new, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)) %></li>
-  <li><%= link "Register", to: Routes.user_registration_path(@conn, :new, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)) %></li>
+<li><%= link "Register", to: Routes.user_registration_path(@conn, :new, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)) %></li>
+<li><%= link "Log in", to: Routes.user_session_path(@conn, :new, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)) %></li>
+
   
 <% end %>
 </ul>

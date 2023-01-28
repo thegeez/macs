@@ -909,5 +909,13 @@ footer a {
     }
 }
 
+body:has(.admin) {
+    background-color: #f62626;
+}
+
+.admin {
+    background-color: #ffbfbf;
+}
+
 
 /* end of layout*/

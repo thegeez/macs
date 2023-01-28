@@ -22,8 +22,20 @@ defmodule MacsWeb.AdminController do
 
   
   def show(conn, _params) do
+
+    tags_count = Macs.Taggable.Tagging
+    |> join(:right, [tg], t in assoc(tg, :tag))
+    |> group_by([tg, t], t.name)
+    |> select([tg, t], {t.name, count(t.id)})
+    |> Macs.Repo.all
+
+    
     conn
-    |> html("Reports: <a href=\"/admin/reports\">reports</a>")
+    |> render("show.html",
+    conn: conn,
+    tags: tags_count,
+    tags_filter: []
+    )
   end
 
   def show_reports(conn, params) do
@@ -154,5 +166,32 @@ defmodule MacsWeb.AdminController do
     |> redirect(to: Routes.admin_path(conn, :show_reports, conn.query_params))
   end
 
+
+  def rename_tag(conn, %{"tags" => %{"tag_now" => tag_now, "tag_after" => tag_after}}) do
+
+    existing_tag = Macs.Repo.one(Macs.Taggable.Tag |> where([t], t.name == ^tag_now))
+
+    if !existing_tag do
+      conn
+      |> put_flash(:error, "There is no existing tag #{ tag_now }")
+      |> redirect(to: Routes.admin_path(conn, :show))
+    else
+      tag_cs = Macs.Taggable.Tag.admin_rename_tag_changeset(existing_tag, %{name: tag_after})
+      case Macs.Repo.update(tag_cs) do
+        {:ok, tag} ->
+          conn
+          |> put_flash(:info, "Renamed tag from #{ tag_now } to #{ tag_after }")
+          |> redirect(to: Routes.admin_path(conn, :show))
+        {:error, changeset} ->
+
+          {:name, {name_error_str, name_error_why}} = List.keyfind(changeset.errors, :name, 0)
+          
+          conn
+          |> put_flash(:error, "Could not rename tag from #{ tag_now } to #{ tag_after }")
+          |> put_flash(:error, "Tag name error: #{ name_error_str }")
+          |> redirect(to: Routes.admin_path(conn, :show))
+      end
+    end
+  end
   
 end

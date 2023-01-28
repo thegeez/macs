@@ -1,0 +1,22 @@
+<div class="admin">
+  <h1>Admin actions</h1>
+
+  <div>Reports: <a href={ Routes.admin_path(@conn, :show_reports) }>reports</a></div>
+  <br/>
+  
+  <%= render MacsWeb.CalendarView, "_calendar_tags.html", conn: @conn, tags: @tags, tags_filter: @tags_filter %>
+
+
+  <%= form_for @conn, Routes.admin_path(@conn, :rename_tag), [as: :tags, method: "post"], fn f -> %>
+
+  <%= label f, :tag_now %>
+  <%= text_input f, :tag_now, placeholder: "Tag before" %>
+
+  <%= label f, :tag_after %>
+  <%= text_input f, :tag_after, placeholder: "Tag after" %>
+  
+
+  <%= submit "Rename tag" %>
+  
+  <% end %>
+</div>
