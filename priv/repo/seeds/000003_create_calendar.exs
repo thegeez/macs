@@ -10,7 +10,7 @@ else
   if length(cals) > 0 do
     raise "Calendars already exist, creating on will not get id 1!!!!!!"
   else
-    forumadmin_user = Macs.Repo.get_by!(Macs.Accounts.User, username: "forumadmin")
+    forumadmin_user = Macs.Repo.get_by!(Macs.Accounts.User, username: "admin")
     
     calendar_cs = Macs.Calendar.Calendar.changeset(%Macs.Calendar.Calendar{}, %{created_by_user_id: forumadmin_user.id})
     res = Macs.Repo.insert(calendar_cs, on_conflict: :nothing)
