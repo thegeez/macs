@@ -5,7 +5,7 @@ defmodule Macs.Accounts.UserNotifier do
 
   @email_from_name "Spotlight Board"
 
-  @email_from_address "hello@spotlightboard.com"
+  @email_from_address "email@spotlightboard.com"
 
   @email_signed_and_footer """
     Cheers,
