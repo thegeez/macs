@@ -1,9 +1,16 @@
 <div class="admin">
   <h1>Admin actions</h1>
 
-  <div>Reports: <a href={ Routes.admin_path(@conn, :show_reports) }>reports</a></div>
+  <div>Reports: <a href={ Routes.admin_path(@conn, :show_reports) }>reports</a>, unhandled report count: <%= @reports_unhandled_count %></div>
   <br/>
+
+  User accounts: All: <%= @user_counts.all %> Confirmed: <%= @user_counts.confirmed %>
+
+  <br/><br/>
+
+  Event count: <%= @event_count %>
   
+  <br/><br/>
   <%= render MacsWeb.CalendarView, "_calendar_tags.html", conn: @conn, tags: @tags, tags_filter: @tags_filter %>
 
 

@@ -22,6 +22,20 @@ defmodule MacsWeb.AdminController do
 
   
   def show(conn, _params) do
+    reports_unhandled_count = Macs.Util.Report
+    |> where([r], is_nil(r.handled_user_id))
+    |> select([r], %{count: count(r.id)})
+    |> Macs.Repo.one
+    |> Map.get(:count)
+
+    user_counts = Macs.Accounts.User
+    |> select([u], %{all: count(u.id), confirmed: count(u.confirmed_at)})
+    |> Macs.Repo.one
+
+    event_count = Macs.Calendar.Event
+    |> select([e], %{count: count(e.id)})
+    |> Macs.Repo.one
+    |> Map.get(:count)
 
     tags_count = Macs.Taggable.Tagging
     |> join(:right, [tg], t in assoc(tg, :tag))
@@ -29,10 +43,12 @@ defmodule MacsWeb.AdminController do
     |> select([tg, t], {t.name, count(t.id)})
     |> Macs.Repo.all
 
-    
     conn
     |> render("show.html",
     conn: conn,
+    reports_unhandled_count: reports_unhandled_count,
+    user_counts: user_counts,
+    event_count: event_count,
     tags: tags_count,
     tags_filter: []
     )

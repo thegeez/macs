@@ -48,6 +48,9 @@ defmodule Macs.MixProject do
       {:phoenix_live_dashboard, "~> 0.6"},
       {:esbuild, "~> 0.4", runtime: Mix.env() == :dev},
       {:swoosh, "~> 1.3"},
+      {:mail, ">= 0.0.0"}, # for swoosh
+      {:hackney, "~> 1.18.0"}, # for swoosh
+      
       {:telemetry_metrics, "~> 0.6"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 0.18"},

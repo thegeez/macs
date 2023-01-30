@@ -24,10 +24,12 @@ config :macs, MacsWeb.Endpoint,
 #
 # For production it's recommended to configure a different adapter
 # at the `config/runtime.exs`.
-config :macs, Macs.Mailer, adapter: Swoosh.Adapters.Local
+config :macs, Macs.Mailer,
+  adapter: Swoosh.Adapters.Local
 
 # Swoosh API client is needed for adapters other than SMTP.
-config :swoosh, :api_client, false
+config :swoosh, :api_client, false # for local dev
+
 
 # Configure esbuild (the version is required)
 config :esbuild,
