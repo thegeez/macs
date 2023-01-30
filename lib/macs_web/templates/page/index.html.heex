@@ -1,5 +1,5 @@
 <section class="welcome_banner">
-  Welcome to Spotlight Board. Find all the Stand-up and Improv event in Amsterdam and beyond. Create a <%= link "free profile", to: Routes.user_registration_path(@conn, :new, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)) %> to add your own events. Or join the discussions on the <%= link "forum", to: Routes.forum_path(@conn, :index)  %>.
+  Welcome to Spotlight Board. Here you can find all the Stand-up and Improv events in Amsterdam and beyond. Create a <%= link "free profile", to: Routes.user_registration_path(@conn, :new, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)) %> to add your own events and to create your own calendar. You can also join the discussions on the <%= link "forum", to: Routes.forum_path(@conn, :index)  %>.
 </section>
 <section>
   <%= render MacsWeb.CalendarView, "calendar.html",
