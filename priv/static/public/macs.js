@@ -561,3 +561,62 @@ document.body.addEventListener("hx_inc_comment_count", function(evt){
 document.body.addEventListener("htmx:afterSettle", function(evt){
     runEnhance();
 })
+
+window.addEventListener("load", function() {
+    //runEnhance();
+    selectDayOfWeek("event_event_date");
+
+    new TomSelect("#event_tags_join",{
+	persist: false,
+	//createOnBlur: true,
+	create: true,
+        plugins: {
+	    remove_button:{
+		title:'Remove this tag',
+	    }
+	},
+        // minimum query length
+	shouldLoad:function(query){
+	    return query.length > 1;
+	},
+        createFilter: function(query) {
+            return query.length > 1 && (query == query.replace(/[^a-z0-9]/g, '')) && !(/\d/.test(query.charAt(0)))
+        },
+        maxOptions: 10,
+        preload: true,
+        valueField: 'value',
+	labelField: 'name',
+        searchField: ['value'],
+        load: function(query, callback) {
+            if (query == "") {
+                window.setTimeout(function() {
+                    var default_options = [{"value": "standup", "name": "standup"},
+                                           {"value": "improv", "name": "improv"},
+                                           {"value": "show", "name": "show"},
+                                           {"value": "class", "name": "class"},
+                                           // {"value": "workshop", "name": "workshop"}
+                                          ];
+                    callback(default_options);
+                }, 3);
+            } else {
+                var url = '/api/tags_autocomplete?q=' + encodeURIComponent(query);
+	        fetch(url)
+	            .then(response => response.json())
+	            .then(json => {
+	                callback(json.items);
+	            }).catch(()=>{
+	                callback();
+	            });
+            }
+
+        },
+        render: {
+            option: function(item, escape) {
+                return "<div>"+ escape(item.name) + "</div>";
+            },
+            item: function(item, escape) {
+                return "<div>"+ escape(item.name) + "</div>";
+            }
+        }
+    });
+});

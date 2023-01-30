@@ -1,6 +1,6 @@
 <% qs = @conn.query_string
    qs = if String.length(qs) > 0 do "?" <> qs else "" end
-   pre_path = Phoenix.Controller.current_path(@conn) |> String.split("/t/") |> hd()
+   pre_path = Phoenix.Controller.current_path(@conn, %{}) |> String.split("/t/") |> hd()
    pre_path = if pre_path == "/" do "" else pre_path end %>
 <%= if length(@tags_filter) > 0 do %>
   <div class="result_tags" hx-boost="true">
