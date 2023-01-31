@@ -13,7 +13,14 @@
   <br/><br/>
 
   Event count: <%= @event_count %>
-
+  <br/>
+  Last added events:
+  <ul>
+    <%= for event <- @last_added_events do %>
+        <li><%= event.event_date %> <%= event.start_time %> <%= link event.title, to: Routes.event_path(@conn, :show, event.slug) %> by <%= link event.created_by_user_username, to: Routes.profile_path(@conn, :show, event.created_by_user_username) %>
+          </li>
+      <% end %>
+      </ul>
   <br/><br/>
 
   Duplicate events:

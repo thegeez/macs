@@ -40,10 +40,17 @@ defmodule MacsWeb.AdminController do
 
     
     event_count = Macs.Calendar.Event
-    |> select([e], %{count: count(e.id)})
+    |> select([e], count(e.id))
     |> Macs.Repo.one
-    |> Map.get(:count)
 
+    last_added_events = Macs.Calendar.Event
+    |> order_by([e], e.id)
+    |> limit(5)
+    |> join(:left,[e], u in assoc(e, :created_by_user))
+    |> select([e, cbu], map(e, [:title, :slug, :event_date, :start_time]))
+    |> select_merge([e, cbu], %{created_by_user_username: cbu.username})
+    |> Macs.Repo.all
+    
     tags_count = Macs.Taggable.Tagging
     |> join(:right, [tg], t in assoc(tg, :tag))
     |> group_by([tg, t], t.name)
@@ -66,6 +73,7 @@ defmodule MacsWeb.AdminController do
     user_counts: user_counts,
     last_registered_usernames: last_registered_usernames,
     event_count: event_count,
+    last_added_events: last_added_events,
     duplicate_events: duplicate_events,
     tags: tags_count,
     tags_filter: []
