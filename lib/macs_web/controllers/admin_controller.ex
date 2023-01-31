@@ -44,7 +44,7 @@ defmodule MacsWeb.AdminController do
     |> Macs.Repo.one
 
     last_added_events = Macs.Calendar.Event
-    |> order_by([e], e.id)
+    |> order_by([e], desc: e.id)
     |> limit(5)
     |> join(:left,[e], u in assoc(e, :created_by_user))
     |> select([e, cbu], map(e, [:title, :slug, :event_date, :start_time]))
