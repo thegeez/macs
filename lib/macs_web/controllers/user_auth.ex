@@ -147,7 +147,7 @@ defmodule MacsWeb.UserAuth do
       conn
     else
       conn
-      |> text("You must be an admin to access this page.")
+      |> html("You must be an admin to access this page. <a href=\"/users/log_in?return_to=%2Fadmin\">Log in</a>")
       |> halt()
     end
   end

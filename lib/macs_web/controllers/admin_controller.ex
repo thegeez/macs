@@ -32,6 +32,13 @@ defmodule MacsWeb.AdminController do
     |> select([u], %{all: count(u.id), confirmed: count(u.confirmed_at)})
     |> Macs.Repo.one
 
+    last_registered_usernames = Macs.Accounts.User
+    |> order_by([u], desc: u.id)
+    |> limit(5)
+    |> select([u], u.username)
+    |> Macs.Repo.all
+
+    
     event_count = Macs.Calendar.Event
     |> select([e], %{count: count(e.id)})
     |> Macs.Repo.one
@@ -43,12 +50,23 @@ defmodule MacsWeb.AdminController do
     |> select([tg, t], {t.name, count(t.id)})
     |> Macs.Repo.all
 
+    calendar_user_id = Macs.Repo.one(Macs.Accounts.User |> where([u], u.username == "calendar") |> select([u], u.id))
+
+    duplicate_events = Macs.Calendar.Event
+    |> join(:left,[ce], u in assoc(ce, :created_by_user))
+    |> group_by([ce, cbu], [:event_date, :start_time])
+    |> select([ce, cbu], {ce.event_date, ce.start_time, fragment("json_agg(array_to_json(?::varchar[]))", [ce.id, ce.title, ce.slug, cbu.username])})
+    |> having([ce, cbu], count(ce.id) >= 2 and fragment("? = ANY(array_agg(?))", ^calendar_user_id, ce.created_by_user_id))
+    |> Macs.Repo.all
+
     conn
     |> render("show.html",
     conn: conn,
     reports_unhandled_count: reports_unhandled_count,
     user_counts: user_counts,
+    last_registered_usernames: last_registered_usernames,
     event_count: event_count,
+    duplicate_events: duplicate_events,
     tags: tags_count,
     tags_filter: []
     )

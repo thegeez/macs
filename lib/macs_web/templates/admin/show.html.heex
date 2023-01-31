@@ -5,10 +5,33 @@
   <br/>
 
   User accounts: All: <%= @user_counts.all %> Confirmed: <%= @user_counts.confirmed %>
-
+  <br/>
+  Last 5 registered accounts: <%= for username <- @last_registered_usernames do %>
+                                  <%= link username, to: Routes.profile_path(@conn, :show, username) %>
+                                  <% end %>
+  
   <br/><br/>
 
   Event count: <%= @event_count %>
+
+  <br/><br/>
+
+  Duplicate events:
+  <ul>
+    <%= for dup_event_group <- @duplicate_events do %>
+        <% {event_date, start_time, dup_events} = dup_event_group %>
+        <li><%= event_date %> <%= start_time %>
+          <ul>
+        <%= for dup_event <- dup_events do %>
+            <% [event_id, event_title, event_slug, created_by_user_username] = dup_event %>
+            <li><%= event_id %> <%= link event_title, to: Routes.event_path(@conn, :show, event_slug) %> by <%= link created_by_user_username, to: Routes.profile_path(@conn, :show, created_by_user_username)  %></li>
+            <% end %>
+          </ul>
+          </li>
+        <% end %>
+        
+  </ul>
+
   
   <br/><br/>
   <%= render MacsWeb.CalendarView, "_calendar_tags.html", conn: @conn, tags: @tags, tags_filter: @tags_filter %>

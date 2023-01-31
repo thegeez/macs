@@ -1,8 +1,11 @@
 defmodule MacsWeb.Router do
   use MacsWeb, :router
 
-  import MacsWeb.UserAuth
-
+  import MacsWeb.UserAuth, only: [fetch_current_user: 2,
+                                  redirect_if_user_is_authenticated: 2,
+                                  require_authenticated_user: 2,
+                                  require_master_user: 2,
+                                  api_require_authenticated_user: 2]
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
