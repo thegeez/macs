@@ -10,12 +10,13 @@
   <%= label f, :username %>
   <%= text_input f, :username, required: true %>
   <%= error_tag f, :username %>
-  <span class="form-hint">use only lowercase letters or numbers</span>
+  <span class="form-hint">use only lowercase letters or numbers and at least 7 characters</span>
 
   <%= label f, :email %>
   <%= email_input f, :email, required: true %>
   <%= error_tag f, :email %>
-
+  <span class="form-hint">required to confirm your account</span>
+  
   <%= label f, :password %>
   <%= password_input f, :password, required: true %>
   <%= error_tag f, :password %>
