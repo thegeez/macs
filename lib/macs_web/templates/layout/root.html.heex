@@ -51,8 +51,11 @@
 
     <footer>
       <section class="container">
-        <a href="/">SpotlightBoard.com</a><br/>
+        <a href="/">SpotlightBoard.com</a>
+        <br/>
         <a href="mailto://hello@spotlightboard.com" style="font-weight: normal">hello@spotlightboard.com</a>
+        <br/>
+        <a href={ Routes.page_path(@conn, :index) <> "#newsletter_signup" } style="font-weight: normal">Join the weekly newsletter</a>
       </section>
       
     </footer>

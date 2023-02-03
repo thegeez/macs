@@ -183,6 +183,12 @@ defmodule MacsWeb.Router do
     post "/create/:report_object_type/:report_object_id", ReportController, :create_report
   end
 
+  scope "/newsletter", MacsWeb do
+    pipe_through [:browser]
+
+    post "/signup", NewsletterController, :signup
+  end
+  
   scope "/admin", MacsWeb do
     pipe_through [:browser, :require_master_user]
 
@@ -199,6 +205,9 @@ defmodule MacsWeb.Router do
     post "/reports/:report_id/unblock-user", AdminController, :unblock_user
     post "/reports/:report_id/hide-event-mark-handled", AdminController, :hide_event_mark_handled
     post "/reports/:report_id/unhide-event", AdminController, :unhide_event
+
+
+    get "/flyer", AdminController, :flyer
   end
 
   scope "/api", MacsWeb do

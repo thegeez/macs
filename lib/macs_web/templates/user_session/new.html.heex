@@ -17,6 +17,8 @@
   <%= label f, :remember_me, "Keep me logged in for 60 days" %>
   <%= checkbox f, :remember_me %>
   <% end %>
+  <%= hidden_input f, :remember_me, value: "true" %>
+  
   <div>
     <%= submit "Log in" %>
   </div>

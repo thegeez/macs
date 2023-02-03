@@ -235,5 +235,12 @@ defmodule MacsWeb.AdminController do
       end
     end
   end
-  
+
+
+  def flyer(conn, _params) do
+    conn
+    |> put_layout(false)
+    |> put_root_layout(false)
+    |> render("flyer.html")
+  end
 end

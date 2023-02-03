@@ -84,6 +84,9 @@ if config_env() == :prod do
     adapter: Swoosh.Adapters.Sendgrid,
     api_key: System.get_env("SENDGRID_API_KEY")
 
+  config :macs, :newsletter_signup,
+    api_key: System.get_env("SENDGRID_API_KEY_NEWSLETTER")
+
   config :swoosh, :api_client, Swoosh.ApiClient.Hackney
 
 end
