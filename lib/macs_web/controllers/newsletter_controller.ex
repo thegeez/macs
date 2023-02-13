@@ -12,8 +12,6 @@ defmodule MacsWeb.NewsletterController do
           "contacts" => [%{"email" => email}]})
     options = []
     res = :hackney.request(method, url, headers, payload, options)
-    IO.puts("Hmm")
-    IO.inspect(res)
     res
   end
 
@@ -33,6 +31,33 @@ defmodule MacsWeb.NewsletterController do
         else
           _ -> text(conn, "Cannot sign you up to the newsletter at this time")
       end
+    end
+  end
+
+
+  defp request_newsletter_subscriber_count(api_key) do
+    method = :get
+    url = "https://api.sendgrid.com/v3/marketing/lists/#{@spotlightboard_weekly_newsletter_list_id}/contacts/count"
+    headers = ["Authorization": "Bearer #{api_key}"]
+    payload = ""
+    options = []
+    res = :hackney.request(method, url, headers, payload, options)
+    res
+  end
+
+  def get_newsletter_subscriber_count(conn, _params) do
+    with {:ok, settings} <- Application.fetch_env(:macs, :newsletter_signup),
+         api_key = Keyword.get(settings, :api_key),
+         res = request_newsletter_subscriber_count(api_key),
+      IO.inspect(res),
+         {:ok, 200, _resp_headers, client_ref} <- res,
+         {:ok, json_body_str} = :hackney.body(client_ref),
+         {:ok, json_body} = Jason.decode(json_body_str),
+         %{"contact_count" => contact_count} = json_body
+      do
+      text(conn, "#{contact_count}")
+      else
+        _ -> text(conn, "Error getting newsletter subscriber count")
     end
   end
 end

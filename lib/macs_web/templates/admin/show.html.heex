@@ -3,7 +3,15 @@
 
   <div>Reports: <a href={ Routes.admin_path(@conn, :show_reports) }>reports</a>, unhandled report count: <%= @reports_unhandled_count %></div>
   <br/>
+  Newsletter signups: <span id="newsletter_subscriber_count"></span>
+  <%= newsletter_subscriber_count_target = Routes.admin_path(@conn, :newsletter_subscriber_count)
+      form_for @conn, newsletter_subscriber_count_target, [as: :newsletter_subscriber_count, id: "newsletter_subscriber_count_button_form", data: ["hx-post": newsletter_subscriber_count_target, "hx-target": "#newsletter_subscriber_count", "hx-swap": "innerHTML"]], fn f -> %>
+  <%= submit "Get count", style: "width: 190px;" %>
+  <% end %>
+  <br/>
+  
 
+  
   User accounts: All: <%= @user_counts.all %> Confirmed: <%= @user_counts.confirmed %>
   <br/>
   Last 5 registered accounts: <%= for username <- @last_registered_usernames do %>

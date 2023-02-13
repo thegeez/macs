@@ -96,63 +96,53 @@
 
   #banner_img {
       position: relative;
-      top: 940px;
-      left: 120px;
+      /* top: 940px; */
+      top: 800px;
+      left: 650px;
+      /* left: 120px; */
       opacity: 1.8;
   }
 
-  /* monday */
-  #event_block_55 {
+  /* wed */
+  #event_block_43 {
       position: absolute;
-      left: 550px;
+      left: 30px;
       top: 30px;
   }
-  /* wed */
-  #event_block_41 {
+  /* thu */
+  #event_block_38 {
       position: absolute;
-      left: 30px;
+      left: 550px;
       top: 90px;
   }
-  /* thu */
-  #event_block_37 {
-      position: absolute;
-      left: 550px;
-      top: 220px;
-  }
   /* fri */
-  #event_block_27 {
+  #event_block_28 {
       position: absolute;
       left: 30px;
-      top: 320px;
+      top: 280px;
   }
   /* sat */
-  #event_block_42 {
+  #event_block_44 {
       position: absolute;
       left: 550px;
-      top: 400px;
+      top: 320px;
   }
-  #event_block_20 {
+  /* sun */
+  #event_block_31 {
       position: absolute;
       left: 30px;
-      top: 560px;
+      top: 520px;
   }
-  /* sun first */
-  #event_block_30 {
-      position: absolute;
-      left: 550px;
-      top: 640px;
-  }
-
-  #event_block_12 {
+  #event_block_13 {
       position: absolute;
       left: 30px;
-      top: 760px;
+      top: 700px;
   }
 
-  #event_block_1 {
+  #event_block_58 {
       position: absolute;
-      left: 550px;
-      top: 840px;
+      left: 30px;
+      top: 880px;
   }
 
 </style>
@@ -161,163 +151,50 @@
 <img src={ Routes.static_path(@conn, "/images/spotlightboard.png") } id="banner_img"/>
 
 
-  
 
 
-  
 
-  
-  
+<div class="event_block" id="event_block_43">
 
-<div class="event_block" id="event_block_55">
-
-  <a name="02-06"></a>
+  <a name="02-15"></a>
 
 
-<div class="ce_bar" id="ce_bar_55">
+<div class="ce_bar" id="ce_bar_43">
 
 </div>
-<a href="/e/20230206_improv_comedy_jam" class="event_when_small_link">
+<a href="/e/20230215_that_comedy_thing_at_vice_versa" class="event_when_small_link">
   <div class="event_when_small">
-    <div class="page_icon">6</div>
+    <div class="page_icon">15</div>
     <div class="date_str">
-Monday
-6 Feb
+Wednesday
+15 Feb
 20:00
     </div>
   </div>
 </a>
   <div class="event_top">
-<a href="/e/20230206_improv_comedy_jam">
+<a href="/e/20230215_that_comedy_thing_at_vice_versa">
   <div class="event_when">
-Monday
+Wednesday
   <br>
-6 Feb
+15 Feb
   <br>
 20:00
   </div>
 </a>
     <div class="event_main">
       <div class="event_title header">
-<a href="/e/20230206_improv_comedy_jam">Improv Comedy Jam</a>
-
-      </div>
-      <div class="event_description" id="event_description_55" hx-disable="">
-
-            <div class="event_cta_small">
-<a class="button event_cta_button" href="https://www.strangerthings.nl/amsterdam/shows" rel="no-follow" target="_blank">Website</a>
-            </div>
-
-<p>
-  <span>
-The free improv jam by Stranger Things Have Happened  </span>
-</p>
-
-      </div>
-    </div>
-
-    <div class="event_cta">
-<a class="button event_cta_button" href="https://www.strangerthings.nl/amsterdam/shows" rel="no-follow" target="_blank">Website</a>
-    </div>
-
-  </div>
-
-<div class="tags_row" hx-boost="true">
-  <div class="tags">
-
-        <a href="/t/all/improv?csd=2023-02-06">
-      <div class="tag">improv</div>
-      </a>
-
-        <a href="/t/all/show?csd=2023-02-06">
-      <div class="tag">show</div>
-      </a>
-
-        <a href="/t/all/strangerthings?csd=2023-02-06">
-      <div class="tag">strangerthings</div>
-      </a>
-
-  </div>
-</div>
-
-<div class="event_attendees" id="event_attendees_55">
-
-<div class="counts">
-  <a href="#" hx-get="/e/20230206_improv_comedy_jam/attendees" hx-target="body" hx-swap="beforeend">
-
-
-
-
-  </a>
-</div>
-
-<select data-hx-post="/e/20230206_improv_comedy_jam/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_55" data-hx-select="#event_attendees_55" data-hx-select-oob="#ce_bar_55" id="ce_attend_select_55" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
-
-</div>
-  <div style="clear: both" class="event_bottom">
-    <div style="float:right">
-        Event added by <a href="/u/calendar">calendar</a>
-
-        - <a href="/e/20230206_improv_comedy_jam/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230206_improv_comedy_jam">Copy event</a>
-
-    </div>
-    <div id="event_comment_bar_55">
-<div>
-
-  <div id="inline_comments_wrap" class="post_tree_113">
-    <a href="" data-post_tree_location_id="post_tree_113" onclick="hx_hide_comments()" id="comment_toggle_post_tree_113_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_113" data-hx-indicator="div#inline_comments_wrap.post_tree_113" data-hx-get="/postings/post_tree/113" href="/postings/post_tree/113" id="comment_toggle_post_tree_113" onclick="hx_show_comments()">Show 0 comments</a>
-
-    <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_113"></div>
-  </div>
-</div>
-    </div>
-  </div>
-</div>
-
-<div class="event_block" id="event_block_41">
-
-  <a name="02-08"></a>
-
-
-<div class="ce_bar" id="ce_bar_41">
-
-</div>
-<a href="/e/20230208_that_comedy_thing_at_vice_versa" class="event_when_small_link">
-  <div class="event_when_small">
-    <div class="page_icon">8</div>
-    <div class="date_str">
-Wednesday
-8 Feb
-20:00
-    </div>
-  </div>
-</a>
-  <div class="event_top">
-<a href="/e/20230208_that_comedy_thing_at_vice_versa">
-  <div class="event_when">
-Wednesday
-  <br>
-8 Feb
-  <br>
-20:00
-  </div>
-</a>
-    <div class="event_main">
-      <div class="event_title header">
-<a href="/e/20230208_that_comedy_thing_at_vice_versa">That Comedy Thing at<br/>Vice Versa</a>
+<a href="/e/20230215_that_comedy_thing_at_vice_versa">That Comedy Thing<br/> at Vice Versa</a>
 
 <div class="report">
   <a href="#">!</a>
   <div class="button_form">
-<button data-confirm="Are you sure?" data-csrf="IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE" data-method="post" data-to="/report/create/event/41?return_to=%2F%3Fcsd%3D2023-02-06">Report</button>
+<button data-confirm="Are you sure?" data-csrf="S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X" data-method="post" data-to="/report/create/event/43?return_to=%2Fu%2Fcalendar">Report</button>
   </div>
 </div>
 
       </div>
-      <div class="event_description" id="event_description_41" hx-disable="">
+      <div class="event_description" id="event_description_43" hx-disable="">
 
             <div class="event_cta_small">
 <a class="button event_cta_button" href="https://www.thatcomedything.com/" rel="no-follow" target="_blank">Website</a>
@@ -340,25 +217,25 @@ The standup show by That Comedy Thing  </span>
 <div class="tags_row" hx-boost="true">
   <div class="tags">
 
-        <a href="/t/all/standup?csd=2023-02-06">
-      <div class="tag">standup</div>
+        <a href="/u/calendar/t/all/tct">
+      <div class="tag">tct</div>
       </a>
 
-        <a href="/t/all/show?csd=2023-02-06">
+        <a href="/u/calendar/t/all/show">
       <div class="tag">show</div>
       </a>
 
-        <a href="/t/all/tct?csd=2023-02-06">
-      <div class="tag">tct</div>
+        <a href="/u/calendar/t/all/standup">
+      <div class="tag">standup</div>
       </a>
 
   </div>
 </div>
 
-<div class="event_attendees" id="event_attendees_41">
+<div class="event_attendees" id="event_attendees_43">
 
 <div class="counts">
-  <a href="#" hx-get="/e/20230208_that_comedy_thing_at_vice_versa/attendees" hx-target="body" hx-swap="beforeend">
+  <a href="#" hx-get="/e/20230215_that_comedy_thing_at_vice_versa/attendees" hx-target="body" hx-swap="beforeend">
 
 
 
@@ -366,73 +243,73 @@ The standup show by That Comedy Thing  </span>
   </a>
 </div>
 
-<select data-hx-post="/e/20230208_that_comedy_thing_at_vice_versa/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_41" data-hx-select="#event_attendees_41" data-hx-select-oob="#ce_bar_41" id="ce_attend_select_41" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
+<select data-hx-post="/e/20230215_that_comedy_thing_at_vice_versa/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X&quot;}" data-hx-target="#event_attendees_43" data-hx-select="#event_attendees_43" data-hx-select-oob="#ce_bar_43" id="ce_attend_select_43" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
 
 </div>
   <div style="clear: both" class="event_bottom">
     <div style="float:right">
         Event added by <a href="/u/calendar">calendar</a>
 
-        - <a href="/e/20230208_that_comedy_thing_at_vice_versa/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230208_that_comedy_thing_at_vice_versa">Copy event</a>
+        - <a href="/e/20230215_that_comedy_thing_at_vice_versa/edit">Edit event</a>
+        - <a href="/e/new-event-from/20230215_that_comedy_thing_at_vice_versa">Copy event</a>
 
     </div>
-    <div id="event_comment_bar_41">
+    <div id="event_comment_bar_43">
 <div>
 
-  <div id="inline_comments_wrap" class="post_tree_84">
-    <a href="" data-post_tree_location_id="post_tree_84" onclick="hx_hide_comments()" id="comment_toggle_post_tree_84_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_84" data-hx-indicator="div#inline_comments_wrap.post_tree_84" data-hx-get="/postings/post_tree/84" href="/postings/post_tree/84" id="comment_toggle_post_tree_84" onclick="hx_show_comments()">Show 0 comments</a>
+  <div id="inline_comments_wrap" class="post_tree_88">
+    <a href="" data-post_tree_location_id="post_tree_88" onclick="hx_hide_comments()" id="comment_toggle_post_tree_88_hide" class="comments_toggle link_hide">Hide 0 comments</a>
+<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_88" data-hx-indicator="div#inline_comments_wrap.post_tree_88" data-hx-get="/postings/post_tree/88" href="/postings/post_tree/88" id="comment_toggle_post_tree_88" onclick="hx_show_comments()">Show 0 comments</a>
 
     <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_84"></div>
+    <div id="post_tree_holder" class="post_tree_88"></div>
   </div>
 </div>
     </div>
   </div>
 </div>
 
-<div class="event_block" id="event_block_37">
+<div class="event_block" id="event_block_38">
 
-  <a name="02-09"></a>
+  <a name="02-16"></a>
 
 
-<div class="ce_bar" id="ce_bar_37">
+<div class="ce_bar" id="ce_bar_38">
 
 </div>
-<a href="/e/20230209_winning_winter" class="event_when_small_link">
+<a href="/e/20230216_fun_and_frosty" class="event_when_small_link">
   <div class="event_when_small">
-    <div class="page_icon">9</div>
+    <div class="page_icon">16</div>
     <div class="date_str">
 Thursday
-9 Feb
+16 Feb
 20:00
     </div>
   </div>
 </a>
   <div class="event_top">
-<a href="/e/20230209_winning_winter">
+<a href="/e/20230216_fun_and_frosty">
   <div class="event_when">
 Thursday
   <br>
-9 Feb
+16 Feb
   <br>
 20:00
   </div>
 </a>
     <div class="event_main">
       <div class="event_title header">
-<a href="/e/20230209_winning_winter">Winning Winter</a>
+<a href="/e/20230216_fun_and_frosty">Fun and frosty show<br/>at Tag Out Theatre</a>
 
 <div class="report">
   <a href="#">!</a>
   <div class="button_form">
-<button data-confirm="Are you sure?" data-csrf="IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE" data-method="post" data-to="/report/create/event/37?return_to=%2F%3Fcsd%3D2023-02-06">Report</button>
+<button data-confirm="Are you sure?" data-csrf="S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X" data-method="post" data-to="/report/create/event/38?return_to=%2Fu%2Fcalendar">Report</button>
   </div>
 </div>
 
       </div>
-      <div class="event_description" id="event_description_37" hx-disable="">
+      <div class="event_description" id="event_description_38" hx-disable="">
 
             <div class="event_cta_small">
 <a class="button event_cta_button" href="https://www.tagouttheatre.com/shows" rel="no-follow" target="_blank">Website</a>
@@ -455,25 +332,25 @@ Different improv teams from Amsterdam share the stage  </span>
 <div class="tags_row" hx-boost="true">
   <div class="tags">
 
-        <a href="/t/all/improv?csd=2023-02-06">
-      <div class="tag">improv</div>
+        <a href="/u/calendar/t/all/tagout">
+      <div class="tag">tagout</div>
       </a>
 
-        <a href="/t/all/show?csd=2023-02-06">
+        <a href="/u/calendar/t/all/show">
       <div class="tag">show</div>
       </a>
 
-        <a href="/t/all/tagout?csd=2023-02-06">
-      <div class="tag">tagout</div>
+        <a href="/u/calendar/t/all/improv">
+      <div class="tag">improv</div>
       </a>
 
   </div>
 </div>
 
-<div class="event_attendees" id="event_attendees_37">
+<div class="event_attendees" id="event_attendees_38">
 
 <div class="counts">
-  <a href="#" hx-get="/e/20230209_winning_winter/attendees" hx-target="body" hx-swap="beforeend">
+  <a href="#" hx-get="/e/20230216_fun_and_frosty/attendees" hx-target="body" hx-swap="beforeend">
 
 
 
@@ -481,73 +358,73 @@ Different improv teams from Amsterdam share the stage  </span>
   </a>
 </div>
 
-<select data-hx-post="/e/20230209_winning_winter/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_37" data-hx-select="#event_attendees_37" data-hx-select-oob="#ce_bar_37" id="ce_attend_select_37" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
+<select data-hx-post="/e/20230216_fun_and_frosty/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X&quot;}" data-hx-target="#event_attendees_38" data-hx-select="#event_attendees_38" data-hx-select-oob="#ce_bar_38" id="ce_attend_select_38" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
 
 </div>
   <div style="clear: both" class="event_bottom">
     <div style="float:right">
         Event added by <a href="/u/calendar">calendar</a>
 
-        - <a href="/e/20230209_winning_winter/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230209_winning_winter">Copy event</a>
+        - <a href="/e/20230216_fun_and_frosty/edit">Edit event</a>
+        - <a href="/e/new-event-from/20230216_fun_and_frosty">Copy event</a>
 
     </div>
-    <div id="event_comment_bar_37">
+    <div id="event_comment_bar_38">
 <div>
 
-  <div id="inline_comments_wrap" class="post_tree_76">
-    <a href="" data-post_tree_location_id="post_tree_76" onclick="hx_hide_comments()" id="comment_toggle_post_tree_76_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_76" data-hx-indicator="div#inline_comments_wrap.post_tree_76" data-hx-get="/postings/post_tree/76" href="/postings/post_tree/76" id="comment_toggle_post_tree_76" onclick="hx_show_comments()">Show 0 comments</a>
+  <div id="inline_comments_wrap" class="post_tree_78">
+    <a href="" data-post_tree_location_id="post_tree_78" onclick="hx_hide_comments()" id="comment_toggle_post_tree_78_hide" class="comments_toggle link_hide">Hide 0 comments</a>
+<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_78" data-hx-indicator="div#inline_comments_wrap.post_tree_78" data-hx-get="/postings/post_tree/78" href="/postings/post_tree/78" id="comment_toggle_post_tree_78" onclick="hx_show_comments()">Show 0 comments</a>
 
     <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_76"></div>
+    <div id="post_tree_holder" class="post_tree_78"></div>
   </div>
 </div>
     </div>
   </div>
 </div>
 
-<div class="event_block" id="event_block_27">
+<div class="event_block" id="event_block_28">
 
-  <a name="02-10"></a>
+  <a name="02-17"></a>
 
 
-<div class="ce_bar" id="ce_bar_27">
+<div class="ce_bar" id="ce_bar_28">
 
 </div>
-<a href="/e/20230210_basics_grad_show__meet_the_cast" class="event_when_small_link">
+<a href="/e/20230217_more_basics_grad_show__musical_armando" class="event_when_small_link">
   <div class="event_when_small">
-    <div class="page_icon">10</div>
+    <div class="page_icon">17</div>
     <div class="date_str">
 Friday
-10 Feb
+17 Feb
 20:00
     </div>
   </div>
 </a>
   <div class="event_top">
-<a href="/e/20230210_basics_grad_show__meet_the_cast">
+<a href="/e/20230217_more_basics_grad_show__musical_armando">
   <div class="event_when">
 Friday
   <br>
-10 Feb
+17 Feb
   <br>
 20:00
   </div>
 </a>
     <div class="event_main">
       <div class="event_title header">
-<a href="/e/20230210_basics_grad_show__meet_the_cast">Basics Grad Show &amp;<br/> Meet the Cast</a>
+<a href="/e/20230217_more_basics_grad_show__musical_armando">Musical Armando</a>
 
 <div class="report">
   <a href="#">!</a>
   <div class="button_form">
-<button data-confirm="Are you sure?" data-csrf="IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE" data-method="post" data-to="/report/create/event/27?return_to=%2F%3Fcsd%3D2023-02-06">Report</button>
+<button data-confirm="Are you sure?" data-csrf="S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X" data-method="post" data-to="/report/create/event/28?return_to=%2Fu%2Fcalendar">Report</button>
   </div>
 </div>
 
       </div>
-      <div class="event_description" id="event_description_27" hx-disable="">
+      <div class="event_description" id="event_description_28" hx-disable="">
 
             <div class="event_cta_small">
 <a class="button event_cta_button" href="https://www.easylaughs.nl" rel="no-follow" target="_blank">Website</a>
@@ -555,11 +432,7 @@ Friday
 
 <p>
   <span>
-Graduation show and a show by the main cast  </span>
-</p>
-<p>
-  <span>
-This show is at Plein Theater  </span>
+A graduation show for the students, followed by a Musical Armando by the main cast  </span>
 </p>
 
       </div>
@@ -574,25 +447,25 @@ This show is at Plein Theater  </span>
 <div class="tags_row" hx-boost="true">
   <div class="tags">
 
-        <a href="/t/all/improv?csd=2023-02-06">
-      <div class="tag">improv</div>
+        <a href="/u/calendar/t/all/easylaughs">
+      <div class="tag">easylaughs</div>
       </a>
 
-        <a href="/t/all/show?csd=2023-02-06">
+        <a href="/u/calendar/t/all/show">
       <div class="tag">show</div>
       </a>
 
-        <a href="/t/all/easylaughs?csd=2023-02-06">
-      <div class="tag">easylaughs</div>
+        <a href="/u/calendar/t/all/improv">
+      <div class="tag">improv</div>
       </a>
 
   </div>
 </div>
 
-<div class="event_attendees" id="event_attendees_27">
+<div class="event_attendees" id="event_attendees_28">
 
 <div class="counts">
-  <a href="#" hx-get="/e/20230210_basics_grad_show__meet_the_cast/attendees" hx-target="body" hx-swap="beforeend">
+  <a href="#" hx-get="/e/20230217_more_basics_grad_show__musical_armando/attendees" hx-target="body" hx-swap="beforeend">
 
 
 
@@ -600,73 +473,73 @@ This show is at Plein Theater  </span>
   </a>
 </div>
 
-<select data-hx-post="/e/20230210_basics_grad_show__meet_the_cast/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_27" data-hx-select="#event_attendees_27" data-hx-select-oob="#ce_bar_27" id="ce_attend_select_27" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
+<select data-hx-post="/e/20230217_more_basics_grad_show__musical_armando/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X&quot;}" data-hx-target="#event_attendees_28" data-hx-select="#event_attendees_28" data-hx-select-oob="#ce_bar_28" id="ce_attend_select_28" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
 
 </div>
   <div style="clear: both" class="event_bottom">
     <div style="float:right">
         Event added by <a href="/u/calendar">calendar</a>
 
-        - <a href="/e/20230210_basics_grad_show__meet_the_cast/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230210_basics_grad_show__meet_the_cast">Copy event</a>
+        - <a href="/e/20230217_more_basics_grad_show__musical_armando/edit">Edit event</a>
+        - <a href="/e/new-event-from/20230217_more_basics_grad_show__musical_armando">Copy event</a>
 
     </div>
-    <div id="event_comment_bar_27">
+    <div id="event_comment_bar_28">
 <div>
 
-  <div id="inline_comments_wrap" class="post_tree_56">
-    <a href="" data-post_tree_location_id="post_tree_56" onclick="hx_hide_comments()" id="comment_toggle_post_tree_56_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_56" data-hx-indicator="div#inline_comments_wrap.post_tree_56" data-hx-get="/postings/post_tree/56" href="/postings/post_tree/56" id="comment_toggle_post_tree_56" onclick="hx_show_comments()">Show 0 comments</a>
+  <div id="inline_comments_wrap" class="post_tree_58">
+    <a href="" data-post_tree_location_id="post_tree_58" onclick="hx_hide_comments()" id="comment_toggle_post_tree_58_hide" class="comments_toggle link_hide">Hide 0 comments</a>
+<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_58" data-hx-indicator="div#inline_comments_wrap.post_tree_58" data-hx-get="/postings/post_tree/58" href="/postings/post_tree/58" id="comment_toggle_post_tree_58" onclick="hx_show_comments()">Show 0 comments</a>
 
     <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_56"></div>
+    <div id="post_tree_holder" class="post_tree_58"></div>
   </div>
 </div>
     </div>
   </div>
 </div>
 
-<div class="event_block" id="event_block_42">
+<div class="event_block" id="event_block_44">
 
-  <a name="02-11"></a>
+  <a name="02-18"></a>
 
 
-<div class="ce_bar" id="ce_bar_42">
+<div class="ce_bar" id="ce_bar_44">
 
 </div>
-<a href="/e/20230211_that_comedy_thing_at_vice_versa" class="event_when_small_link">
+<a href="/e/20230218_that_comedy_thing_at_vice_versa" class="event_when_small_link">
   <div class="event_when_small">
-    <div class="page_icon">11</div>
+    <div class="page_icon">18</div>
     <div class="date_str">
 Saturday
-11 Feb
+18 Feb
 20:00
     </div>
   </div>
 </a>
   <div class="event_top">
-<a href="/e/20230211_that_comedy_thing_at_vice_versa">
+<a href="/e/20230218_that_comedy_thing_at_vice_versa">
   <div class="event_when">
 Saturday
   <br>
-11 Feb
+18 Feb
   <br>
 20:00
   </div>
 </a>
     <div class="event_main">
       <div class="event_title header">
-<a href="/e/20230211_that_comedy_thing_at_vice_versa">That Comedy Thing at<br/> Vice Versa</a>
+<a href="/e/20230218_that_comedy_thing_at_vice_versa">That Comedy Thing<br/> at Vice Versa</a>
 
 <div class="report">
   <a href="#">!</a>
   <div class="button_form">
-<button data-confirm="Are you sure?" data-csrf="IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE" data-method="post" data-to="/report/create/event/42?return_to=%2F%3Fcsd%3D2023-02-06">Report</button>
+<button data-confirm="Are you sure?" data-csrf="S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X" data-method="post" data-to="/report/create/event/44?return_to=%2Fu%2Fcalendar">Report</button>
   </div>
 </div>
 
       </div>
-      <div class="event_description" id="event_description_42" hx-disable="">
+      <div class="event_description" id="event_description_44" hx-disable="">
 
             <div class="event_cta_small">
 <a class="button event_cta_button" href="https://www.thatcomedything.com/" rel="no-follow" target="_blank">Website</a>
@@ -689,138 +562,25 @@ The standup show by That Comedy Thing  </span>
 <div class="tags_row" hx-boost="true">
   <div class="tags">
 
-        <a href="/t/all/standup?csd=2023-02-06">
-      <div class="tag">standup</div>
-      </a>
-
-        <a href="/t/all/show?csd=2023-02-06">
-      <div class="tag">show</div>
-      </a>
-
-        <a href="/t/all/tct?csd=2023-02-06">
+        <a href="/u/calendar/t/all/tct">
       <div class="tag">tct</div>
       </a>
 
-  </div>
-</div>
-
-<div class="event_attendees" id="event_attendees_42">
-
-<div class="counts">
-  <a href="#" hx-get="/e/20230211_that_comedy_thing_at_vice_versa/attendees" hx-target="body" hx-swap="beforeend">
-
-
-
-
-  </a>
-</div>
-
-<select data-hx-post="/e/20230211_that_comedy_thing_at_vice_versa/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_42" data-hx-select="#event_attendees_42" data-hx-select-oob="#ce_bar_42" id="ce_attend_select_42" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
-
-</div>
-  <div style="clear: both" class="event_bottom">
-    <div style="float:right">
-        Event added by <a href="/u/calendar">calendar</a>
-
-        - <a href="/e/20230211_that_comedy_thing_at_vice_versa/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230211_that_comedy_thing_at_vice_versa">Copy event</a>
-
-    </div>
-    <div id="event_comment_bar_42">
-<div>
-
-  <div id="inline_comments_wrap" class="post_tree_86">
-    <a href="" data-post_tree_location_id="post_tree_86" onclick="hx_hide_comments()" id="comment_toggle_post_tree_86_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_86" data-hx-indicator="div#inline_comments_wrap.post_tree_86" data-hx-get="/postings/post_tree/86" href="/postings/post_tree/86" id="comment_toggle_post_tree_86" onclick="hx_show_comments()">Show 0 comments</a>
-
-    <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_86"></div>
-  </div>
-</div>
-    </div>
-  </div>
-</div>
-
-<div class="event_block" id="event_block_20">
-
-
-<div class="ce_bar" id="ce_bar_20">
-
-</div>
-<a href="/e/20230211_shot_of_improv" class="event_when_small_link">
-  <div class="event_when_small">
-    <div class="page_icon">11</div>
-    <div class="date_str">
-Saturday
-11 Feb
-22:00
-    </div>
-  </div>
-</a>
-  <div class="event_top">
-<a href="/e/20230211_shot_of_improv">
-  <div class="event_when">
-Saturday
-  <br>
-11 Feb
-  <br>
-22:00
-  </div>
-</a>
-    <div class="event_main">
-      <div class="event_title header">
-<a href="/e/20230211_shot_of_improv">Shot of Improv</a>
-
-<div class="report">
-  <a href="#">!</a>
-  <div class="button_form">
-<button data-confirm="Are you sure?" data-csrf="IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE" data-method="post" data-to="/report/create/event/20?return_to=%2F%3Fcsd%3D2023-02-06">Report</button>
-  </div>
-</div>
-
-      </div>
-      <div class="event_description" id="event_description_20" hx-disable="">
-
-            <div class="event_cta_small">
-<a class="button event_cta_button" href="https://boomchicago.nl/shows/shot-of-improv/" rel="no-follow" target="_blank">Website</a>
-            </div>
-
-<p>
-  <span>
-The late night improv comedy show. Fun improv games with free shots for the best suggestions. It's an improv party.  </span>
-</p>
-
-      </div>
-    </div>
-
-    <div class="event_cta">
-<a class="button event_cta_button" href="https://boomchicago.nl/shows/shot-of-improv/" rel="no-follow" target="_blank">Website</a>
-    </div>
-
-  </div>
-
-<div class="tags_row" hx-boost="true">
-  <div class="tags">
-
-        <a href="/t/all/improv?csd=2023-02-06">
-      <div class="tag">improv</div>
-      </a>
-
-        <a href="/t/all/show?csd=2023-02-06">
+        <a href="/u/calendar/t/all/show">
       <div class="tag">show</div>
       </a>
 
-        <a href="/t/all/boomchicago?csd=2023-02-06">
-      <div class="tag">boomchicago</div>
+        <a href="/u/calendar/t/all/standup">
+      <div class="tag">standup</div>
       </a>
 
   </div>
 </div>
 
-<div class="event_attendees" id="event_attendees_20">
+<div class="event_attendees" id="event_attendees_44">
 
 <div class="counts">
-  <a href="#" hx-get="/e/20230211_shot_of_improv/attendees" hx-target="body" hx-swap="beforeend">
+  <a href="#" hx-get="/e/20230218_that_comedy_thing_at_vice_versa/attendees" hx-target="body" hx-swap="beforeend">
 
 
 
@@ -828,73 +588,73 @@ The late night improv comedy show. Fun improv games with free shots for the best
   </a>
 </div>
 
-<select data-hx-post="/e/20230211_shot_of_improv/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_20" data-hx-select="#event_attendees_20" data-hx-select-oob="#ce_bar_20" id="ce_attend_select_20" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
+<select data-hx-post="/e/20230218_that_comedy_thing_at_vice_versa/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X&quot;}" data-hx-target="#event_attendees_44" data-hx-select="#event_attendees_44" data-hx-select-oob="#ce_bar_44" id="ce_attend_select_44" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
 
 </div>
   <div style="clear: both" class="event_bottom">
     <div style="float:right">
         Event added by <a href="/u/calendar">calendar</a>
 
-        - <a href="/e/20230211_shot_of_improv/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230211_shot_of_improv">Copy event</a>
+        - <a href="/e/20230218_that_comedy_thing_at_vice_versa/edit">Edit event</a>
+        - <a href="/e/new-event-from/20230218_that_comedy_thing_at_vice_versa">Copy event</a>
 
     </div>
-    <div id="event_comment_bar_20">
+    <div id="event_comment_bar_44">
 <div>
 
-  <div id="inline_comments_wrap" class="post_tree_42">
-    <a href="" data-post_tree_location_id="post_tree_42" onclick="hx_hide_comments()" id="comment_toggle_post_tree_42_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_42" data-hx-indicator="div#inline_comments_wrap.post_tree_42" data-hx-get="/postings/post_tree/42" href="/postings/post_tree/42" id="comment_toggle_post_tree_42" onclick="hx_show_comments()">Show 0 comments</a>
+  <div id="inline_comments_wrap" class="post_tree_90">
+    <a href="" data-post_tree_location_id="post_tree_90" onclick="hx_hide_comments()" id="comment_toggle_post_tree_90_hide" class="comments_toggle link_hide">Hide 0 comments</a>
+<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_90" data-hx-indicator="div#inline_comments_wrap.post_tree_90" data-hx-get="/postings/post_tree/90" href="/postings/post_tree/90" id="comment_toggle_post_tree_90" onclick="hx_show_comments()">Show 0 comments</a>
 
     <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_42"></div>
+    <div id="post_tree_holder" class="post_tree_90"></div>
   </div>
 </div>
     </div>
   </div>
 </div>
 
-<div class="event_block" id="event_block_30">
+<div class="event_block" id="event_block_31">
 
-  <a name="02-12"></a>
+  <a name="02-19"></a>
 
 
-<div class="ce_bar" id="ce_bar_30">
+<div class="ce_bar" id="ce_bar_31">
 
 </div>
-<a href="/e/20230212_improv_workshop" class="event_when_small_link">
+<a href="/e/20230219_improv_workshop" class="event_when_small_link">
   <div class="event_when_small">
-    <div class="page_icon">12</div>
+    <div class="page_icon">19</div>
     <div class="date_str">
 Sunday
-12 Feb
+19 Feb
 12:00
     </div>
   </div>
 </a>
   <div class="event_top">
-<a href="/e/20230212_improv_workshop">
+<a href="/e/20230219_improv_workshop">
   <div class="event_when">
 Sunday
   <br>
-12 Feb
+19 Feb
   <br>
 12:00
   </div>
 </a>
     <div class="event_main">
       <div class="event_title header">
-<a href="/e/20230212_improv_workshop">Improv workshop</a>
+<a href="/e/20230219_improv_workshop">Improv workshop</a>
 
 <div class="report">
   <a href="#">!</a>
   <div class="button_form">
-<button data-confirm="Are you sure?" data-csrf="IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE" data-method="post" data-to="/report/create/event/30?return_to=%2F%3Fcsd%3D2023-02-06">Report</button>
+<button data-confirm="Are you sure?" data-csrf="S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X" data-method="post" data-to="/report/create/event/31?return_to=%2Fu%2Fcalendar">Report</button>
   </div>
 </div>
 
       </div>
-      <div class="event_description" id="event_description_30" hx-disable="">
+      <div class="event_description" id="event_description_31" hx-disable="">
 
             <div class="event_cta_small">
 <a class="button event_cta_button" href="https://www.easylaughs.nl/workshops" rel="no-follow" target="_blank">Website</a>
@@ -921,25 +681,25 @@ The Easylaughs sunday workshops are the best to try out improv for the first tim
 <div class="tags_row" hx-boost="true">
   <div class="tags">
 
-        <a href="/t/all/improv?csd=2023-02-06">
-      <div class="tag">improv</div>
+        <a href="/u/calendar/t/all/easylaughs">
+      <div class="tag">easylaughs</div>
       </a>
 
-        <a href="/t/all/workshop?csd=2023-02-06">
+        <a href="/u/calendar/t/all/workshop">
       <div class="tag">workshop</div>
       </a>
 
-        <a href="/t/all/easylaughs?csd=2023-02-06">
-      <div class="tag">easylaughs</div>
+        <a href="/u/calendar/t/all/improv">
+      <div class="tag">improv</div>
       </a>
 
   </div>
 </div>
 
-<div class="event_attendees" id="event_attendees_30">
+<div class="event_attendees" id="event_attendees_31">
 
 <div class="counts">
-  <a href="#" hx-get="/e/20230212_improv_workshop/attendees" hx-target="body" hx-swap="beforeend">
+  <a href="#" hx-get="/e/20230219_improv_workshop/attendees" hx-target="body" hx-swap="beforeend">
 
 
 
@@ -947,71 +707,71 @@ The Easylaughs sunday workshops are the best to try out improv for the first tim
   </a>
 </div>
 
-<select data-hx-post="/e/20230212_improv_workshop/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_30" data-hx-select="#event_attendees_30" data-hx-select-oob="#ce_bar_30" id="ce_attend_select_30" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
+<select data-hx-post="/e/20230219_improv_workshop/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X&quot;}" data-hx-target="#event_attendees_31" data-hx-select="#event_attendees_31" data-hx-select-oob="#ce_bar_31" id="ce_attend_select_31" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
 
 </div>
   <div style="clear: both" class="event_bottom">
     <div style="float:right">
         Event added by <a href="/u/calendar">calendar</a>
 
-        - <a href="/e/20230212_improv_workshop/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230212_improv_workshop">Copy event</a>
+        - <a href="/e/20230219_improv_workshop/edit">Edit event</a>
+        - <a href="/e/new-event-from/20230219_improv_workshop">Copy event</a>
 
     </div>
-    <div id="event_comment_bar_30">
+    <div id="event_comment_bar_31">
 <div>
 
-  <div id="inline_comments_wrap" class="post_tree_62">
-    <a href="" data-post_tree_location_id="post_tree_62" onclick="hx_hide_comments()" id="comment_toggle_post_tree_62_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_62" data-hx-indicator="div#inline_comments_wrap.post_tree_62" data-hx-get="/postings/post_tree/62" href="/postings/post_tree/62" id="comment_toggle_post_tree_62" onclick="hx_show_comments()">Show 0 comments</a>
+  <div id="inline_comments_wrap" class="post_tree_64">
+    <a href="" data-post_tree_location_id="post_tree_64" onclick="hx_hide_comments()" id="comment_toggle_post_tree_64_hide" class="comments_toggle link_hide">Hide 0 comments</a>
+<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_64" data-hx-indicator="div#inline_comments_wrap.post_tree_64" data-hx-get="/postings/post_tree/64" href="/postings/post_tree/64" id="comment_toggle_post_tree_64" onclick="hx_show_comments()">Show 0 comments</a>
 
     <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_62"></div>
+    <div id="post_tree_holder" class="post_tree_64"></div>
   </div>
 </div>
     </div>
   </div>
 </div>
 
-<div class="event_block" id="event_block_12">
+<div class="event_block" id="event_block_13">
 
 
-<div class="ce_bar" id="ce_bar_12">
+<div class="ce_bar" id="ce_bar_13">
 
 </div>
-<a href="/e/20230212_sunday_night_live" class="event_when_small_link">
+<a href="/e/20230219_sunday_night_live" class="event_when_small_link">
   <div class="event_when_small">
-    <div class="page_icon">12</div>
+    <div class="page_icon">19</div>
     <div class="date_str">
 Sunday
-12 Feb
+19 Feb
 19:00
     </div>
   </div>
 </a>
   <div class="event_top">
-<a href="/e/20230212_sunday_night_live">
+<a href="/e/20230219_sunday_night_live">
   <div class="event_when">
 Sunday
   <br>
-12 Feb
+19 Feb
   <br>
 19:00
   </div>
 </a>
     <div class="event_main">
       <div class="event_title header">
-<a href="/e/20230212_sunday_night_live">Sunday Night Live</a>
+<a href="/e/20230219_sunday_night_live">Sunday Night Live</a>
 
 <div class="report">
   <a href="#">!</a>
   <div class="button_form">
-<button data-confirm="Are you sure?" data-csrf="IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE" data-method="post" data-to="/report/create/event/12?return_to=%2F%3Fcsd%3D2023-02-06">Report</button>
+<button data-confirm="Are you sure?" data-csrf="S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X" data-method="post" data-to="/report/create/event/13?return_to=%2Fu%2Fcalendar">Report</button>
   </div>
 </div>
 
       </div>
-      <div class="event_description" id="event_description_12" hx-disable="">
+      <div class="event_description" id="event_description_13" hx-disable="">
 
             <div class="event_cta_small">
 <a class="button event_cta_button" href="https://boomchicago.nl/shows/sunday-night-live/" rel="no-follow" target="_blank">Tickets</a>
@@ -1034,25 +794,25 @@ Sunday Night Live is Boom Chicago's long form improvisation show.  </span>
 <div class="tags_row" hx-boost="true">
   <div class="tags">
 
-        <a href="/t/all/improv?csd=2023-02-06">
-      <div class="tag">improv</div>
+        <a href="/u/calendar/t/all/boomchicago">
+      <div class="tag">boomchicago</div>
       </a>
 
-        <a href="/t/all/show?csd=2023-02-06">
+        <a href="/u/calendar/t/all/show">
       <div class="tag">show</div>
       </a>
 
-        <a href="/t/all/boomchicago?csd=2023-02-06">
-      <div class="tag">boomchicago</div>
+        <a href="/u/calendar/t/all/improv">
+      <div class="tag">improv</div>
       </a>
 
   </div>
 </div>
 
-<div class="event_attendees" id="event_attendees_12">
+<div class="event_attendees" id="event_attendees_13">
 
 <div class="counts">
-  <a href="#" hx-get="/e/20230212_sunday_night_live/attendees" hx-target="body" hx-swap="beforeend">
+  <a href="#" hx-get="/e/20230219_sunday_night_live/attendees" hx-target="body" hx-swap="beforeend">
 
 
 
@@ -1060,90 +820,86 @@ Sunday Night Live is Boom Chicago's long form improvisation show.  </span>
   </a>
 </div>
 
-<select data-hx-post="/e/20230212_sunday_night_live/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_12" data-hx-select="#event_attendees_12" data-hx-select-oob="#ce_bar_12" id="ce_attend_select_12" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
+<select data-hx-post="/e/20230219_sunday_night_live/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X&quot;}" data-hx-target="#event_attendees_13" data-hx-select="#event_attendees_13" data-hx-select-oob="#ce_bar_13" id="ce_attend_select_13" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
 
 </div>
   <div style="clear: both" class="event_bottom">
     <div style="float:right">
         Event added by <a href="/u/calendar">calendar</a>
 
-        - <a href="/e/20230212_sunday_night_live/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230212_sunday_night_live">Copy event</a>
+        - <a href="/e/20230219_sunday_night_live/edit">Edit event</a>
+        - <a href="/e/new-event-from/20230219_sunday_night_live">Copy event</a>
 
     </div>
-    <div id="event_comment_bar_12">
+    <div id="event_comment_bar_13">
 <div>
 
-  <div id="inline_comments_wrap" class="post_tree_26">
-    <a href="" data-post_tree_location_id="post_tree_26" onclick="hx_hide_comments()" id="comment_toggle_post_tree_26_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_26" data-hx-indicator="div#inline_comments_wrap.post_tree_26" data-hx-get="/postings/post_tree/26" href="/postings/post_tree/26" id="comment_toggle_post_tree_26" onclick="hx_show_comments()">Show 0 comments</a>
+  <div id="inline_comments_wrap" class="post_tree_28">
+    <a href="" data-post_tree_location_id="post_tree_28" onclick="hx_hide_comments()" id="comment_toggle_post_tree_28_hide" class="comments_toggle link_hide">Hide 0 comments</a>
+<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_28" data-hx-indicator="div#inline_comments_wrap.post_tree_28" data-hx-get="/postings/post_tree/28" href="/postings/post_tree/28" id="comment_toggle_post_tree_28" onclick="hx_show_comments()">Show 0 comments</a>
 
     <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_26"></div>
+    <div id="post_tree_holder" class="post_tree_28"></div>
   </div>
 </div>
     </div>
   </div>
 </div>
 
-<div class="event_block" id="event_block_1">
+<div class="event_block" id="event_block_58">
 
 
-<div class="ce_bar" id="ce_bar_1">
+<div class="ce_bar" id="ce_bar_58">
 
 </div>
-<a href="/e/20230212_thuisparty_s04e02" class="event_when_small_link">
+<a href="/e/20230219_boom_academy_musical_comedy_night" class="event_when_small_link">
   <div class="event_when_small">
-    <div class="page_icon">12</div>
+    <div class="page_icon">19</div>
     <div class="date_str">
 Sunday
-12 Feb
+19 Feb
 20:30
     </div>
   </div>
 </a>
   <div class="event_top">
-<a href="/e/20230212_thuisparty_s04e02">
+<a href="/e/20230219_boom_academy_musical_comedy_night">
   <div class="event_when">
 Sunday
   <br>
-12 Feb
+19 Feb
   <br>
 20:30
   </div>
 </a>
     <div class="event_main">
       <div class="event_title header">
-<a href="/e/20230212_thuisparty_s04e02">Thuisparty s04e02</a>
+<a href="/e/20230219_boom_academy_musical_comedy_night">Musical Comedy Night </a>
 
 <div class="report">
   <a href="#">!</a>
   <div class="button_form">
-<button data-confirm="Are you sure?" data-csrf="IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE" data-method="post" data-to="/report/create/event/1?return_to=%2F%3Fcsd%3D2023-02-06">Report</button>
+<button data-confirm="Are you sure?" data-csrf="S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X" data-method="post" data-to="/report/create/event/58?return_to=%2Fu%2Fcalendar">Report</button>
   </div>
 </div>
 
       </div>
-      <div class="event_description" id="event_description_1" hx-disable="">
+      <div class="event_description" id="event_description_58" hx-disable="">
 
             <div class="event_cta_small">
-<a class="button event_cta_button" href="https://boomchicago.nl/shows/thuis-party/" rel="no-follow" target="_blank">Tickets</a>
+<a class="button event_cta_button" href="https://boomchicago.nl" rel="no-follow" target="_blank">Website</a>
             </div>
 
 <p>
   <span>
-Come watch the two teams from the Boom Chicago Academy!  </span>
-</p>
-<p>
-  <span>
-Featuring the teams coached by Katie and Simon.  </span>
+Musical Comedy Night hosted by Stacey Smith. Includes a set by the Musical Improv students and jam where you can play on stage yourself  </span>
 </p>
 
       </div>
     </div>
 
     <div class="event_cta">
-<a class="button event_cta_button" href="https://boomchicago.nl/shows/thuis-party/" rel="no-follow" target="_blank">Tickets</a>
+<a class="button event_cta_button" href="https://boomchicago.nl" rel="no-follow" target="_blank">Website</a>
     </div>
 
   </div>
@@ -1151,52 +907,57 @@ Featuring the teams coached by Katie and Simon.  </span>
 <div class="tags_row" hx-boost="true">
   <div class="tags">
 
-        <a href="/t/all/improv?csd=2023-02-06">
-      <div class="tag">improv</div>
+        <a href="/u/calendar/t/all/jam">
+      <div class="tag">jam</div>
       </a>
 
-        <a href="/t/all/show?csd=2023-02-06">
+
+        <a href="/u/calendar/t/all/boomacademy">
+      <div class="tag">boomacademy</div>
+      </a>
+
+        <a href="/u/calendar/t/all/show">
       <div class="tag">show</div>
       </a>
 
-        <a href="/t/all/boomacademy?csd=2023-02-06">
-      <div class="tag">boomacademy</div>
+        <a href="/u/calendar/t/all/improv">
+      <div class="tag">improv</div>
       </a>
 
   </div>
 </div>
 
-<div class="event_attendees" id="event_attendees_1">
+<div class="event_attendees" id="event_attendees_58">
 
 <div class="counts">
-  <a href="#" hx-get="/e/20230212_thuisparty_s04e02/attendees" hx-target="body" hx-swap="beforeend">
+  <a href="#" hx-get="/e/20230219_boom_academy_musical_comedy_night/attendees" hx-target="body" hx-swap="beforeend">
 
 
-Performers: 2
+
 
   </a>
 </div>
 
-<select data-hx-post="/e/20230212_thuisparty_s04e02/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;IhFIFCEYCQkwEAMHXCcVP29_IBU1BgsutHpGDulqSriS-REiY2YCdWhE&quot;}" data-hx-target="#event_attendees_1" data-hx-select="#event_attendees_1" data-hx-select-oob="#ce_bar_1" id="ce_attend_select_1" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
+<select data-hx-post="/e/20230219_boom_academy_musical_comedy_night/attend" data-hx-headers="{&quot;X-CSRF-Token&quot;:&quot;S1IuB1p4GhMDPiQnOHNdHVI6ASs5J18h30bLiOBRoFFbV6nv4hbopt9X&quot;}" data-hx-target="#event_attendees_58" data-hx-select="#event_attendees_58" data-hx-select-oob="#ce_bar_58" id="ce_attend_select_58" name="attend_select[attend_value]"><option selected="" value="NONE">I am not going</option><option value="ATTEND_INTERESTED">I am interested</option><option value="ATTEND_AUDIENCE">I am going</option><option value="ATTEND_PERFORM">I am performing</option><option value="ATTEND_ORGANISE">I am organising</option></select>
 
 </div>
   <div style="clear: both" class="event_bottom">
     <div style="float:right">
         Event added by <a href="/u/calendar">calendar</a>
 
-        - <a href="/e/20230212_thuisparty_s04e02/edit">Edit event</a>
-        - <a href="/e/new-event-from/20230212_thuisparty_s04e02">Copy event</a>
+        - <a href="/e/20230219_boom_academy_musical_comedy_night/edit">Edit event</a>
+        - <a href="/e/new-event-from/20230219_boom_academy_musical_comedy_night">Copy event</a>
 
     </div>
-    <div id="event_comment_bar_1">
+    <div id="event_comment_bar_58">
 <div>
 
-  <div id="inline_comments_wrap" class="post_tree_2">
-    <a href="" data-post_tree_location_id="post_tree_2" onclick="hx_hide_comments()" id="comment_toggle_post_tree_2_hide" class="comments_toggle link_hide">Hide 0 comments</a>
-<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_2" data-hx-indicator="div#inline_comments_wrap.post_tree_2" data-hx-get="/postings/post_tree/2" href="/postings/post_tree/2" id="comment_toggle_post_tree_2" onclick="hx_show_comments()">Show 0 comments</a>
+  <div id="inline_comments_wrap" class="post_tree_119">
+    <a href="" data-post_tree_location_id="post_tree_119" onclick="hx_hide_comments()" id="comment_toggle_post_tree_119_hide" class="comments_toggle link_hide">Hide 0 comments</a>
+<a class="comments_toggle" data-hx-swap="innerHTML" data-hx-target="div#post_tree_holder.post_tree_119" data-hx-indicator="div#inline_comments_wrap.post_tree_119" data-hx-get="/postings/post_tree/119" href="/postings/post_tree/119" id="comment_toggle_post_tree_119" onclick="hx_show_comments()">Show 0 comments</a>
 
     <div class="spinner">Loading...</div>
-    <div id="post_tree_holder" class="post_tree_2"></div>
+    <div id="post_tree_holder" class="post_tree_119"></div>
   </div>
 </div>
     </div>

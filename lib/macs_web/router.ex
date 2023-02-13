@@ -196,6 +196,8 @@ defmodule MacsWeb.Router do
 
     post "/rename-tag", AdminController, :rename_tag
 
+    post "/newsletter-subscriber-count", AdminController, :newsletter_subscriber_count
+    
     get "/reports", AdminController, :show_reports
     post "/reports/:report_id/mark-handled", AdminController, :mark_handled
     post "/reports/:report_id/mark-unhandled", AdminController, :mark_unhandled

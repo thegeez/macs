@@ -236,6 +236,9 @@ defmodule MacsWeb.AdminController do
     end
   end
 
+  def newsletter_subscriber_count(conn, params) do
+    MacsWeb.NewsletterController.get_newsletter_subscriber_count(conn, params)
+  end
 
   def flyer(conn, _params) do
     conn
