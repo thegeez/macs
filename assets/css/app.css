@@ -2,8 +2,6 @@
 /* This file is for your main application CSS */
 @import "./phoenix.css";
 
-
-
 /* Alerts and form errors used by phx.new */
 .alert {
   padding: 15px;
@@ -777,6 +775,7 @@ label .note {
 
 
 .tag {
+    height: 28px;
     display: inline-block;
     background-color: #49a44d;
     border-radius: calc(.375rem - 1px);
@@ -786,6 +785,8 @@ label .note {
     padding-left: 5px;
     padding-right: 5px;
     color: white;
+    font-size: 16px;
+    line-height: 26px;
 }
 
 .tag span.number {
@@ -794,7 +795,7 @@ label .note {
     border-radius: calc(.375rem - 1px);
     margin: 0 1px 3px 4px;
     padding: 1px 5px;
-
+    line-height: 26px;
 }
 
 .tag a {
@@ -821,6 +822,44 @@ label .note {
     color: black;
     background-color: white;
     float: left;
+    line-height: 26px;
+}
+
+/* fix text align in tags on firefox */
+@-moz-document url-prefix() {
+    .tag {
+        padding-top: 3px;
+    }
+    .tag span.number {
+        margin: 0px;
+        padding: 0px;
+        margin-left: 4px;
+        margin-right: 1px;
+        margin-top: 1px;
+        margin-bottom: 3px;
+        padding-top: 4px;
+        padding-left: 5px;
+        padding-right: 5px;
+        padding-bottom: 1px;
+        height: 20px;
+        line-height: 20px;
+    }
+}
+
+
+.tag.standup {
+    background-color: #9d358e;
+    padding-left: 28px;
+    background-image: url("/images/tags/standup.png");
+    background-repeat: no-repeat;
+}
+
+
+.tag.improv {
+    background-color: #d27d00;
+    padding-left: 28px;
+    background-image: url("/images/tags/improv.png");
+    background-repeat: no-repeat;
 }
 
 

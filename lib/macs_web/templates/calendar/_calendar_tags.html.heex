@@ -7,7 +7,7 @@
     <div class="tag label">Result filtered by tags:</div>
     
     <%= for tag <- @tags_filter do %>
-        <div class="tag"><a href={ pre_path <> "/t/all/" <> tag <> qs}><%= tag %></a><a href={ pre_path <> "/t/all/" <> (Enum.filter(@tags_filter, fn t -> t != tag end) |> Enum.join("/")) <> qs} class="remove">×</a></div>
+        <div class={ "tag "<> tag }><a href={ pre_path <> "/t/all/" <> tag <> qs}><%= tag %></a><a href={ pre_path <> "/t/all/" <> (Enum.filter(@tags_filter, fn t -> t != tag end) |> Enum.join("/")) <> qs} class="remove">×</a></div>
         <% end %>
         
   </div>
@@ -17,7 +17,7 @@
     <div class="tag label">Event tags:</div>        
     <%= for {tag, freq} <- @tags do %>
         <a href={ pre_path <> "/t/all/" <> (Enum.uniq(@tags_filter ++ [tag]) |> Enum.join("/")) <> qs }>
-        <div class="tag"><%= tag %><span class="number"><%= freq %></span></div>
+        <div class={ "tag " <> tag }><%= tag %><span class="number"><%= freq %></span></div>
 </a>
 <% end %>
 </div>

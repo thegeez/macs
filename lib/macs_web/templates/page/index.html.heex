@@ -5,8 +5,8 @@
   <a name="newsletter_signup"></a>
   <%= newsletter_post_target = Routes.newsletter_path(@conn, :signup)
       form_for @conn, newsletter_post_target, [as: :newsletter_signup, id: "newsletter_signup", data: ["hx-post": newsletter_post_target, "hx-target": "this", "hx-swap": "outerHTML"]], fn f -> %>
-  <%= email_input f, :email, style: "width: calc(100% - 190px - 10px)", placeholder: "youremail@example.com address to join the weekly newsletter (unsubscribe at any time)" %>
-  <%= submit "Join newsletter", style: "width: 190px;" %>
+  <%= email_input f, :email, style: "width: calc(100% - 195px - 5px)", placeholder: "youremail@example.com address to join the weekly newsletter (unsubscribe at any time)" %>
+  <%= submit "Join newsletter", style: "width: 195px;" %>
   <% end %>
 </section>
 <section>

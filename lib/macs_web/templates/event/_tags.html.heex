@@ -7,7 +7,7 @@
   <div class="tags">
     <%= for tag <- String.split(@event.tags_join || "", ",", trim: true) do %>
         <a href={ pre_path <> "/t/all/" <> (Enum.uniq(tags_filter ++ [tag]) |> Enum.join("/")) <> qs}>
-      <div class="tag"><%= tag %></div>
+      <div class={ "tag " <> tag }><%= tag %></div>
       </a>
         <% end %>
   </div>
