@@ -57,6 +57,14 @@ defmodule MacsWeb.AdminController do
     |> select([tg, t], {t.name, count(t.id)})
     |> Macs.Repo.all
 
+    last_forum_post = Macs.Forum.Topic
+    |> join(:inner, [t], lp in assoc(t, :last_post))
+    |> join(:left, [t, lp], u in assoc(lp, :user))
+    |> order_by([t, lp, u], [desc: lp.inserted_at])
+    |> limit(1)
+    |> select([t, lp, u], %{topic_id: t.id, topic_title: t.title, post_id: lp.id, post_text: lp.text, post_username: u.username, at_timestamp: lp.inserted_at})
+    |> Macs.Repo.one
+
     calendar_user_id = Macs.Repo.one(Macs.Accounts.User |> where([u], u.username == "calendar") |> select([u], u.id))
 
     duplicate_events = Macs.Calendar.Event
@@ -72,6 +80,7 @@ defmodule MacsWeb.AdminController do
     reports_unhandled_count: reports_unhandled_count,
     user_counts: user_counts,
     last_registered_usernames: last_registered_usernames,
+    last_forum_post: last_forum_post,
     event_count: event_count,
     last_added_events: last_added_events,
     duplicate_events: duplicate_events,
@@ -227,7 +236,7 @@ defmodule MacsWeb.AdminController do
         {:error, changeset} ->
 
           {:name, {name_error_str, name_error_why}} = List.keyfind(changeset.errors, :name, 0)
-          
+
           conn
           |> put_flash(:error, "Could not rename tag from #{ tag_now } to #{ tag_after }")
           |> put_flash(:error, "Tag name error: #{ name_error_str }")

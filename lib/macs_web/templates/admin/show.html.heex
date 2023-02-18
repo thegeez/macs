@@ -17,7 +17,10 @@
   Last 5 registered accounts: <%= for username <- @last_registered_usernames do %>
                                   <%= link username, to: Routes.profile_path(@conn, :show, username) %>
                                   <% end %>
-  
+
+  <br/><br/>
+  Latest forum post: at <%= time_ago_tag(@last_forum_post.at_timestamp) %> by <%= @last_forum_post.post_username %>: <%= @last_forum_post.post_text %> in <%= link @last_forum_post.topic_title, to: Routes.post_path(@conn, :locate, @last_forum_post.post_id) %>
+                                  
   <br/><br/>
 
   Event count: <%= @event_count %>
