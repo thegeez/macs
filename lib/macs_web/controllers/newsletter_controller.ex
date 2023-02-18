@@ -49,7 +49,6 @@ defmodule MacsWeb.NewsletterController do
     with {:ok, settings} <- Application.fetch_env(:macs, :newsletter_signup),
          api_key = Keyword.get(settings, :api_key),
          res = request_newsletter_subscriber_count(api_key),
-      IO.inspect(res),
          {:ok, 200, _resp_headers, client_ref} <- res,
          {:ok, json_body_str} = :hackney.body(client_ref),
          {:ok, json_body} = Jason.decode(json_body_str),
