@@ -69,6 +69,7 @@ defmodule MacsWeb.AdminController do
 
     duplicate_events = Macs.Calendar.Event
     |> join(:left,[ce], u in assoc(ce, :created_by_user))
+    |> where([ce], is_nil(ce.deleted_at)) # todo could also skip hidden events?
     |> group_by([ce, cbu], [:event_date, :start_time])
     |> select([ce, cbu], {ce.event_date, ce.start_time, fragment("json_agg(array_to_json(?::varchar[]))", [ce.id, ce.title, ce.slug, cbu.username])})
     |> having([ce, cbu], count(ce.id) >= 2 and fragment("? = ANY(array_agg(?))", ^calendar_user_id, ce.created_by_user_id))
