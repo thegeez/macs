@@ -12,6 +12,7 @@ defmodule Macs.Util do
     |> String.replace(~r/[^A-z\s\d-]/u, "")
     |> String.replace(~r/\s/, "_")
     |> String.replace(~r/--*/, "_")
+    |> String.replace(~r/__*/, "_")
     |> String.downcase()
   end
 
