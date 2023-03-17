@@ -38,6 +38,7 @@ defmodule MacsWeb.UploadController do
     end
 
     {"host", host} = List.keyfind(conn.req_headers, "host",0)
+
     our_link = if String.starts_with?(host, "localhost") do
       "http://#{ host }"
     else

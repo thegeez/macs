@@ -13,7 +13,7 @@ defmodule Macs.Dospaces.Upload do
 
 
     bucket_name = spaces_bucket_name
-    action_url = "https://#{ bucket_name }#{ @spaces_storage_url }" # https://tgznet.ams3.digitaloceanspaces.com
+    action_url = "https://#{ bucket_name }#{ spaces_storage_url }" # https://tgznet.ams3.digitaloceanspaces.com
 
     bucket_path = "profile/"
     bucket_path_key = "#{ bucket_path }${filename}" # profile/${filename}, ${filename} is an s3 standard
