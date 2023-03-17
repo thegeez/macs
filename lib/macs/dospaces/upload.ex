@@ -1,37 +1,34 @@
 defmodule Macs.Dospaces.Upload do
 
-
-  @dospaces_config Application.get_env(:macs, Macs.Dospaces.Upload)
-  @spaces_access_key Keyword.fetch!(@dospaces_config, :spaces_access_key)
-  @spaces_secret_key Keyword.fetch!(@dospaces_config, :spaces_secret_key)
-  @spaces_region Keyword.fetch!(@dospaces_config, :spaces_region)
-  @spaces_bucket_name Keyword.fetch!(@dospaces_config, :spaces_bucket_name)
-  @spaces_storage_url Keyword.fetch!(@dospaces_config, :spaces_storage_url)
-  @spaces_endpoint_url Keyword.fetch!(@dospaces_config, :spaces_endpoint_url)
-
   def s3_upload_request(redirect_root, redirect_path) do
-    bucket_name = @spaces_bucket_name
+
+    dospaces_config = Application.get_env(:macs, Macs.Dospaces.Upload)
+    spaces_access_key = Keyword.fetch!(dospaces_config, :spaces_access_key)
+    spaces_secret_key = Keyword.fetch!(dospaces_config, :spaces_secret_key)
+    spaces_region = Keyword.fetch!(dospaces_config, :spaces_region)
+    spaces_bucket_name = Keyword.fetch!(dospaces_config, :spaces_bucket_name)
+    spaces_storage_url = Keyword.fetch!(dospaces_config, :spaces_storage_url)
+    spaces_endpoint_url = Keyword.fetch!(dospaces_config, :spaces_endpoint_url)
+
+
+
+    bucket_name = spaces_bucket_name
     action_url = "https://#{ bucket_name }#{ @spaces_storage_url }" # https://tgznet.ams3.digitaloceanspaces.com
 
     bucket_path = "profile/"
     bucket_path_key = "#{ bucket_path }${filename}" # profile/${filename}, ${filename} is an s3 standard
 
-    access_key_id = @spaces_access_key
-    secret_access_key = @spaces_secret_key
+    access_key_id = spaces_access_key
+    secret_access_key = spaces_secret_key
     session_token = nil  # not needed for app -> do requests (is needed when running on aws lambda)
 
-    ak_small = String.slice(access_key_id, 0, 5)
-    sa_small = String.slice(secret_access_key, 0, 5)
-    
-    IO.puts("KEYS ak #{ ak_small } sa #{ sa_small }")
-    
     date_dt = Timex.now()
 
     x_amz_date = amz_date_format(date_dt)
 
     x_amz_date_date_only = date_from_amz_date(x_amz_date)
 
-    region = @spaces_region
+    region = spaces_region
 
     service = "s3"
 
@@ -114,6 +111,9 @@ defmodule Macs.Dospaces.Upload do
   end
 
   def picture_url(bucket, key) do
-    "https://#{ bucket }#{ @spaces_storage_url }#{ key }"
+    dospaces_config = Application.get_env(:macs, Macs.Dospaces.Upload)
+    spaces_storage_url = Keyword.fetch!(dospaces_config, :spaces_storage_url)
+
+    "https://#{ bucket }#{ spaces_storage_url }#{ key }"
   end
 end

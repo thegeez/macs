@@ -89,4 +89,12 @@ if config_env() == :prod do
 
   config :swoosh, :api_client, Swoosh.ApiClient.Hackney
 
+  config :macs, Macs.Dospaces.Upload,
+    spaces_access_key: System.get_env("DOSPACES_ACCESS_KEY"),
+    spaces_secret_key: System.get_env("DOSPACES_SECRET_KEY"),
+    spaces_region: "ams3",
+    spaces_bucket_name: "tgznet",
+    spaces_storage_url: ".ams3.digitaloceanspaces.com/",
+    spaces_endpoint_url:  "https://ams3.digitaloceanspaces.com/"
+
 end
