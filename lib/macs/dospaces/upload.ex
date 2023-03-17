@@ -20,6 +20,11 @@ defmodule Macs.Dospaces.Upload do
     secret_access_key = @spaces_secret_key
     session_token = nil  # not needed for app -> do requests (is needed when running on aws lambda)
 
+    ak_small = String.slice(access_key_id, 0, 5)
+    sa_small = String.slice(secret_access_key, 0, 5)
+    
+    IO.puts("KEYS ak #{ ak_small } sa #{ sa_small }")
+    
     date_dt = Timex.now()
 
     x_amz_date = amz_date_format(date_dt)
