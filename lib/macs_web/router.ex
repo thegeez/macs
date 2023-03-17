@@ -107,6 +107,8 @@ defmodule MacsWeb.Router do
     get "/users/confirm/:token", UserConfirmationController, :edit
     post "/users/confirm/:token", UserConfirmationController, :update
 
+    get "/users/uploads", UploadController, :index
+    
   end
 
   scope "/u", MacsWeb do

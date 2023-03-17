@@ -74,3 +74,11 @@ config :phoenix, :stacktrace_depth, 20
 
 # Initialize plugs at runtime for faster development compilation
 config :phoenix, :plug_init_mode, :runtime
+
+config :macs, Macs.Dospaces.Upload,
+  spaces_access_key: "DO00LF2QN8ZRUKEDBTBU",
+  spaces_secret_key: "C+QBERYudAbTf2W3x5Cr+9/lNooltaG/GA9p1Psu2YA",
+  spaces_region: "ams3",
+  spaces_bucket_name: "tgznet",
+  spaces_storage_url: ".ams3.digitaloceanspaces.com/",
+  spaces_endpoint_url:  "https://ams3.digitaloceanspaces.com/"

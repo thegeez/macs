@@ -1,0 +1,32 @@
+<div>
+  <%= if @picture_url do %>
+  picture url: <%= @picture_url %>
+  <img src={ @picture_url }>
+  <% else %>
+  No picture url set
+  <% end %>
+  <h1>Picture upload</h1>
+
+  <%= form_for @conn, @s3_upload_config.action_url, [method: "post", multipart: true, csrf_token: false], fn f -> %>
+
+  <%= hidden_input f, :key, value: @s3_upload_config.key %>
+  <%= hidden_input f, :acl, value: @s3_upload_config.acl %>
+  <%= hidden_input f, :success_action_redirect, value: @s3_upload_config.success_action_redirect %>
+  <%= hidden_input f, :policy, value: @s3_upload_config.policy %>
+  <%= hidden_input f, "x-amz-algorithm", value: @s3_upload_config.x_amz_algorithm %>
+
+  <%= hidden_input f, "x-amz-credential", value: @s3_upload_config.x_amz_credential %>
+  <%= hidden_input f, "x-amz-date", value: @s3_upload_config.x_amz_date %>
+  <%= hidden_input f, "x-amz-signature", value: @s3_upload_config.x_amz_signature %>
+
+  <%= hidden_input f, "Content-Type", value: "image/png,image/jpg,image/webp" %>
+
+  <%= label f, :file %>
+  <%= file_input f, :_file, name: "file" %>
+
+  <% # no security token on DO %>
+  <br/>
+  <%= submit "Upload picture" %>
+
+  <% end %>
+</div>
