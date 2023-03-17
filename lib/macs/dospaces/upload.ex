@@ -106,6 +106,10 @@ defmodule Macs.Dospaces.Upload do
     :crypto.mac(:hmac, :sha256, key, data)
   end
 
+  defp sha256(data) do
+    :crypto.hash(:sha256, data)
+  end
+
   defp hex_encode(data) do
     Base.encode16(data, case: :lower)
   end
@@ -116,4 +120,134 @@ defmodule Macs.Dospaces.Upload do
 
     "https://#{ bucket }#{ spaces_storage_url }#{ key }"
   end
+
+
+  def s3_delete_object(bucket, key) do
+    # DELETE bucket/key HTTP/1.1
+    # Host: ams3...do_spaces...com
+    # Date: Wed, 12 Oct 2009 17:50:00 GMT
+    # Authorization: authorization string
+    # x-amz-date: 20200405T194220Z
+
+    # signed-headers: host, x-amz-date
+
+    dospaces_config = Application.get_env(:macs, Macs.Dospaces.Upload)
+    spaces_access_key = Keyword.fetch!(dospaces_config, :spaces_access_key)
+    spaces_secret_key = Keyword.fetch!(dospaces_config, :spaces_secret_key)
+    spaces_region = Keyword.fetch!(dospaces_config, :spaces_region)
+    spaces_storage_url = Keyword.fetch!(dospaces_config, :spaces_storage_url)
+    spaces_endpoint_url = Keyword.fetch!(dospaces_config, :spaces_endpoint_url)
+
+    access_key_id = spaces_access_key
+    secret_access_key = spaces_secret_key
+    session_token = nil  # not needed for app -> do requests (is needed when running on aws lambda)
+
+    date_dt = Timex.now()
+
+    x_amz_date = amz_date_format(date_dt)
+
+    x_amz_date_date_only = date_from_amz_date(x_amz_date)
+
+    region = spaces_region
+
+    service = "s3"
+
+    x_amz_credential = Enum.join([access_key_id,
+                                  x_amz_date_date_only,
+                                  region,
+                                  service,
+                                  "aws4_request"], "/")
+
+    x_amz_algorithm = "AWS4-HMAC-SHA256"
+
+    signing_key = "AWS4#{secret_access_key}"
+    |> hmac_sha256(x_amz_date_date_only)
+    |> hmac_sha256(region)
+    |> hmac_sha256(service)
+    |> hmac_sha256("aws4_request")
+
+    if not String.starts_with?(key, "/") do
+      raise "s3_delete_object key must start with / got: #{ key}"
+    end
+
+    method = :delete
+    canonical_method = "DELETE"
+
+    # uri is only path / and further
+    # uri-encode everything, except the /
+    canonical_uri = "/#{ bucket }#{ key }"
+    |> String.split("/")
+    |> Enum.map(fn p ->
+      URI.encode_www_form(p)
+    end)
+    |> Enum.join("/")
+
+    canonical_query_string = ""
+
+    # host is endpoint without https:// prefix and without bucket
+    host = String.replace(spaces_endpoint_url, "https://", "")
+    |> String.replace("/", "") # remove trailing /
+
+    #content_type = "text/plain"
+
+    x_amz_content_sha256 = hex_encode(sha256("")) #incorrect signature when not including this...
+    
+    sorted_headers = [#["content-type", content_type],
+      ["host", host],
+      ["x-amz-content-sha256", x_amz_content_sha256],
+      ["x-amz-date", x_amz_date]]
+
+    canonical_headers_string = sorted_headers
+    |> Enum.map(fn [header_key, header_val] ->
+      "#{ header_key }:#{ header_val}\n" # also \n at the end instead of interleave via Enum.join("\n")
+    end)
+
+
+    signed_headers = sorted_headers
+    |> Enum.map(fn [header_key, header_value] ->
+      header_key
+    end)
+    |> Enum.join(";")
+
+    hashed_body = hex_encode(sha256(""))
+
+    canonical_request = Enum.join([canonical_method,
+                                   canonical_uri,
+                                   canonical_query_string,
+                                   canonical_headers_string,
+                                   signed_headers,
+                                   hashed_body], "\n")
+
+    credential_scope = Enum.join([x_amz_date_date_only,
+                                  region,
+                                  service,
+                                  "aws4_request"], "/")
+
+    string_to_sign = Enum.join([x_amz_algorithm,
+                                x_amz_date,
+                                credential_scope,
+                                hex_encode(sha256(canonical_request))], "\n")
+
+    signature = hex_encode(hmac_sha256(signing_key, string_to_sign))
+
+    authorization = "#{ x_amz_algorithm } Credential=#{ access_key_id }/#{ credential_scope }, SignedHeaders=#{ signed_headers }, Signature=#{ signature }"
+
+    url = "https://#{ host }#{ canonical_uri }" # canonical_uri starts with /
+    
+#    url = "http://localhost:5555#{ canonical_uri }"
+    headers = List.insert_at(sorted_headers, -1, ["Authorization", authorization])
+    # |> List.insert_at(-1, ["Referer", "http://localhost:4000"])
+    
+    # headers must be keylist for hackney
+    hackney_headers = headers
+    |> Enum.map(fn [header_key, header_value] ->
+      {header_key, header_value}
+    end)
+
+    res = :hackney.request(method, url, hackney_headers)
+    {:ok, status, rep_headers, body_ref} = res
+    res
+  end
+
+  
 end
