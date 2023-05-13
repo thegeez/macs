@@ -1,0 +1,27 @@
+<form enctype="multipart/form-data"
+      data-hx-post={ @s3_upload_config.action_url }
+      data-hx-target="#modal_content"
+      data-upload-form="upload_form">
+
+
+
+<input type="hidden" name="key" value={ @s3_upload_config.key } />
+<input type="hidden" name="acl" value={ @s3_upload_config.acl } />
+<input type="hidden" name="success_action_redirect" value={ @s3_upload_config.success_action_redirect } />
+<input type="hidden" name="policy" value={ @s3_upload_config.policy } />
+<input type="hidden" name="x-amz-algorithm" value={ @s3_upload_config.x_amz_algorithm } />
+
+<input type="hidden" name="x-amz-credential" value={ @s3_upload_config.x_amz_credential } />
+<input type="hidden" name="x-amz-date" value={ @s3_upload_config.x_amz_date } />
+<input type="hidden" name="x-amz-signature" value={ @s3_upload_config.x_amz_signature } />
+
+<input type="hidden" name="Content-Type" value="image/png,image/jpg,image/webp"/>
+
+<label for="file">File:</label>
+<input id="_file" type="file" name="file" />
+
+<% # no security token on DO %>
+<br/>
+<button type="submit">Upload picture</button>
+
+</form>

@@ -108,7 +108,15 @@ defmodule MacsWeb.Router do
     post "/users/confirm/:token", UserConfirmationController, :update
 
     get "/users/uploads", UploadController, :index
+    get "/users/uploads/center", UploadController, :center
+    get "/users/uploads/center_reload", UploadController, :center_reload
     
+    delete "/users/uploads/:image_id", UploadController, :delete
+    
+    # this for success_action_redirect in XMLHttpRequest from redirect after post form
+    get "/upload/:username/upload_success", UploadController, :upload_success
+    options "/upload/:username/upload_success", UploadController, :upload_success_cors_options
+
   end
 
   scope "/u", MacsWeb do

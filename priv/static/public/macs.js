@@ -562,11 +562,8 @@ document.body.addEventListener("htmx:afterSettle", function(evt){
     runEnhance();
 })
 
-window.addEventListener("load", function() {
-    //runEnhance();
-    selectDayOfWeek("event_event_date");
-
-    new TomSelect("#event_tags_join",{
+function addTomSelect() {
+    const ts = new TomSelect("#event_tags_join",{
 	persist: false,
 	//createOnBlur: true,
 	create: true,
@@ -608,15 +605,82 @@ window.addEventListener("load", function() {
 	                callback();
 	            });
             }
-
+            
         },
         render: {
             option: function(item, escape) {
                 return "<div>"+ escape(item.name) + "</div>";
             },
             item: function(item, escape) {
-                return "<div>"+ escape(item.name) + "</div>";
+                    return "<div>"+ escape(item.name) + "</div>";
             }
         }
     });
+}
+
+window.addEventListener("load", function() {
+    //runEnhance();
+    selectDayOfWeek("event_event_date");
+
+    if (document.getElementById("event_tags_join")) {
+        addTomSelect();
+    }
+});
+
+function closeModal(){
+    htmx.remove(htmx.find('#modal'));
+}
+
+window.addEventListener("htmx:modalsAdded", function(){
+    const modals = htmx.findAll("#modal");
+    //console.log("modals: ", modals);
+    for (var i = 0; i < modals.length; i++) {
+        const modal = modals[i];
+
+        const is_enhanced = modal.getAttribute("is_enhanced");
+        //console.log("modal", modal, is_enhanced);
+        const underlay = htmx.find(modal, ".modal-underlay");
+        underlay.addEventListener("click", function() { closeModal(); }, {once: true});
+        const close_btns = htmx.findAll(modal, "button.close");
+        for (var j = 0; j < close_btns.length; j++) {
+            const close_btn = close_btns[j];
+            close_btn.addEventListener("click", function() { closeModal() }, {once: true});
+        }
+        modal.setAttribute("is_enhanced", true);
+    }
+});
+
+window.addEventListener("htmx:responseError", function(e){
+    //console.log("Got responseError", e.detail);
+    //console.log("Was upload form?", e.detail.elt.getAttribute("data-upload-form"));
+    if (e.detail.elt.getAttribute("data-upload-form")) {
+        alert("The chosen file is not allowed to be uploaded");
+    }
+});
+
+
+
+function registerImageSelection(el) {
+    window.addEventListener("upload_center:image_url_selected",
+                            function(e) {
+                                console.log("do something with the selection! :) ", e.detail);
+                            }, {once: true});
+}
+
+function upload_center_image_selected(el) {
+    const event = new CustomEvent("upload_center:image_url_selected", {detail: el.getAttribute("data-image-url")});
+    window.dispatchEvent(event);
+}
+
+window.addEventListener("htmx:reload_upload_center", function(e){
+    htmx.ajax('GET','/users/uploads/center_reload',
+              {
+                  target: "#modal_content"
+              })
+});
+
+window.addEventListener("htmx:afterOnLoad", function(e) {
+    if (e.detail.requestConfig && e.detail.requestConfig.parameters.success_action_redirect) {
+        htmx.trigger(document.body, "htmx:reload_upload_center");
+    }
 });

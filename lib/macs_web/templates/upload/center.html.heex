@@ -1,0 +1,26 @@
+<div class="upload_center">
+  <p>Hello world</p>
+  <div id="images_list">
+    <%= for image_entry <- @image_entries do %>
+        <div class="uploaded_image" id={ "image_id_#{ image_entry.id }" }>
+          <p>image_url: <% inspect(image_entry.url)  %>
+            <img src={image_entry.url}/>
+
+            <% to_url = Routes.upload_path(@conn, :delete, image_entry.id)
+               %>
+            
+            <a href=""
+               data-hx-delete={ to_url }
+               data-hx-target={"this"}
+               data-hx-confirm="Are you sure?"
+               data-hx-headers={ Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url ) }"} ) }>Delete</a>
+          </p>
+           <% inspect(image_entry) %>
+          
+          </div>
+        <% end %>
+  </div>
+  <a href="#" onclick="upload_center_image_selected(this); closeModal();" data-image-url="some_image_url">SELECT</a>
+
+  <%= render "_upload_form_second.html", conn: @conn, s3_upload_config: @s3_upload_config %>
+</div>

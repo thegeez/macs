@@ -886,6 +886,12 @@ footer a {
     text-decoration: none;
 }
 
+.upload_center #images_list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 1rem;
+}
+
 @media only screen and (max-width: 600px) {
     .banner_whole {
         border: 0px;
