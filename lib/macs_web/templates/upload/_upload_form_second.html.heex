@@ -1,9 +1,8 @@
+Choose a file to upload and click 'Upload picture': 
 <form enctype="multipart/form-data"
       data-hx-post={ @s3_upload_config.action_url }
       data-hx-target="#modal_content"
       data-upload-form="upload_form">
-
-
 
 <input type="hidden" name="key" value={ @s3_upload_config.key } />
 <input type="hidden" name="acl" value={ @s3_upload_config.acl } />
@@ -17,11 +16,12 @@
 
 <input type="hidden" name="Content-Type" value="image/png,image/jpg,image/webp"/>
 
-<label for="file">File:</label>
-<input id="_file" type="file" name="file" />
-
+<div>File:
+<input id="_file" type="file" name="file"/>
+<button type="submit" onclick="upload_center_submit(event)" >Upload picture</button>
+</div>
 <% # no security token on DO %>
-<br/>
-<button type="submit" onclick="upload_center_submit(event)">Upload picture</button>
+
+
 
 </form>
