@@ -65,8 +65,11 @@ defmodule MacsWeb.EventController do
                                tags_join: "improv,standup,show,class"})
 
     render(conn, "new.html",
+      conn: conn,
       changeset: changeset,
-      action: Routes.event_path(conn, :create_event))
+      action: Routes.event_path(conn, :create_event),
+      upload_center_url: Routes.upload_path(conn, :center)
+    )
   end
 
   def new_event_from_existing(conn, %{"event_slug" => _event_slug} = params) do
@@ -79,7 +82,9 @@ defmodule MacsWeb.EventController do
     |> put_flash(:info, "Create a new event with data pre-filled from the existing event: #{ existing_event.title } on #{ String.slice(to_string(existing_event.event_date), 0, 10) }")
     |> render("new.html",
       changeset: changeset,
-      action: Routes.event_path(conn, :create_event_from_existing, existing_event.slug))
+      action: Routes.event_path(conn, :create_event_from_existing, existing_event.slug),
+      upload_center_url: Routes.upload_path(conn, :center)
+    )
   end
 
   def create_event_from_existing(conn, params) do
@@ -98,7 +103,9 @@ defmodule MacsWeb.EventController do
       {:error, changeset} ->
         render(conn, "new.html",
           changeset: changeset,
-          action: Routes.event_path(conn, :create_event))
+          action: Routes.event_path(conn, :create_event),
+          upload_center_url: Routes.upload_path(conn, :center)
+        )
     end
   end
 
@@ -139,7 +146,9 @@ defmodule MacsWeb.EventController do
     render(conn, "edit.html",
       event: event,
       changeset: changeset,
-      action: action)
+      action: action,
+      upload_center_url: Routes.upload_path(conn, :center)
+    )
   end
 
   def update(conn, %{"event_slug" => _event_slug} = params) do
@@ -155,7 +164,9 @@ defmodule MacsWeb.EventController do
         render(conn, "edit.html",
           event: event,
           changeset: changeset,
-          action: action)
+          action: action,
+          upload_center_url: Routes.upload_path(conn, :center)
+        )
     end
   end
 

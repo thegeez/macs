@@ -888,9 +888,21 @@ footer a {
 
 .upload_center #images_list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 1rem;
 }
+
+.upload_center #images_list .uploaded_image {
+    width: 120px;
+    height: 150px;
+    background-color: grey;
+}
+
+.upload_center #images_list .uploaded_image img {
+    width: 120px;
+    height: 120px;
+}
+
 
 @media only screen and (max-width: 600px) {
     .banner_whole {

@@ -16,6 +16,8 @@ defmodule Macs.Calendar.Event do
     field :title, :string
     field :slug, :string
 
+    field :header_image_url, :string
+    
     field :body, :string
 
     belongs_to :created_by_user, User
@@ -59,7 +61,7 @@ defmodule Macs.Calendar.Event do
     attrs = Macs.Util.update_proper_date_struct(attrs, :event_date)
 
     event
-    |> cast(attrs, [:title, :event_date, :start_time, :created_by_user_id, :body, :button_link, :button_text, :post_on_frontpage_calendar])
+    |> cast(attrs, [:title, :event_date, :start_time, :created_by_user_id, :header_image_url, :body, :button_link, :button_text, :post_on_frontpage_calendar])
     |> validate_required([:title, :event_date, :start_time, :created_by_user_id])
     |> validate_length(:title, min: 10, max: 160)
     |> validate_length(:body, max: 4000)
@@ -68,9 +70,27 @@ defmodule Macs.Calendar.Event do
     |> unique_constraint(:slug)
     |> Macs.Util.validate_is_not_past_date(:event_date)
     |> validate_button_link_and_text
+    |> validate_header_image_url
   end
 
-  def validate_button_link_and_text (changeset) do
+
+  def validate_header_image_url(changeset) do
+    header_image_url = Ecto.Changeset.get_field(changeset, :header_image_url)
+    if is_nil(header_image_url) do
+      changeset
+    else
+      changeset = if !String.starts_with?(header_image_url, "http") do
+        changeset
+        |> add_error(:header_image_url, "The link must start with http")
+      else
+        changeset
+      end
+      changeset
+    end
+  end
+
+  
+  def validate_button_link_and_text(changeset) do
     button_link = Ecto.Changeset.get_field(changeset, :button_link)
     button_text = Ecto.Changeset.get_field(changeset, :button_text)
     

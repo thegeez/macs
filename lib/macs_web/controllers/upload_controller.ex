@@ -10,7 +10,7 @@ defmodule MacsWeb.UploadController do
 
   import Ecto.Query
 
-  plug :restrict_dev_access when action in [:index, :center, :delete]
+  plug :restrict_dev_access when action in [:index] # [:index, :center, :delete]
 
   @allowed_usernames %{"forumadmin" => true,
                        "admin" => true,
@@ -75,11 +75,19 @@ defmodule MacsWeb.UploadController do
     s3_upload_config = Upload.s3_upload_request(our_link, our_path)
 
 
+    upload_limit_reached = if Map.get(@allowed_usernames, username) do
+      false
+    else
+      length(image_entries) >= 3
+    end
+
+
     conn
     |> render("center.html",
     conn: conn,
     image_entries: image_entries,
-    s3_upload_config: s3_upload_config
+    s3_upload_config: s3_upload_config,
+    upload_limit_reached: upload_limit_reached
     )
   end
 
@@ -90,6 +98,13 @@ defmodule MacsWeb.UploadController do
     |> put_resp_header("HX-Trigger-After-Swap", "htmx:modalsAdded")
     |> put_root_layout(false)
     |> center_content(params)
+  end
+
+  def center_image(conn, params) do
+    uploaded_image_url = conn.query_params["uploaded_image_url"]
+
+    conn
+    |> html("uploaded! #{ uploaded_image_url }")
   end
 
   def upload_success(conn, %{"username" => username} = params) do
@@ -105,34 +120,11 @@ defmodule MacsWeb.UploadController do
 
     #todo case ok ok or error!!!
     res = Uploads.create_image_url(image_attrs)
-    IO.puts("upload success res: ")
-    IO.inspect(res)
-    
 
-    
-    # conn
-    # |> put_resp_header("access-control-allow-origin", "*")
-    # # |> put_resp_header("HX-Reswap", "none") # keep original upload form
-    # #|> html("<div id=\"images_list\" hx-swap-oob=\"beforeend\"><div>you uploaded! #{ bucket } and #{ key } and you are: #{ username }</div></div><div>FORM REPLACED</div>")
-    # # todo put single image box in a template snippet to use same as in center.html.heex
-    # |> html("<div id=\"images_list\" hx-swap-oob=\"beforeend\">
-    # <div class=\"uploaded_image\"><p>NEW image <img src=\"#{ url }\"/></p></div>
-    # </div><div></div>")
-
-
-    # conn
-    # |> put_layout(false)
-    # |> put_root_layout(false)
-    # |> put_resp_header("access-control-allow-origin", "*")
-    # |> center_content(params)
-
+    {:ok, %{url: url}} = res
     conn
-    |> put_layout(false)
-    |> put_root_layout(false)
     |> put_resp_header("access-control-allow-origin", "*")
-    |> put_resp_header("HX-Reswap", "innerHTML")
-    |> put_resp_header("HX-Retarget", "#modal_content")
-    |> text("")
+    |> json(%{"res" => url})
   end
 
 
@@ -141,9 +133,6 @@ defmodule MacsWeb.UploadController do
 
     origins_and_hosts = [] ++ get_req_header(conn, "origin") ++ get_req_header(conn, "host")
     referer = get_req_header(conn, "referer")
-    IO.puts("origins_and_hosts")
-    IO.inspect(origins_and_hosts)
-    IO.inspect(referer)
 
     is_allowed = Enum.any?(origins_and_hosts, fn origin ->
       String.starts_with?(origin, "localhost") || String.starts_with?(origin, "spotlightboard.com")
@@ -190,20 +179,12 @@ defmodule MacsWeb.UploadController do
     res = Uploads.delete_upload_by_id(String.to_integer(image_id))
 
     params = Map.put(params, "username", conn.assigns.current_user.username)
-    
-    # conn
-    # |> put_layout(false)
-    # |> put_root_layout(false)
-    # |> put_resp_header("HX-Retarget", "#modal_content")
-    # |> put_resp_header("HX-Reswap", "innerHTML")
-    # |> center_content(params)
-
 
     conn
     |> put_layout(false)
     |> put_root_layout(false)
     |> put_resp_header("HX-Reswap", "none")
-    |> put_resp_header("HX-Trigger-After-Swap", "htmx:reload_upload_center")
+    |> put_resp_header("HX-Trigger-After-Swap", "htmx:reload_upload_center") # reload whole upload center as upload might now be enabled
     |> text("")
   end
 

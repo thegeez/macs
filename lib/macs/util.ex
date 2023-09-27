@@ -182,18 +182,19 @@ defmodule Macs.Util do
   def md_postprocessor({"a", attrs, contents, _meta}) do
     {"a", attrs ++ [{"rel","nofollow"}], contents, %{}}
   end
-  def md_postprocessor({"img", attrs, _contents, meta}) do
-    url = Enum.find_value(attrs,
-      fn {"src", src} -> src
-         _attr -> nil end)
-    img_elem = {"img", attrs ++ [{"class", "md_image"}], nil, meta}
+  # # disabled as user uploaded images should not be clickable!
+  # def md_postprocessor({"img", attrs, _contents, meta}) do
+  #   url = Enum.find_value(attrs,
+  #     fn {"src", src} -> src
+  #        _attr -> nil end)
+  #   img_elem = {"img", attrs ++ [{"class", "md_image"}], nil, meta}
 
-    if url do
-      {:replace, {"a", [{"href", url}, {"rel","nofollow"}, {"target", "_blank"}], [img_elem], %{}}}
-    else
-      img_elem
-    end
-  end
+  #   if url do
+  #     {:replace, {"a", [{"href", url}, {"rel","nofollow"}, {"target", "_blank"}], [img_elem], %{}}}
+  #   else
+  #     img_elem
+  #   end
+  # end
   require Integer
   def md_postprocessor(text) when is_binary(text) do
     at_parts = Regex.split(~r/@(\w+)/, text, include_captures: true)

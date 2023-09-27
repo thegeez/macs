@@ -667,9 +667,57 @@ function registerImageSelection(el) {
                             }, {once: true});
 }
 
+function registerImageSelectionEventHeaderImageUrl() {
+    window.addEventListener("upload_center:image_url_selected",
+                            function(e) {
+                                let header_image_url_input = htmx.find('#event_header_image_url');
+                                header_image_url_input.value = e.detail;
+                                let header_image_url_preview_img = htmx.find('img#event_header_image_url_preview');
+                                header_image_url_preview_img.src = e.detail;
+                            }, {once: true});
+}
+
+
+function event_removeHeaderImageUrl() {
+    let header_image_url_input = htmx.find('#event_header_image_url');
+    header_image_url_input.value = "";
+    let header_image_url_preview_img = htmx.find('img#event_header_image_url_preview');
+    header_image_url_preview_img.src = "";
+
+    return false;
+}
+
+function registerImageSelectionEventDescription() {
+    window.addEventListener("upload_center:image_url_selected",
+                            function(e) {
+                                let description_textarea = htmx.find('#event_body');
+                                let to_insert = "![](" + e.detail + ")\n\n"
+                                description_textarea.setRangeText(to_insert, 0, 0, "end");
+                            }, {once: true});
+}
+
+
 function upload_center_image_selected(el) {
     const event = new CustomEvent("upload_center:image_url_selected", {detail: el.getAttribute("data-image-url")});
     window.dispatchEvent(event);
+}
+
+function upload_center_submit(e) {
+    var mc = document.getElementById("modal_content");
+    if (mc) {
+        var file_el = mc.querySelector("#_file");
+        if (file_el) {
+            var selected_file = file_el.value;
+            if (selected_file.length > 0) {
+                return true;
+            } else {
+                alert("Please select an image to upload");
+                e.stopPropagation();
+                e.preventDefault();
+                return;
+            }
+        }
+    }
 }
 
 window.addEventListener("htmx:reload_upload_center", function(e){
@@ -679,8 +727,9 @@ window.addEventListener("htmx:reload_upload_center", function(e){
               })
 });
 
-window.addEventListener("htmx:afterOnLoad", function(e) {
+window.addEventListener("htmx:beforeSwap", function(e) {
     if (e.detail.requestConfig && e.detail.requestConfig.parameters.success_action_redirect) {
+        e.detail.shouldSwap = false;
         htmx.trigger(document.body, "htmx:reload_upload_center");
     }
 });

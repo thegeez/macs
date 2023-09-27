@@ -29,10 +29,26 @@
   <%= time_select f, :start_time, default: ~T[20:00:00], minute: [options: ["00","05","10","15","20","25","30","35","40","45","50","55"]] %>
   <%= error_tag f, :start_time %>
 
+  <%= label f, :header_image_url do %>
+  Header image
+  <% end %>
+  <img id="event_header_image_url_preview">
+  <%= text_input f, :header_image_url, onchange: "console.log('lol'); false;" %>
+  <%= error_tag f, :header_image_url %>
+  <span class="reply_writing_tools" style="display: block">
+    <a href={ @upload_center_url } hx-get={ @upload_center_url } hx-target="#upload_center" onclick="registerImageSelectionEventHeaderImageUrl()">Upload image</a> -
+    <a href="#" onclick="event_removeHeaderImageUrl();false;">Remove image</a></span>
+    <div id="upload_center"></div>
+  <br/>
+
+
+  
   <%= label f, "Description" %>
   <%= textarea f, :body, data: ["wa-mention": true], style: "min-height: 300px;" %>
   <%= error_tag f, :body %>
-  <span class="reply_writing_tools" style="display: block"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a></span>
+  <span class="reply_writing_tools" style="display: block"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a> -
+    <a href={ @upload_center_url } hx-get={ @upload_center_url } hx-target="#upload_center" onclick="registerImageSelectionEventDescription()">Upload image</a></span>
+    <div id="upload_center"></div>
 
   <br/>
   <%= label f, :button_link do %>

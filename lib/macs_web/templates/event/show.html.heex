@@ -6,6 +6,14 @@
   <div class="event_top">
     <%= render "_calendar_page_widget.html", conn: @conn, event: @event %>
     <div class="event_main">
+      <%= if @event.header_image_url do  %>
+      <div class="event_header_image" style="margin-top: 5px;">
+        <a href={ Routes.event_path(@conn, :show, @event.slug) }>
+          <img src={ @event.header_image_url}>
+        </a>
+      </div>
+      <% end %>
+
       <div class="event_title header">
         <%= link @event.title, to: Routes.event_path(@conn, :show, @event.slug) %>
 
