@@ -17,12 +17,14 @@
              %>
           <div style="text-align: center">
           <a href="#" onclick="upload_center_image_selected(this); closeModal();" data-image-url={image_entry.url}>Select</a>
+          <%= if !Map.get(image_entry,:hardcoded) do %>
            - 
           <a href=""
              data-hx-delete={ to_url }
              data-hx-target={"this"}
              data-hx-confirm="Do you want to DELETE this image?"
              data-hx-headers={ Jason.encode!( %{"X-CSRF-Token" => "#{ csrf_token_value( to_url ) }"} ) }>Delete</a>
+          <% end %>
           </div>
         </div>
      <% end %>

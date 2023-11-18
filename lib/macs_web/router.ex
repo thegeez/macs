@@ -25,7 +25,9 @@ defmodule MacsWeb.Router do
   scope "/", MacsWeb do
     pipe_through :browser
 
-    get "/", PageController, :index
+    get "/", PageController, :index_wall
+
+    get "/calendar", PageController, :index
 
     get "/t/*tags_join", PageController, :index
 
@@ -149,25 +151,25 @@ defmodule MacsWeb.Router do
     get "/:event_slug/attendees", EventController, :hx_show_attendees
   end
 
-  scope "/forum", MacsWeb do
-    pipe_through [:browser]
+  # scope "/forum", MacsWeb do
+  #   pipe_through [:browser]
 
-    get "/", ForumController, :index
-    get "/category/:category_id", ForumController, :show_redirect_slug
-    get "/category/:category_id/new-topic", ForumController, :new_topic
-    post "/category/:category_id/new-topic", ForumController, :create_topic
-    get "/category/:category_id/:category_slug", ForumController, :show
+  #   get "/", ForumController, :index
+  #   get "/category/:category_id", ForumController, :show_redirect_slug
+  #   get "/category/:category_id/new-topic", ForumController, :new_topic
+  #   post "/category/:category_id/new-topic", ForumController, :create_topic
+  #   get "/category/:category_id/:category_slug", ForumController, :show
     
 
-    post "/topics", TopicController, :create
-    get "/topics/:topic_id", TopicController, :show_redirect_slug
+  #   post "/topics", TopicController, :create
+  #   get "/topics/:topic_id", TopicController, :show_redirect_slug
 
-    get "/topics/:topic_id/edit", TopicController, :edit
-    put "/topics/:topic_id/edit", TopicController, :update
+  #   get "/topics/:topic_id/edit", TopicController, :edit
+  #   put "/topics/:topic_id/edit", TopicController, :update
 
-    get "/topics/:topic_id/:topic_slug", TopicController, :show
+  #   get "/topics/:topic_id/:topic_slug", TopicController, :show
 
-  end
+  # end
 
   scope "/postings", MacsWeb do
     pipe_through [:browser]

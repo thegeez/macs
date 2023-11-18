@@ -69,6 +69,10 @@ defmodule MacsWeb.UploadController do
 
     image_entries = Uploads.image_entries_for_user(username);
 
+    image_entries = [%{id: 1, url: "https://tgznet.ams3.digitaloceanspaces.com/profile/blue_curtain.png", hardcoded: true},
+                     %{id: 2, url: "https://tgznet.ams3.digitaloceanspaces.com/profile/standup_yellow.png", hardcoded: true},
+                     %{id: 3, url: "https://tgznet.ams3.digitaloceanspaces.com/profile/red_curtain.png", hardcoded: true}] ++ image_entries
+    
     our_link = get_our_link(conn)
     our_path = "/upload/#{ username }/upload_success" #conn.request_path
 

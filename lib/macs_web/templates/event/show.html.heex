@@ -45,7 +45,8 @@
 
 <%= render "_tags.html", conn: @conn, event: @event %>
 
-<%= render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event, nil) %>
+<%= # disabled
+    # render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event, nil) %>
 
 <div style="clear: both; padding: 5px;">
 <div style="float: right; clear: both;">

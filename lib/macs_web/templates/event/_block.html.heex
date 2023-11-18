@@ -24,7 +24,6 @@
 
       </div>
       <div class="event_description" id={ "event_description_#{ @event.id }" } hx-disable>
-
             <%= if @event.button_link && @event.button_text do %>
             <div class="event_cta_small">
               <%= link @event.button_text, to: @event.button_link, class: "button event_cta_button", rel: "no-follow", target: "_blank" %>
@@ -44,7 +43,7 @@
   <%= render "_tags.html", conn: @conn, event: @event %>
 
 
-  <%= render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event) %>
+  <%= # render "_attendees_bar.html", conn: @conn, event: @event, calendar_event: Map.get(@event, :calendar_event) %>
   
   <div style="clear: both" class="event_bottom">
     <div style="float:right">

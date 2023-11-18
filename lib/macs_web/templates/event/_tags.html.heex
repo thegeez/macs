@@ -1,12 +1,10 @@
 <% qs = @conn.query_string
    qs = if String.length(qs) > 0 do "?" <> qs else "" end
-   pre_path = Phoenix.Controller.current_path(@conn, %{}) |> String.split("/t/") |> hd()
-   pre_path = if pre_path == "/" do "" else pre_path end
    tags_filter = Map.get(@conn.assigns, :tags_filter, []) %>
 <div class="tags_row" hx-boost="true">
   <div class="tags">
     <%= for tag <- String.split(@event.tags_join || "", ",", trim: true) do %>
-        <a href={ pre_path <> "/t/all/" <> (Enum.uniq(tags_filter ++ [tag]) |> Enum.join("/")) <> qs}>
+        <a href={ "/t/all/" <> (Enum.uniq(tags_filter ++ [tag]) |> Enum.join("/")) <> qs}>
       <div class={ "tag " <> tag }><%= tag %></div>
       </a>
         <% end %>

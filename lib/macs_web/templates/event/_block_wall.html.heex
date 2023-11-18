@@ -1,0 +1,43 @@
+<% event_size_category = rem(@event.id, 3)  %>
+<div class={"event_card card " <> if event_size_category == 0 do "card_small" else if event_size_category == 1 do "card_large" else "card_medium" end end} id={"event_block_#{@event.id}"}>
+  <%= if anchor = Map.get(@event, :first_in_day_anchor, nil) do %>
+  <a name={anchor}></a>
+  <% end %>
+
+  <%= if @event.header_image_url do  %>
+  <div class="event_header_image">
+    <a href={ Routes.event_path(@conn, :show, @event.slug) }>
+      <img src={ @event.header_image_url}>
+    </a>
+  </div>
+  <% end %>
+
+  
+  <a href={ Routes.event_path(@conn, :show, @event.slug) } class="wall_card_event_date_link">
+    <div class="wall_card_date">
+      <div class="date_str">
+        <%= Timex.day_name(Date.day_of_week(@event.event_date)) %>
+        <%= @event.event_date.day %> <%= Timex.month_shortname(@event.event_date.month) %>
+        <%= @event.start_time.hour %>:<%= String.pad_leading(to_string(@event.start_time.minute), 2, "0") %>
+      </div>
+    </div>
+  </a>
+
+      
+      <div class="wall_card_title header">
+        <%= link @event.title, to: Routes.event_path(@conn, :show, @event.slug) %>
+
+      </div>
+      <div class="event_description" id={ "event_description_#{ @event.id }" } hx-disable>
+        <a href={ Routes.event_path(@conn, :show, @event.slug) }>
+          <%= max_length_markdown @event.body %>
+        </a>
+      </div>
+
+  <div class="wall_card_fadeout">
+  </div>
+
+  <div class="wall_card_tags">
+  <%= render "_tags.html", conn: @conn, event: @event %>
+  </div>
+</div>

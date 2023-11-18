@@ -1,0 +1,12 @@
+
+<section class="welcome_banner">
+  Welcome to Spotlight Board. Here you can find all the Stand-up and Improv events in Amsterdam and beyond. Create a <%= link "free profile", to: Routes.user_registration_path(@conn, :new, return_to: @conn.params["return_to"] || Phoenix.Controller.current_path(@conn)) %> to add your own events and to create your own calendar. Sign up for the newsletter below to get a list of all the events every week!
+</section>
+<section class="newsletter_signup">
+  <a name="newsletter_signup"></a>
+  <%= newsletter_post_target = Routes.newsletter_path(@conn, :signup)
+      form_for @conn, newsletter_post_target, [as: :newsletter_signup, id: "newsletter_signup", data: ["hx-post": newsletter_post_target, "hx-target": "this", "hx-swap": "outerHTML"]], fn f -> %>
+  <%= email_input f, :email, style: "width: calc(100% - 195px - 5px)", placeholder: "youremail@example.com address to join the weekly newsletter (unsubscribe at any time)" %>
+  <%= submit "Join newsletter", style: "width: 195px;" %>
+  <% end %>
+</section>

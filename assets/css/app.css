@@ -2,6 +2,18 @@
 /* This file is for your main application CSS */
 @import "./phoenix.css";
 
+:root {
+    --container-max-width: 980px;
+}
+
+/* phoenix.css overwrites */
+.container {
+    max-width: var(--container-max-width);
+}
+header {
+    margin-bottom: 3rem;
+}
+/* end phoenix overwrites */
 /* Alerts and form errors used by phx.new */
 .alert {
   padding: 15px;
@@ -295,6 +307,7 @@ img.md_image {
 }
 
 table.calendar {
+    display: inline;
     width: 380px;
 }
 table.calendar tr {
@@ -453,6 +466,11 @@ table.calendar td {
     display: block;
     width: 100%;
 }
+.event_page .event_main .event_header_image img,
+.event_block .event_main .event_header_image img{
+    max-height: 400px;
+}
+
 .event_description p,
 .event_description ul,
 .event_description li {
@@ -546,6 +564,7 @@ div.long_text.closed a.show_less {
 
 .calendar_toolbar {
     text-align: center;
+    margin-top: 2rem;
     margin-bottom: 2rem;
 }
 
@@ -644,13 +663,13 @@ header {
 
 .banner {
     margin: 0 auto;
-    max-width: 80rem;
+    max-width: var(--container-max-width);
     padding: 0 2rem;
     position: relative;
     width: 100%;
     margin-bottom: 100px;
     top: -15px;
-    left: -20px;
+    left: 0px;
 }
 
 .marquee {
@@ -667,7 +686,7 @@ header {
     color: white;
     font-weight: bold;
     margin-top: 33px;
-    margin-right: 105px;
+    margin-right: 185px;
 
 }
 
@@ -679,7 +698,7 @@ header {
 
 .sub_banner {
     margin: 0 auto;
-    max-width: 80rem;
+    max-width: var(--container-max-width);
     padding: 0 2rem;
     position: relative;
     width: 100%;
@@ -893,13 +912,13 @@ footer a {
 }
 
 .upload_center #images_list .uploaded_image {
-    width: 120px;
+    width: 150px;
     height: 150px;
     background-color: #cac9c9;
 }
 
 .upload_center #images_list .uploaded_image img {
-    width: 120px;
+    width: 150px;
     height: 120px;
 }
 
@@ -984,5 +1003,125 @@ body:has(.admin) {
     background-color: #ffbfbf;
 }
 
+:root {
+    --card_width: 320px;
+    --row_increment: 10px;
+    --card_small: 46; /* small 26, medium 33, large 45, also adjust height if changed! */
+    --card_small_height: 430px;
+    --card_medium: 58;
+    --card_medium_height: 550px;
+    --card_large: 70;
+    --card_large_height: 670px;
+}
+
+.wall_container {
+    margin: 0px;
+    padding: 0;
+    width: calc(100% + 30px);
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--card_width));
+    grid-auto-rows: var(--row_increment);
+    justify-content: center;
+}
+
+.wall_container .card {
+    padding: 0;
+    margin: 15px 10px;
+
+    background-color: #f6f6ef;
+}
+
+.wall_container .card_small {
+    grid-row-end: span var(--card_small);
+    height: var(--card_small_height);
+}
+
+.wall_container .card_medium {
+    grid-row-end: span var(--card_medium);
+    height: var(--card_medium_height);
+}
+
+.wall_container .card_large {
+    grid-row-end: span var(--card_large);
+    height: var(--card_large_height);
+}
+
+.wall_container .card {
+    display: block;
+    position: relative;
+    overflow-y: hidden;
+}
+
+.wall_container .card .event_header_image {
+    font-size: 1.0em;
+    line-height: 1.0;
+}
+.wall_container .card .wall_card_event_date_link {
+    text-decoration: none;
+}
+.wall_container .card .wall_card_date {
+    padding-left: 5px;
+}
+
+.wall_container .card .wall_card_title {
+    font-weight: bold;
+}
+
+.wall_container .card .card_large .event_top {
+    height: 300px;
+}
+
+
+.wall_container .card .wall_card_fadeout {
+    display: block;
+    width: 100%;
+    height: 2.2rem;
+    max-height: 2.2rem;
+    background: linear-gradient(to right, #00000000 20%, #f6f6ef 80%);
+    position: absolute;
+    bottom: 40px;
+}
+
+
+.wall_container .card .wall_card_tags {
+    display: block;
+    width: 100%;
+    height: 40px;
+    max-height: 40px;
+    padding-top: 6px;
+    overflow-y:hidden;
+    background-color: #f6f6ef;
+    position: absolute;
+    bottom: 0px;
+}
+/* make sure second row top of tags is not in view */
+.wall_container .card .wall_card_tags .tag {
+    margin-bottom: 30px;
+}
+.wall_container .card .event_card_date {
+    padding-left: 5px;
+}
+.wall_container .card .event_description {
+    padding-left: 5px;
+}
+.wall_container .card .event_description a {
+    text-decoration: none;
+}
+
+
+.wall_container .card .header {
+    padding-left: 5px;
+}
+
+.wall_links {
+    width: 100%;
+    margin-bottom: -10px;
+    display: flex;
+    justify-content: space-between
+}
 
 /* end of layout*/

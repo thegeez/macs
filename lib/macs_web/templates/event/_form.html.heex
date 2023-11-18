@@ -32,8 +32,8 @@
   <%= label f, :header_image_url do %>
   Header image
   <% end %>
-  <img id="event_header_image_url_preview">
-  <%= text_input f, :header_image_url, onchange: "console.log('lol'); false;" %>
+  <img id="event_header_image_url_preview" src={ input_value f, :header_image_url }>
+  <%= text_input f, :header_image_url, hidden: true %>
   <%= error_tag f, :header_image_url %>
   <span class="reply_writing_tools" style="display: block">
     <a href={ @upload_center_url } hx-get={ @upload_center_url } hx-target="#upload_center" onclick="registerImageSelectionEventHeaderImageUrl()">Upload image</a> -
@@ -46,10 +46,14 @@
   <%= label f, "Description" %>
   <%= textarea f, :body, data: ["wa-mention": true], style: "min-height: 300px;" %>
   <%= error_tag f, :body %>
-  <span class="reply_writing_tools" style="display: block"><a href="#" onclick="showPreview(this)">Show preview</a> - <a href="#" onclick="help_insertImage(this)">Insert image from link</a> -
-    <a href={ @upload_center_url } hx-get={ @upload_center_url } hx-target="#upload_center" onclick="registerImageSelectionEventDescription()">Upload image</a></span>
-    <div id="upload_center"></div>
+  <span class="reply_writing_tools" style="display: block"><a href="#" onclick="showPreview(this)">Show preview</a>
 
+<%= if false do %>
+    - <a href="#" onclick="help_insertImage(this)">Insert image from link</a> -
+    <a href={ @upload_center_url } hx-get={ @upload_center_url } hx-target="#upload_center" onclick="registerImageSelectionEventDescription()">Upload image</a>
+    <div id="upload_center"></div>
+    <% end  %>
+    </span>
   <br/>
   <%= label f, :button_link do %>
   Button link  <span class="note">(optional)</span>

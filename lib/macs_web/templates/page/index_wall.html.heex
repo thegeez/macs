@@ -1,0 +1,37 @@
+<%= render MacsWeb.PageView, "_welcome_banner_newsletter.html", conn: @conn %>
+<section>
+  <%= render MacsWeb.CalendarView, "_calendar_tags.html", conn: @conn, tags: @tags, tags_filter: @tags_filter %>
+   <div class="wall_links">
+     <%= link "Prev", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.prev_start_date_str)) %>
+     <%= link "Today", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["csd"])) %>
+     <%= link "Next", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.next_start_date_str)) %>
+   </div>
+  <div class="wall_container">
+    <%= for event <- @events
+                     do %>
+        <%= render MacsWeb.EventView, "_block_wall.html", conn: @conn, event: event %>
+        <% end %>
+  </div>
+  <div style="clear: both"></div>
+  <div class="wall_links">
+      <%= link "Prev", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.prev_start_date_str)) %>
+      <%= link "Today", to: Phoenix.Controller.current_path(@conn, Map.drop(@conn.query_params, ["csd"])) %>
+      <%= link "Next", to: Phoenix.Controller.current_path(@conn, Map.put(@conn.query_params, "csd", @calendar.next_start_date_str)) %>
+    </div>
+</section>
+
+<section>
+  <div style="height:20px"></div>
+  <div class="calendar_toolbar">
+    <%= if @current_user do%>
+    <%= link "Add an event", to: Routes.event_path(@conn, :new_event), class: "button" %>
+    <% else %>
+    Log in or register to add your own events
+    <% end %>
+  </div>
+
+
+<br/>  
+
+</section>
+
