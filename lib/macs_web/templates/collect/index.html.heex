@@ -1,1 +1,22 @@
-<h1>THe Collect page!</h1>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Collector</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- import the webpage's javascript file -->
+        
+    <script defer phx-track-static type="text/javascript" src={Routes.static_path(@conn, "/public/collect/common.js")}></script>
+
+
+    <link phx-track-static rel="manifest" href={Routes.static_path(@conn, "/public/collect/manifest.json")}>
+
+    <meta name="theme-color" content="#4a148c">
+  </head>
+  <body>
+    <h1>Collector</h1>
+
+  </body>
+</html>
