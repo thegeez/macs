@@ -48,4 +48,15 @@ defmodule MacsWeb.PageController do
       tags_filter_op: tags_filter_op
     )
   end
+
+
+  def collect(conn, params) do
+    conn
+    |> put_layout(false)
+    |> put_root_layout(false)
+    |> render("collect.html")
+    
+  end
+
+  
 end

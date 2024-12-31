@@ -232,5 +232,13 @@ defmodule MacsWeb.Router do
 
     get "/tags_autocomplete", EventController, :tags_autocomplete
   end
-  
+
+
+  scope "/collect", MacsWeb do
+    pipe_through :browser
+
+    get "/", CollectController, :index
+
+  end
+
 end
